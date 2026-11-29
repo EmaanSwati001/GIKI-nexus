@@ -423,7 +423,7 @@ class TestAcademicAPI(unittest.TestCase):
         self.assertIn("edges", sub_data)
 
     def test_coursehub_resource_discovery(self):
-        """Verify CourseHub search (NLP -> AI361/AI351) and per-course resource links."""
+        """Verify CourseHub search across topics, acronyms, and natural phrases plus per-course links."""
         resp = self.client.get("/api/v1/coursehub/resources?q=nlp")
         self.assertEqual(resp.status_code, 200)
         res = resp.json()
@@ -431,6 +431,24 @@ class TestAcademicAPI(unittest.TestCase):
         self.assertTrue(
             any("gikicoursehub.app/course/2727" in item["coursehub_url"] for item in res["items"])
         )
+
+        # General topic, acronym, and natural-language discovery across multiple faculties
+        for query, expected_codes in [
+            ("SQL", {"CS232"}),
+            ("courses about robotics", {"EE452", "ME461", "ME448"}),
+            ("thermodynamics", {"CH214", "ME231", "ME232"}),
+            ("finite element", {"ME467"}),
+        ]:
+            t_resp = self.client.get(f"/api/v1/coursehub/resources?q={query}")
+            self.assertEqual(t_resp.status_code, 200)
+            t_items = t_resp.json()["items"]
+            self.assertGreater(len(t_items), 0, f"Expected CourseHub results for {query!r}")
+            returned_codes = {item["code"] for item in t_items}
+            self.assertTrue(
+                returned_codes & expected_codes,
+                f"Expected one of {expected_codes} for {query!r}, got {returned_codes}",
+            )
+
         course_resp = self.client.get("/api/v1/courses/AI351/resources")
         self.assertEqual(course_resp.status_code, 200)
         self.assertGreater(len(course_resp.json()), 0)

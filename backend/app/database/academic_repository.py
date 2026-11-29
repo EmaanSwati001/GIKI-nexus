@@ -474,29 +474,9 @@ class AcademicRepository:
         limit: int = 50,
     ) -> List[Dict[str, Any]]:
         """
-        Search read-only CourseHub course resource links by keyword, course code,
-        common abbreviation (e.g. NLP, ML, DSA, OS), faculty, or program.
+        Search read-only CourseHub course resource links across ALL courses by topic,
+        course code, syllabus description, common abbreviation, faculty, or program.
         """
-        acronym_map = {
-            "nlp": "natural language processing",
-            "ml": "machine learning",
-            "dl": "deep learning",
-            "cv": "computer vision",
-            "ai": "artificial intelligence",
-            "os": "operating systems",
-            "dsa": "data structures",
-            "dbms": "database",
-            "db": "database",
-            "cn": "computer networks",
-            "oop": "object oriented",
-            "se": "software engineering",
-            "toc": "theory of computation",
-            "coa": "computer organization",
-            "llm": "large language",
-            "iot": "internet of things",
-            "pf": "programming fundamentals",
-        }
-
         items = self.coursehub_resources
         if faculty and faculty.strip():
             f_clean = faculty.strip().lower()
@@ -516,9 +496,7 @@ class AcademicRepository:
         if not query or not query.strip():
             return items[:limit]
 
-        q_raw = query.strip().lower()
-        q_expanded = acronym_map.get(q_raw, q_raw)
-        terms = [q_raw] if q_expanded == q_raw else [q_raw, q_expanded]
+        q_raw, tokens, phrases = self._extract_search_terms(query)
 
         scored: List[tuple] = []
         for r in items:
@@ -527,21 +505,46 @@ class AcademicRepository:
             nexus_code = (r.get("nexus_course_code") or "").lower()
             name = (r.get("name") or "").lower()
             prog_name = (r.get("program_name") or "").lower()
+            linked_course = self.get_course(r.get("nexus_course_code") or "")
+            syllabus = (linked_course.get("description") or "").lower() if linked_course else ""
 
-            score = 0
-            for t in terms:
+            score = 0.0
+            for t in phrases:
                 if t in (code, alt_code, nexus_code):
-                    score = max(score, 100)
-                elif t in code or t in alt_code or t in nexus_code:
-                    score = max(score, 85)
+                    score = max(score, 100.0)
+                elif len(t) >= 3 and (t in code or t in alt_code or t in nexus_code):
+                    score = max(score, 85.0)
                 elif t == name:
-                    score = max(score, 95)
+                    score = max(score, 95.0)
                 elif t in name:
-                    score = max(score, 75)
-                elif all(tok in name for tok in t.split() if len(tok) >= 2):
-                    score = max(score, 60)
+                    score = max(score, 80.0)
+                elif t in syllabus:
+                    score = max(score, 52.0)
                 elif t in prog_name:
-                    score = max(score, 30)
+                    score = max(score, 25.0)
+
+            if tokens:
+                title_hits = sum(
+                    1 for tok in tokens
+                    if tok in name or (tok.endswith("s") and len(tok) > 4 and tok[:-1] in name)
+                )
+                if title_hits == len(tokens):
+                    score = max(score, 72.0)
+                elif title_hits > 0:
+                    score = max(score, 40.0 * (title_hits / len(tokens)))
+
+                combined_text = f"{name} {syllabus}"
+                combined_hits = sum(
+                    1 for tok in tokens
+                    if tok in combined_text or (tok.endswith("s") and len(tok) > 4 and tok[:-1] in combined_text)
+                )
+                if combined_hits == len(tokens):
+                    score = max(score, 48.0)
+                elif combined_hits > 0 and len(tokens) > 1:
+                    score = max(score, 28.0 * (combined_hits / len(tokens)))
+
+            if q_raw in (code, alt_code, nexus_code):
+                score = 100.0
 
             if score > 0:
                 scored.append((score, r))
@@ -552,6 +555,74 @@ class AcademicRepository:
     # ---------------------------------------------------------------------
     # General Search Across Academic Entities
     # ---------------------------------------------------------------------
+    TOPIC_ACRONYMS: Dict[str, str] = {
+        "nlp": "natural language processing",
+        "ml": "machine learning",
+        "dl": "deep learning",
+        "cv": "computer vision",
+        "ai": "artificial intelligence",
+        "os": "operating systems",
+        "dsa": "data structures",
+        "dbms": "database",
+        "db": "database",
+        "sql": "database",
+        "cn": "computer networks",
+        "oop": "object oriented",
+        "se": "software engineering",
+        "toc": "theory of computation",
+        "coa": "computer organization",
+        "ca": "computer architecture",
+        "llm": "large language",
+        "iot": "internet of things",
+        "pf": "programming fundamentals",
+        "cfd": "computational fluid dynamics",
+        "fem": "finite element",
+        "fea": "finite element",
+        "cad": "computer aided design",
+        "cam": "computer aided manufacturing",
+        "vlsi": "vlsi",
+        "dsp": "digital signal processing",
+        "fpga": "fpga",
+        "dld": "digital logic",
+        "ode": "differential equations",
+        "pde": "partial differential",
+        "hci": "human computer interaction",
+        "scm": "supply chain",
+        "erp": "enterprise resource",
+    }
+
+    SEARCH_STOPWORDS: Set[str] = {
+        "a", "an", "and", "are", "about", "all", "any", "at", "can", "course",
+        "courses", "do", "does", "find", "for", "from", "get", "give", "how",
+        "i", "in", "is", "link", "links", "list", "me", "my", "need", "notes",
+        "of", "on", "or", "paper", "papers", "past", "please", "related",
+        "resource", "resources", "search", "show", "slides", "study", "tell",
+        "the", "to", "want", "what", "where", "which", "who", "with",
+    }
+
+    @classmethod
+    def _extract_search_terms(cls, query: str) -> tuple:
+        """Return (raw_lower, meaningful_tokens, expanded_phrases)."""
+        import re
+        q_raw = (query or "").strip().lower()
+        tokens = [
+            t for t in re.findall(r"[a-z0-9]{2,}", q_raw)
+            if t not in cls.SEARCH_STOPWORDS
+        ]
+        if not tokens:
+            tokens = re.findall(r"[a-z0-9]{2,}", q_raw)
+        phrases = []
+        if tokens:
+            phrases.append(" ".join(tokens))
+        for t in tokens:
+            if t in cls.TOPIC_ACRONYMS:
+                phrases.append(cls.TOPIC_ACRONYMS[t])
+            if t.endswith("s") and len(t) > 4:
+                phrases.append(t[:-1])
+        if q_raw and q_raw not in phrases:
+            phrases.append(q_raw)
+        return q_raw, tokens, list(dict.fromkeys(phrases))
+
     def search_academic(self, query: str, limit: int = 20) -> List[Dict[str, Any]]:
         """
         Multi-entity text search across courses, faculty, research areas, and units.
@@ -560,7 +631,7 @@ class AcademicRepository:
         if not query or not query.strip():
             return []
 
-        q = query.strip().lower()
+        q, tokens, phrases = self._extract_search_terms(query)
         results: List[Dict[str, Any]] = []
 
         # 1. Match Courses (code or name or description)
@@ -568,16 +639,22 @@ class AcademicRepository:
             code = c.get("code", "").lower()
             name = (c.get("name") or "").lower()
             desc = (c.get("description") or "").lower()
-            
+
             score = 0
             if q == code:
                 score = 100
             elif q in code:
                 score = 80
-            elif q in name:
-                score = 60
-            elif q in desc:
-                score = 30
+            elif any(p == name for p in phrases):
+                score = 90
+            elif any(p in name for p in phrases):
+                score = 65
+            elif tokens and all(t in name or (t.endswith("s") and len(t) > 4 and t[:-1] in name) for t in tokens):
+                score = 55
+            elif any(p in desc for p in phrases):
+                score = 40
+            elif tokens and sum(1 for t in tokens if t in desc or t in name) == len(tokens):
+                score = 35
 
             if score > 0:
                 results.append({

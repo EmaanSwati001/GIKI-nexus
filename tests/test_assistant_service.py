@@ -58,6 +58,25 @@ class TestAcademicAssistant(unittest.TestCase):
         self.assertIn("Verified Information", resp["answer"])
         self.assertIn("Missing or Uncertain Information", resp["answer"])
 
+    def test_general_topic_queries_return_coursehub_links(self):
+        """Any topic/acronym query (not only NLP) retrieves relevant CourseHub resource links."""
+        cases = [
+            ("I want courses and CourseHub resources about SQL", {"CS232"}),
+            ("Show me courses about robotics", {"EE452", "ME461", "ME448"}),
+            ("Find thermodynamics resources on CourseHub", {"CH214", "ME231", "ME232"}),
+        ]
+        for question, expected_codes in cases:
+            resp = self.assistant.ask(question)
+            self.assertIn("Academic Agent", resp["agents_used"])
+            returned_codes = {ch["code"] for ch in resp["coursehub_links"]}
+            self.assertTrue(
+                returned_codes & expected_codes,
+                f"Expected one of {expected_codes} for {question!r}, got {returned_codes}",
+            )
+            self.assertTrue(
+                all(ch["coursehub_url"].startswith("https://www.gikicoursehub.app/course/") for ch in resp["coursehub_links"])
+            )
+
     def test_unresolved_prerequisite_flagged_as_uncertain(self):
         """Querying AI331 should explicitly surface unresolved prerequisite AI321."""
         resp = self.assistant.ask("What are the prerequisites for AI331?")

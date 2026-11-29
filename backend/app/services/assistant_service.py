@@ -48,13 +48,24 @@ TOPIC_ACRONYMS: Dict[str, str] = {
     "os": "operating systems",
     "dsa": "data structures",
     "dbms": "database management",
+    "db": "database",
+    "sql": "database",
     "cn": "computer networks",
     "oop": "object oriented programming",
     "se": "software engineering",
     "toc": "theory of computation",
     "coa": "computer organization",
+    "ca": "computer architecture",
     "llm": "large language models",
     "iot": "internet of things",
+    "cfd": "computational fluid dynamics",
+    "fem": "finite element",
+    "fea": "finite element",
+    "cad": "computer aided design",
+    "vlsi": "vlsi",
+    "dsp": "digital signal processing",
+    "dld": "digital logic",
+    "hci": "human computer interaction",
 }
 
 ACADEMIC_KEYWORDS = {
@@ -186,14 +197,21 @@ class AcademicAgent:
                     f"Course code '{code}' was not found in the active 647-course GIKI Nexus catalog."
                 )
 
-        # 2. Keyword & acronym search across courses and CourseHub
+        # 2. Keyword & acronym search across courses and CourseHub (combined topic phrase first!)
         query_phrases: List[str] = []
+        if search_terms:
+            non_expanded = [t for t in search_terms if t not in TOPIC_ACRONYMS.values()]
+            if len(non_expanded) > 1:
+                query_phrases.append(" ".join(non_expanded))
         for term in search_terms:
             if term in TOPIC_ACRONYMS.values() or len(term) >= 3:
                 query_phrases.append(term)
         if not query_phrases and question.strip():
             query_phrases = [question.strip()]
+        query_phrases = list(dict.fromkeys(query_phrases))
 
+        # First search using combined multi-word topic phrase (highest specificity),
+        # then fall back to individual/expanded terms if needed
         for phrase in query_phrases[:5]:
             for hit in self.repo.search_academic(phrase, limit=12):
                 etype = hit.get("entity_type")
@@ -203,7 +221,7 @@ class AcademicAgent:
                 elif etype == "unit" and data.get("id"):
                     matched_units.setdefault(data["id"], data)
 
-            for ch in self.repo.search_coursehub_resources(phrase, limit=8):
+            for ch in self.repo.search_coursehub_resources(phrase, limit=10):
                 coursehub_matches.setdefault(ch["id"], ch)
                 if ch.get("nexus_course_code") and ch["nexus_course_code"] not in matched_courses:
                     linked = self.repo.get_course(ch["nexus_course_code"])

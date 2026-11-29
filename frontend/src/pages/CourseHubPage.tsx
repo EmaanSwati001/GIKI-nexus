@@ -124,8 +124,8 @@ export const CourseHubPage: React.FC = () => {
 
       {/* Quick topic pills */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-slate-400 font-medium">Quick topics:</span>
-        {['NLP', 'Machine Learning', 'Data Structures', 'Operating Systems', 'Computer Vision', 'Database'].map((tag) => (
+        <span className="text-slate-400 font-medium">Try any topic:</span>
+        {['NLP', 'Machine Learning', 'Thermodynamics', 'Signals & Systems', 'CFD', 'SQL', 'Data Structures', 'Finance', 'Calculus'].map((tag) => (
           <button
             key={tag}
             type="button"
