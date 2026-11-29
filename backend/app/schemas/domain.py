@@ -219,3 +219,25 @@ class CurationQueueItem(BaseModel):
     resolution_notes: Optional[str] = Field(default=None, description="Explanation of resolution or next steps")
     source_info: Optional[Dict[str, Any]] = Field(default=None, description="Provenance or metadata context")
     profile_url: Optional[str] = Field(default=None, description="Canonical web URL if available")
+
+
+class CourseHubResource(BaseModel):
+    """Represents a read-only CourseHub course resource page linked to GIKI Nexus."""
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(..., description="Unique snapshot identifier (e.g. 'ch_2727')")
+    coursehub_course_id: int = Field(..., description="Numeric CourseHub course ID")
+    code: str = Field(..., description="Course code in CourseHub")
+    alt_code: Optional[str] = Field(default=None, description="Alternate / legacy course code")
+    name: str = Field(..., description="Course title in CourseHub")
+    faculty: str = Field(..., description="Faculty short label in CourseHub")
+    faculty_full_name: Optional[str] = Field(default=None, description="Full faculty name")
+    coursehub_program_id: Optional[int] = Field(default=None, description="CourseHub program ID")
+    program_name: Optional[str] = Field(default=None, description="Degree program name")
+    nexus_program_id: Optional[str] = Field(default=None, description="Linked GIKI Nexus program slug")
+    nexus_course_code: Optional[str] = Field(default=None, description="Linked GIKI Nexus course code")
+    year: Optional[int] = Field(default=None, description="Curriculum year")
+    semester: Optional[int] = Field(default=None, description="Curriculum semester")
+    curriculum: Optional[str] = Field(default=None, description="Curriculum track tag")
+    coursehub_url: str = Field(..., description="Direct URL to the CourseHub course resource page")
+    match_status: str = Field(default="matched", description="'matched' or 'coursehub_only'")

@@ -281,3 +281,36 @@ def get_entity_subgraph(
 ) -> Dict[str, Any]:
     """Extract an ego-subgraph for an academic entity."""
     return service.get_entity_subgraph(entity_type=entity_type, entity_id=entity_id, depth=depth)
+
+
+# -------------------------------------------------------------------------
+# CourseHub Resource Discovery (Milestone 4)
+# -------------------------------------------------------------------------
+@router.get("/coursehub/resources", summary="Search CourseHub course resources")
+def search_coursehub_resources(
+    q: Optional[str] = Query(None, description="Search by course code, title, or topic (e.g. NLP, CS101)"),
+    faculty: Optional[str] = Query(None, description="Filter by faculty short name (e.g. FCSE, FEE)"),
+    program_id: Optional[str] = Query(None, description="Filter by GIKI Nexus program slug"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(30, ge=1, le=100),
+    service: AcademicService = Depends(get_service),
+) -> Dict[str, Any]:
+    """
+    Search GIKI CourseHub's authorized read-only course snapshot and return
+    direct course resource URLs (notes, slides, past papers, lab manuals).
+    """
+    return service.search_coursehub_resources(
+        query=q, faculty=faculty, program_id=program_id, skip=skip, limit=limit
+    )
+
+
+@router.get("/courses/{course_code}/resources", summary="Get CourseHub resource links for a course")
+def get_course_resources(
+    course_code: str,
+    service: AcademicService = Depends(get_service),
+) -> List[Dict[str, Any]]:
+    """Retrieve direct CourseHub course URLs linked to a GIKI Nexus course."""
+    course = service.get_course(course_code)
+    if not course:
+        raise HTTPException(status_code=404, detail=f"Course '{course_code}' not found.")
+    return service.get_course_resources(course_code)

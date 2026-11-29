@@ -26,6 +26,7 @@ const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> 
   unit: { bg: '#4f46e5', border: '#4338ca', text: '#ffffff' },
   program: { bg: '#d97706', border: '#b45309', text: '#ffffff' },
   publication: { bg: '#e11d48', border: '#be123c', text: '#ffffff' },
+  coursehubresource: { bg: '#0ea5e9', border: '#0284c7', text: '#ffffff' },
 };
 
 export const KnowledgeGraphPage: React.FC = () => {

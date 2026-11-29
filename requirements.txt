@@ -6,6 +6,7 @@ sqlalchemy>=2.0.35
 networkx>=3.3
 python-dotenv>=1.0.1
 
-# Testing & Verification
+# Testing & Verification & LLM HTTP Client
 pytest>=8.3.0
 httpx>=0.27.0
+groq>=0.15.0

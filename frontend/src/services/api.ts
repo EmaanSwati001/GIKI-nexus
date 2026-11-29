@@ -13,6 +13,7 @@ import {
   ProjectRecommendation,
   ProjectInterest,
   InterestStatus,
+  CourseHubResource,
 } from '../types';
 
 const BASE_URL = '/api/v1';
@@ -404,5 +405,84 @@ export async function respondToInterest(
     method: 'POST',
     headers: { 'X-Ownership-Key': ownerKey },
     body: JSON.stringify({ action }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 4: CourseHub Resource Discovery
+// ---------------------------------------------------------------------------
+export async function searchCourseHubResources(params?: {
+  q?: string;
+  faculty?: string;
+  program_id?: string;
+  skip?: number;
+  limit?: number;
+}): Promise<{
+  total: number;
+  skip: number;
+  limit: number;
+  faculties: string[];
+  items: CourseHubResource[];
+}> {
+  const query = new URLSearchParams();
+  if (params?.q) query.set('q', params.q);
+  if (params?.faculty) query.set('faculty', params.faculty);
+  if (params?.program_id) query.set('program_id', params.program_id);
+  if (params?.skip !== undefined) query.set('skip', params.skip.toString());
+  if (params?.limit !== undefined) query.set('limit', params.limit.toString());
+  return fetchJson(`${BASE_URL}/coursehub/resources?${query.toString()}`);
+}
+
+export async function getCourseResources(courseCode: string): Promise<CourseHubResource[]> {
+  return fetchJson<CourseHubResource[]>(`${BASE_URL}/courses/${encodeURIComponent(courseCode)}/resources`);
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 3: AI Academic Assistant
+// ---------------------------------------------------------------------------
+export interface AssistantCitation {
+  entity_type: string;
+  id: string;
+  label: string;
+  internal_path: string;
+}
+
+export interface AssistantResponse {
+  question: string;
+  question_type: 'academic' | 'research' | 'hybrid';
+  routing_reason: string;
+  agents_used: string[];
+  trace: string[];
+  answer: string;
+  verified_facts: string[];
+  missing_or_uncertain: string[];
+  citations: AssistantCitation[];
+  coursehub_links: {
+    id: string;
+    code: string;
+    alt_code?: string | null;
+    name: string;
+    program_name?: string | null;
+    nexus_course_code?: string | null;
+    coursehub_url: string;
+  }[];
+  llm_info: {
+    provider: string;
+    model: string;
+    mode: string;
+  };
+}
+
+export async function getAssistantStatus(): Promise<any> {
+  return fetchJson(`${BASE_URL}/assistant/status`);
+}
+
+export async function askAssistant(
+  question: string,
+  history: { role: 'user' | 'assistant'; content: string }[] = []
+): Promise<AssistantResponse> {
+  return fetchJson<AssistantResponse>(`${BASE_URL}/assistant/ask`, {
+    method: 'POST',
+    body: JSON.stringify({ question, history }),
   });
 }

@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Search,
   Sparkles,
+  FolderOpen,
 } from 'lucide-react';
 import { useSaved } from '../../context/SavedContext';
 
@@ -44,6 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       title: 'Navigation',
       items: [
         { label: 'Home', path: '/', icon: Home, end: true },
+        { label: 'AI Assistant', path: '/assistant', icon: Sparkles },
         { label: 'Search', path: '/search', icon: Search },
       ],
     },
@@ -51,6 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       title: 'Academic Discovery',
       items: [
         { label: 'Courses', path: '/courses', icon: BookOpen },
+        { label: 'CourseHub Resources', path: '/coursehub', icon: FolderOpen },
         { label: 'Faculty Directory', path: '/faculty', icon: Users },
         { label: 'Research Areas', path: '/research', icon: FlaskConical },
         { label: 'Degree Programs', path: '/programs', icon: GraduationCap },

@@ -29,6 +29,7 @@ from .entities import (
     process_programs,
     process_other_personnel,
     process_coursehub_links,
+    process_coursehub_resources,
     build_curation_queue,
 )
 
@@ -104,6 +105,24 @@ class DataPipeline:
         # 9. Process CourseHub Links
         coursehub_links, ch_stats = process_coursehub_links(raw_ch_links, valid_faculty_ids)
 
+        # 9b. Process CourseHub Course Resource Snapshot (optional in raw_dir, fallback to SEED_DATASET_DIR)
+        raw_resources_list: list = []
+        ch_res_path = self.raw_dir / "coursehub_resources.json"
+        if not ch_res_path.exists():
+            from backend.app.core.config import settings
+            seed_res_path = settings.SEED_DATASET_DIR / "coursehub_resources.json"
+            if seed_res_path.exists():
+                ch_res_path = seed_res_path
+        if ch_res_path.exists():
+            with open(ch_res_path, "r", encoding="utf-8") as f:
+                raw_resources_list = json.load(f).get("resources", [])
+
+        valid_course_codes = {c["code"] for c in courses if c.get("code")}
+        valid_program_ids = {p["id"] for p in programs if p.get("id")}
+        coursehub_resources, ch_res_stats = process_coursehub_resources(
+            raw_resources_list, valid_course_codes, valid_program_ids
+        )
+
         # 10. Build Review Queue
         review_queue = build_curation_queue(faculty, courses, coursehub_links)
         queue_by_status = Counter(q["resolution_status"] for q in review_queue)
@@ -172,6 +191,19 @@ class DataPipeline:
             },
         )
         self.save_json(
+            "coursehub_resources.json",
+            {
+                "meta": {
+                    **meta,
+                    "website_url": "https://www.gikicoursehub.app",
+                    "read_only": True,
+                },
+                "count": len(coursehub_resources),
+                "matched_count": ch_res_stats["matched"],
+                "resources": coursehub_resources,
+            },
+        )
+        self.save_json(
             "needs_review.json",
             {
                 "meta": meta,
@@ -191,6 +223,7 @@ class DataPipeline:
                 "programs": len(programs),
                 "other_personnel": len(other_personnel),
                 "coursehub_instructor_links": len(coursehub_links),
+                "coursehub_resources": len(coursehub_resources),
                 "review_queue_items": len(review_queue),
             },
             "statistics": {

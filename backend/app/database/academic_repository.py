@@ -31,6 +31,7 @@ class AcademicRepository:
         self.programs: List[Dict[str, Any]] = []
         self.other_personnel: List[Dict[str, Any]] = []
         self.coursehub_links: List[Dict[str, Any]] = []
+        self.coursehub_resources: List[Dict[str, Any]] = []
         self.curation_queue: List[Dict[str, Any]] = []
         
         # Metadata containers
@@ -45,6 +46,7 @@ class AcademicRepository:
         self._programs_by_id: Dict[str, Dict[str, Any]] = {}
         self._other_personnel_by_id: Dict[str, Dict[str, Any]] = {}
         self._coursehub_by_name: Dict[str, Dict[str, Any]] = {}
+        self._coursehub_resources_by_id: Dict[str, Dict[str, Any]] = {}
         
         # Secondary inverted indexes for fast filtering
         self._faculty_by_unit: Dict[str, List[Dict[str, Any]]] = {}
@@ -53,6 +55,7 @@ class AcademicRepository:
         self._courses_by_unit: Dict[str, List[Dict[str, Any]]] = {}
         self._courses_by_program: Dict[str, List[Dict[str, Any]]] = {}
         self._programs_by_unit: Dict[str, List[Dict[str, Any]]] = {}
+        self._coursehub_resources_by_course: Dict[str, List[Dict[str, Any]]] = {}
 
     def _load_json_file(self, filename: str) -> Dict[str, Any]:
         """Safely read and parse a JSON dataset file."""
@@ -142,6 +145,16 @@ class AcademicRepository:
         except (FileNotFoundError, ValueError):
             self.curation_queue = []
 
+        # 10. CourseHub Course Resources snapshot (optional, if file present)
+        try:
+            ch_res_raw = self._load_json_file("coursehub_resources.json")
+            self.coursehub_resources = ch_res_raw.get("resources", [])
+        except (FileNotFoundError, ValueError):
+            self.coursehub_resources = []
+        self._coursehub_resources_by_id = {
+            r["id"]: r for r in self.coursehub_resources if "id" in r
+        }
+
         # Build secondary inverted indexes for high-speed queries
         self._build_secondary_indexes()
         self.is_loaded = True
@@ -189,6 +202,19 @@ class AcademicRepository:
             unit = prog.get("unit")
             if unit:
                 self._programs_by_unit.setdefault(unit, []).append(prog)
+
+        # CourseHub resources by linked GIKI Nexus course code and CourseHub code
+        self._coursehub_resources_by_course.clear()
+        for res in self.coursehub_resources:
+            keys = set()
+            if res.get("nexus_course_code"):
+                keys.add(res["nexus_course_code"].upper())
+            if res.get("code"):
+                keys.add(res["code"].upper())
+            if res.get("alt_code"):
+                keys.add(res["alt_code"].upper())
+            for k in keys:
+                self._coursehub_resources_by_course.setdefault(k, []).append(res)
 
     # ---------------------------------------------------------------------
     # Academic Units
@@ -430,6 +456,98 @@ class AcademicRepository:
         if not instructor_name:
             return None
         return self._coursehub_by_name.get(instructor_name.strip().lower())
+
+    def get_all_coursehub_resources(self) -> List[Dict[str, Any]]:
+        return list(self.coursehub_resources)
+
+    def get_coursehub_resources_for_course(self, course_code: str) -> List[Dict[str, Any]]:
+        if not course_code:
+            return []
+        key = course_code.strip().upper().replace(" ", "")
+        return list(self._coursehub_resources_by_course.get(key, []))
+
+    def search_coursehub_resources(
+        self,
+        query: Optional[str] = None,
+        faculty: Optional[str] = None,
+        program_id: Optional[str] = None,
+        limit: int = 50,
+    ) -> List[Dict[str, Any]]:
+        """
+        Search read-only CourseHub course resource links by keyword, course code,
+        common abbreviation (e.g. NLP, ML, DSA, OS), faculty, or program.
+        """
+        acronym_map = {
+            "nlp": "natural language processing",
+            "ml": "machine learning",
+            "dl": "deep learning",
+            "cv": "computer vision",
+            "ai": "artificial intelligence",
+            "os": "operating systems",
+            "dsa": "data structures",
+            "dbms": "database",
+            "db": "database",
+            "cn": "computer networks",
+            "oop": "object oriented",
+            "se": "software engineering",
+            "toc": "theory of computation",
+            "coa": "computer organization",
+            "llm": "large language",
+            "iot": "internet of things",
+            "pf": "programming fundamentals",
+        }
+
+        items = self.coursehub_resources
+        if faculty and faculty.strip():
+            f_clean = faculty.strip().lower()
+            items = [
+                r for r in items
+                if (r.get("faculty") or "").lower() == f_clean
+                or f_clean in (r.get("faculty_full_name") or "").lower()
+            ]
+        if program_id and program_id.strip():
+            p_clean = program_id.strip().lower()
+            items = [
+                r for r in items
+                if (r.get("nexus_program_id") or "").lower() == p_clean
+                or p_clean in (r.get("program_name") or "").lower()
+            ]
+
+        if not query or not query.strip():
+            return items[:limit]
+
+        q_raw = query.strip().lower()
+        q_expanded = acronym_map.get(q_raw, q_raw)
+        terms = [q_raw] if q_expanded == q_raw else [q_raw, q_expanded]
+
+        scored: List[tuple] = []
+        for r in items:
+            code = (r.get("code") or "").lower()
+            alt_code = (r.get("alt_code") or "").lower()
+            nexus_code = (r.get("nexus_course_code") or "").lower()
+            name = (r.get("name") or "").lower()
+            prog_name = (r.get("program_name") or "").lower()
+
+            score = 0
+            for t in terms:
+                if t in (code, alt_code, nexus_code):
+                    score = max(score, 100)
+                elif t in code or t in alt_code or t in nexus_code:
+                    score = max(score, 85)
+                elif t == name:
+                    score = max(score, 95)
+                elif t in name:
+                    score = max(score, 75)
+                elif all(tok in name for tok in t.split() if len(tok) >= 2):
+                    score = max(score, 60)
+                elif t in prog_name:
+                    score = max(score, 30)
+
+            if score > 0:
+                scored.append((score, r))
+
+        scored.sort(key=lambda pair: (-pair[0], pair[1].get("code", ""), pair[1].get("program_name", "")))
+        return [pair[1] for pair in scored[:limit]]
 
     # ---------------------------------------------------------------------
     # General Search Across Academic Entities

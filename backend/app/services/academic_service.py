@@ -404,3 +404,34 @@ class AcademicService:
     def get_entity_subgraph(self, entity_type: str, entity_id: str, depth: int = 1) -> Dict[str, Any]:
         """Subgraph for entity visualization."""
         return self.graph.get_entity_subgraph(entity_type=entity_type, entity_id=entity_id, depth=depth)
+
+    # ---------------------------------------------------------------------
+    # CourseHub Resource Discovery (Milestone 4)
+    # ---------------------------------------------------------------------
+    def search_coursehub_resources(
+        self,
+        query: Optional[str] = None,
+        faculty: Optional[str] = None,
+        program_id: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 30,
+    ) -> Dict[str, Any]:
+        """Search CourseHub course resource links with filtering and pagination."""
+        all_matches = self.repo.search_coursehub_resources(
+            query=query,
+            faculty=faculty,
+            program_id=program_id,
+            limit=2000,
+        )
+        faculties = sorted({r.get("faculty") for r in self.repo.get_all_coursehub_resources() if r.get("faculty")})
+        return {
+            "total": len(all_matches),
+            "skip": skip,
+            "limit": limit,
+            "faculties": faculties,
+            "items": all_matches[skip : skip + limit],
+        }
+
+    def get_course_resources(self, course_code: str) -> List[Dict[str, Any]]:
+        """Return direct CourseHub resource links associated with a catalog course."""
+        return self.repo.get_coursehub_resources_for_course(course_code)

@@ -6,10 +6,12 @@ Lightweight configuration supporting local file-based datasets and in-memory gra
 import os
 from pathlib import Path
 from typing import List
+from dotenv import load_dotenv
 
 # Determine project root dynamically from this file location:
 # backend/app/core/config.py -> backend/app/core -> backend/app -> backend -> project_root
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
 
 REQUIRED_DATASET_FILES = (
     "units.json",
@@ -72,6 +74,15 @@ class Settings:
 
     # Graph Engine Selection (defaults to networkx for zero-dep local execution)
     GRAPH_BACKEND: str = os.getenv("GRAPH_BACKEND", "networkx")
+
+    # AI Academic Assistant (Milestone 3) LLM Configuration
+    LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "gemini").lower()
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
+    GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "")
+    GROQ_ORCHESTRATOR_MODEL: str = os.getenv("GROQ_ORCHESTRATOR_MODEL", "openai/gpt-oss-20b")
+    GROQ_SYNTHESIS_MODEL: str = os.getenv("GROQ_SYNTHESIS_MODEL", "openai/gpt-oss-120b")
+    COURSEHUB_BASE_URL: str = os.getenv("COURSEHUB_BASE_URL", "https://www.gikicoursehub.app")
 
 
 settings = Settings()

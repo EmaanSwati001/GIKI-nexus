@@ -328,6 +328,40 @@ class AcademicGraphService:
                 raw_data=person,
             )
 
+        # -----------------------------------------------------------------
+        # 9. Add CourseHubResource Nodes & COURSE_HAS_COURSEHUB_RESOURCE Edges
+        # -----------------------------------------------------------------
+        for res in repo.get_all_coursehub_resources():
+            res_id = res.get("id")
+            if not res_id:
+                continue
+            r_node = self.make_node_id("coursehub_resource", res_id)
+            self.graph.add_node(
+                r_node,
+                entity_type="CourseHubResource",
+                id=res_id,
+                name=f"{res.get('code')}: {res.get('name')} ({res.get('program_name') or res.get('faculty')})",
+                coursehub_course_id=res.get("coursehub_course_id"),
+                code=res.get("code"),
+                alt_code=res.get("alt_code"),
+                coursehub_url=res.get("coursehub_url"),
+                program_name=res.get("program_name"),
+                match_status=res.get("match_status"),
+                raw_data=res,
+            )
+
+            nexus_code = res.get("nexus_course_code")
+            if nexus_code:
+                c_node = course_node_lookup.get(nexus_code) or course_node_lookup.get(nexus_code.upper())
+                if c_node and self.graph.has_node(c_node):
+                    self.graph.add_edge(
+                        c_node,
+                        r_node,
+                        key="COURSE_HAS_COURSEHUB_RESOURCE",
+                        relationship="COURSE_HAS_COURSEHUB_RESOURCE",
+                        verification_status="coursehub_snapshot",
+                    )
+
         self._is_built = True
         stats = self.get_graph_stats()
         logger.info(
@@ -485,6 +519,20 @@ class AcademicGraphService:
                     "name": dep_data.get("name"),
                 })
 
+        # CourseHub resources linked to this course
+        coursehub_resources: List[Dict[str, Any]] = []
+        for _, target, data in self.graph.out_edges(c_node, data=True):
+            if data.get("relationship") == "COURSE_HAS_COURSEHUB_RESOURCE":
+                r_data = self.graph.nodes[target]
+                coursehub_resources.append({
+                    "id": r_data.get("id"),
+                    "coursehub_course_id": r_data.get("coursehub_course_id"),
+                    "code": r_data.get("code"),
+                    "alt_code": r_data.get("alt_code"),
+                    "program_name": r_data.get("program_name"),
+                    "coursehub_url": r_data.get("coursehub_url"),
+                })
+
         return {
             "course_code": c_data.get("id"),
             "name": c_data.get("name"),
@@ -493,6 +541,7 @@ class AcademicGraphService:
             "programs": programs,
             "prerequisites": prereqs,
             "dependent_courses": dependent_courses,
+            "coursehub_resources": coursehub_resources,
         }
 
     # ---------------------------------------------------------------------

@@ -537,6 +537,67 @@ def process_coursehub_links(
     return cleaned, stats
 
 
+def process_coursehub_resources(
+    raw_resources: List[Dict[str, Any]],
+    valid_course_codes: Set[str],
+    valid_program_ids: Set[str],
+) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+    """
+    Normalize and verify read-only CourseHub course resource links against catalog courses and programs.
+    """
+    upper_courses = {c.upper(): c for c in valid_course_codes}
+    cleaned: List[Dict[str, Any]] = []
+    stats = {"total": 0, "matched": 0, "coursehub_only": 0}
+    seen_ids: Set[str] = set()
+
+    for rec in raw_resources or []:
+        rid = normalize_text(rec.get("id")) or (
+            f"ch_{rec.get('coursehub_course_id')}" if rec.get("coursehub_course_id") is not None else None
+        )
+        if not rid or rid in seen_ids:
+            continue
+        seen_ids.add(rid)
+
+        ch_id = rec.get("coursehub_course_id")
+        code = normalize_text(rec.get("code")) or ""
+        alt_code = normalize_text(rec.get("alt_code"))
+        name = normalize_text(rec.get("name")) or code
+        nexus_code = rec.get("nexus_course_code")
+        if nexus_code and nexus_code not in valid_course_codes:
+            nexus_code = upper_courses.get(nexus_code.upper())
+        if not nexus_code:
+            nexus_code = upper_courses.get(code.upper()) or (upper_courses.get(alt_code.upper()) if alt_code else None)
+
+        nexus_prog = rec.get("nexus_program_id")
+        if nexus_prog and nexus_prog not in valid_program_ids:
+            nexus_prog = None
+
+        status = "matched" if nexus_code else "coursehub_only"
+        stats["total"] += 1
+        stats[status] += 1
+
+        cleaned.append({
+            "id": rid,
+            "coursehub_course_id": int(ch_id) if ch_id is not None else 0,
+            "code": code,
+            "alt_code": alt_code,
+            "name": name,
+            "faculty": normalize_text(rec.get("faculty")) or "",
+            "faculty_full_name": normalize_text(rec.get("faculty_full_name")),
+            "coursehub_program_id": rec.get("coursehub_program_id"),
+            "program_name": normalize_text(rec.get("program_name")),
+            "nexus_program_id": nexus_prog,
+            "nexus_course_code": nexus_code,
+            "year": rec.get("year"),
+            "semester": rec.get("semester"),
+            "curriculum": normalize_text(rec.get("curriculum")),
+            "coursehub_url": rec.get("coursehub_url") or f"https://www.gikicoursehub.app/course/{ch_id}",
+            "match_status": status,
+        })
+
+    return cleaned, stats
+
+
 def build_curation_queue(
     faculty: List[Dict[str, Any]],
     courses: List[Dict[str, Any]],

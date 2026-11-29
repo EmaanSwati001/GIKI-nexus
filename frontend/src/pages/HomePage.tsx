@@ -119,6 +119,13 @@ export const HomePage: React.FC = () => {
                 </button>
               )
             )}
+            <Link
+              to="/assistant"
+              className="px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100 font-semibold inline-flex items-center gap-1 transition-colors"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Ask AI Assistant</span>
+            </Link>
           </div>
         </form>
       </section>

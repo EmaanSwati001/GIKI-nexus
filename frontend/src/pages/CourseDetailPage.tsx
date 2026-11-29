@@ -18,9 +18,10 @@ import {
   getCourseDetail,
   getCoursePrerequisites,
   getCourseRelated,
+  getCourseResources,
   PrerequisiteResponse,
 } from '../services/api';
-import { Course, Program, Unit } from '../types';
+import { Course, Program, Unit, CourseHubResource } from '../types';
 import Badge from '../components/ui/Badge';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
@@ -38,6 +39,7 @@ export const CourseDetailPage: React.FC = () => {
     prerequisites: string[];
     dependent_courses: string[];
   } | null>(null);
+  const [chResources, setChResources] = useState<CourseHubResource[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +56,13 @@ export const CourseDetailPage: React.FC = () => {
       getCourseDetail(courseCode),
       getCoursePrerequisites(courseCode).catch(() => null),
       getCourseRelated(courseCode).catch(() => null),
+      getCourseResources(courseCode).catch(() => []),
     ])
-      .then(([c, prereqs, related]) => {
+      .then(([c, prereqs, related, resources]) => {
         setCourse(c);
         setPrereqData(prereqs);
         setRelatedData(related);
+        setChResources(resources || []);
 
         if (c) {
           addRecentlyViewed({
@@ -362,23 +366,47 @@ export const CourseDetailPage: React.FC = () => {
           <div className="card p-6 border-sky-200/80 bg-sky-50/40">
             <div className="flex items-center gap-2 mb-2 text-sky-900 font-bold text-sm">
               <ExternalLink className="w-4 h-4 text-sky-600" />
-              <span>GIKI CourseHub</span>
+              <span>GIKI CourseHub Resources</span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Looking for student-contributed course evaluations, past midterm/final papers, or instructor
-              feedback? Check GIKI CourseHub.
+              Access student-contributed past papers, lecture notes, slides, and lab manuals on GIKI CourseHub.
             </p>
-            <a
-              href="https://www.gikicoursehub.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3.5 btn-primary text-xs w-full justify-center"
-            >
-              <span>Open GIKI CourseHub</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            <span className="text-[10px] text-slate-400 block text-center mt-1.5">
-              Independent student-maintained platform
+
+            {chResources.length > 0 ? (
+              <div className="mt-3 space-y-2">
+                {chResources.map((res) => (
+                  <a
+                    key={res.id}
+                    href={res.coursehub_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2.5 rounded-lg bg-white border border-sky-200 hover:border-sky-400 hover:shadow-xs transition-all flex items-center justify-between gap-2 group"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-sky-700 truncate">
+                        {res.code} • {res.program_name || res.faculty}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        Open course resources on CourseHub
+                      </div>
+                    </div>
+                    <ExternalLink className="w-3.5 h-3.5 text-sky-600 flex-shrink-0" />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <a
+                href={`https://www.gikicoursehub.app/courses`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3.5 btn-primary text-xs w-full justify-center"
+              >
+                <span>Open GIKI CourseHub</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+            <span className="text-[10px] text-slate-400 block text-center mt-2">
+              Read-only link to independent CourseHub platform
             </span>
           </div>
         </div>

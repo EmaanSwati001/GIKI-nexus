@@ -116,9 +116,22 @@ class DirectAPIClient:
             m = re.match(r"^/api/v1/courses/([^/]+)/related$", path)
             if m:
                 return MockResponse(200, academic.get_course_related_entities(course_code=m.group(1), service=self.service))
+            m = re.match(r"^/api/v1/courses/([^/]+)/resources$", path)
+            if m:
+                return MockResponse(200, academic.get_course_resources(course_code=m.group(1), service=self.service))
             m = re.match(r"^/api/v1/courses/([^/]+)$", path)
             if m:
                 return MockResponse(200, academic.get_course(course_code=m.group(1), service=self.service))
+
+            if path == "/api/v1/coursehub/resources":
+                return MockResponse(200, academic.search_coursehub_resources(
+                    q=params.get("q"),
+                    faculty=params.get("faculty"),
+                    program_id=params.get("program_id"),
+                    skip=int(params.get("skip", 0)),
+                    limit=int(params.get("limit", 30)),
+                    service=self.service,
+                ))
 
             # GET /api/v1/research-areas
             if path == "/api/v1/research-areas":
@@ -399,8 +412,8 @@ class TestAcademicAPI(unittest.TestCase):
         stats_resp = self.client.get("/api/v1/graph/stats")
         self.assertEqual(stats_resp.status_code, 200)
         stats = stats_resp.json()
-        self.assertEqual(stats["total_nodes"], 4514)
-        self.assertEqual(stats["total_edges"], 5706)
+        self.assertEqual(stats["total_nodes"], 5643)
+        self.assertEqual(stats["total_edges"], 6768)
 
         # Subgraph
         sub_resp = self.client.get("/api/v1/graph/entity/course/CS101?depth=1")
@@ -408,6 +421,19 @@ class TestAcademicAPI(unittest.TestCase):
         sub_data = sub_resp.json()
         self.assertIn("nodes", sub_data)
         self.assertIn("edges", sub_data)
+
+    def test_coursehub_resource_discovery(self):
+        """Verify CourseHub search (NLP -> AI361/AI351) and per-course resource links."""
+        resp = self.client.get("/api/v1/coursehub/resources?q=nlp")
+        self.assertEqual(resp.status_code, 200)
+        res = resp.json()
+        self.assertGreater(res["total"], 0)
+        self.assertTrue(
+            any("gikicoursehub.app/course/2727" in item["coursehub_url"] for item in res["items"])
+        )
+        course_resp = self.client.get("/api/v1/courses/AI351/resources")
+        self.assertEqual(course_resp.status_code, 200)
+        self.assertGreater(len(course_resp.json()), 0)
 
 
 if __name__ == "__main__":

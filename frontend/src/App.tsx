@@ -21,6 +21,8 @@ import ProfileDetailPage from './pages/ProfileDetailPage';
 import CreateProfilePage from './pages/CreateProfilePage';
 import SearchResultsPage from './pages/SearchResultsPage';
 import MySpacePage from './pages/MySpacePage';
+import CourseHubPage from './pages/CourseHubPage';
+import AssistantPage from './pages/AssistantPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
@@ -45,6 +47,8 @@ export const App: React.FC = () => {
           <Route path="/profiles/new" element={<CreateProfilePage />} />
           <Route path="/profiles/:profileId" element={<ProfileDetailPage />} />
           <Route path="/search" element={<SearchResultsPage />} />
+          <Route path="/coursehub" element={<CourseHubPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/my-space" element={<MySpacePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

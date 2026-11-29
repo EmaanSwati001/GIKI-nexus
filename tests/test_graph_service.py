@@ -33,7 +33,8 @@ class TestAcademicGraphService(unittest.TestCase):
         self.assertEqual(node_counts["Program"], 15)
         self.assertEqual(node_counts["CourseHubInstructorLink"], 190)
         self.assertEqual(node_counts["OtherPersonnel"], 20)
-        self.assertEqual(self.stats["total_nodes"], 4514)
+        self.assertEqual(node_counts["CourseHubResource"], 1129)
+        self.assertEqual(self.stats["total_nodes"], 5643)
 
     def test_graph_relationship_counts(self):
         """Verify knowledge graph relationship counts."""
@@ -47,7 +48,16 @@ class TestAcademicGraphService(unittest.TestCase):
         self.assertEqual(rel_counts["COURSE_BELONGS_TO_UNIT"], 647)
         self.assertEqual(rel_counts["COURSE_HAS_PREREQUISITE"], 306)
         self.assertEqual(rel_counts["INSTRUCTOR_MAPS_TO_FACULTY"], 124)
-        self.assertEqual(self.stats["total_edges"], 5706)
+        self.assertEqual(rel_counts["COURSE_HAS_COURSEHUB_RESOURCE"], 1062)
+        self.assertEqual(self.stats["total_edges"], 6768)
+
+    def test_coursehub_resources_connected_to_course(self):
+        """Verify CourseHubResource nodes are linked to catalog courses (e.g. AI351 NLP)."""
+        rels = self.graph_service.get_course_relationships("AI351")
+        self.assertTrue(rels["found"])
+        resources = rels.get("coursehub_resources", [])
+        self.assertGreater(len(resources), 0)
+        self.assertTrue(any("gikicoursehub.app/course/2727" in r["coursehub_url"] for r in resources))
 
     def test_sub_department_relationships(self):
         """Verify parent-child unit relationships (DMSE and DChE under FMCE)."""

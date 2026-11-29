@@ -237,3 +237,22 @@ export interface SearchResult {
   publications: Publication[];
   research_areas: { id: string; name: string }[];
 }
+
+export interface CourseHubResource {
+  id: string;
+  coursehub_course_id: number;
+  code: string;
+  alt_code?: string | null;
+  name: string;
+  faculty: string;
+  faculty_full_name?: string | null;
+  coursehub_program_id?: number | null;
+  program_name?: string | null;
+  nexus_program_id?: string | null;
+  nexus_course_code?: string | null;
+  year?: number | null;
+  semester?: number | null;
+  curriculum?: string | null;
+  coursehub_url: string;
+  match_status: 'matched' | 'coursehub_only';
+}
