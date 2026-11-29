@@ -1,10 +1,11 @@
 """
 Run the full GIKI Nexus data cleaning and processing pipeline.
-Reads from data/raw/, validates, cleans, deduplicates, and saves to data/processed/.
+Reads from data/raw/ (when populated) or the tracked repository dataset in
+GIKI_Nexus_dataset/out/, validates, cleans, deduplicates, and saves to data/processed/.
 """
 
+import argparse
 import sys
-import json
 import logging
 from pathlib import Path
 
@@ -12,14 +13,30 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from backend.app.core.config import settings
 from backend.app.data_processing.pipeline import DataPipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 
 def main():
-    raw_dir = PROJECT_ROOT / "data" / "raw"
-    processed_dir = PROJECT_ROOT / "data" / "processed"
+    parser = argparse.ArgumentParser(description="Run the GIKI Nexus data cleaning and processing pipeline.")
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=None,
+        help="Optional source dataset directory (defaults to data/raw if populated, else GIKI_Nexus_dataset/out).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=settings.PROCESSED_DATA_DIR,
+        help="Output directory for processed JSON files (defaults to data/processed).",
+    )
+    args = parser.parse_args()
+
+    raw_dir = args.source.resolve() if args.source else settings.resolve_source_data_dir()
+    processed_dir = args.output.resolve()
 
     print("=" * 60)
     print("GIKI NEXUS - DATA PROCESSING PIPELINE")

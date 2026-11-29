@@ -8,12 +8,14 @@ import unittest
 
 from backend.app.core.config import settings
 from backend.app.database.academic_repository import AcademicRepository
+from backend.app.data_processing.pipeline import ensure_processed_datasets
 from backend.app.graph.service import AcademicGraphService
 
 
 class TestAcademicGraphService(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        ensure_processed_datasets(processed_dir=settings.PROCESSED_DATA_DIR)
         cls.repo = AcademicRepository(data_dir=settings.PROCESSED_DATA_DIR)
         cls.repo.load_datasets()
         cls.graph_service = AcademicGraphService()

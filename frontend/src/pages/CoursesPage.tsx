@@ -138,7 +138,7 @@ export const CoursesPage: React.FC = () => {
             <option value="">All Academic Units</option>
             {units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name} ({u.code || u.id})
+                {u.name} ({u.code || u.short || u.id})
               </option>
             ))}
           </select>
@@ -185,8 +185,8 @@ export const CoursesPage: React.FC = () => {
                         <span className="font-mono font-bold text-sm text-slate-900 px-2 py-0.5 rounded bg-slate-100 border border-slate-200/80">
                           {course.code}
                         </span>
-                        {course.credits_formatted ? (
-                          <Badge variant="sky">{course.credits_formatted} Cr</Badge>
+                        {(course.credits_formatted || course.credits) ? (
+                          <Badge variant="sky">{course.credits_formatted || course.credits} Cr</Badge>
                         ) : course.credit_hours ? (
                           <Badge variant="sky">{course.credit_hours} Cr</Badge>
                         ) : null}

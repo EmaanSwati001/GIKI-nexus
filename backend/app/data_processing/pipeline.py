@@ -209,3 +209,35 @@ class DataPipeline:
 
         self.save_json("processing_report.json", pipeline_summary)
         return pipeline_summary
+
+
+def ensure_processed_datasets(
+    processed_dir: Optional[Path] = None,
+    source_dir: Optional[Path] = None,
+) -> bool:
+    """
+    Ensure processed datasets exist in `processed_dir`.
+    If missing on a fresh clone, automatically executes DataPipeline from the
+    tracked repository seed dataset (or `source_dir` if provided).
+    Returns True if the pipeline was executed, False if processed data was already present.
+    """
+    from backend.app.core.config import settings, has_required_datasets
+
+    target_dir = Path(processed_dir) if processed_dir else settings.PROCESSED_DATA_DIR
+    if has_required_datasets(target_dir):
+        return False
+
+    resolved_source = Path(source_dir) if source_dir else settings.resolve_source_data_dir()
+    if not has_required_datasets(resolved_source):
+        raise FileNotFoundError(
+            f"Cannot bootstrap processed datasets: neither {target_dir} nor {resolved_source} "
+            "contains the required dataset JSON files."
+        )
+
+    logger.info(
+        "Processed datasets missing in %s — bootstrapping from %s...",
+        target_dir,
+        resolved_source,
+    )
+    DataPipeline(raw_dir=resolved_source, processed_dir=target_dir).run()
+    return True

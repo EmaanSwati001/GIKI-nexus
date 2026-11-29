@@ -299,15 +299,18 @@ export const FacultyDetailPage: React.FC = () => {
 
             {researchAreas.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
-                {researchAreas.map((ra) => (
-                  <Link
-                    key={ra.id}
-                    to={`/research?search=${encodeURIComponent(ra.name)}`}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/80 transition-colors"
-                  >
-                    {ra.name}
-                  </Link>
-                ))}
+                {researchAreas.map((ra) => {
+                  const raLabel = ra.name || ra.label || ra.id;
+                  return (
+                    <Link
+                      key={ra.id}
+                      to={`/research?search=${encodeURIComponent(raLabel)}`}
+                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/80 transition-colors"
+                    >
+                      {raLabel}
+                    </Link>
+                  );
+                })}
               </div>
             ) : faculty.research_interests && faculty.research_interests.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">

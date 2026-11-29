@@ -134,7 +134,7 @@ export const FacultyPage: React.FC = () => {
             <option value="">All Academic Units</option>
             {units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name} ({u.code || u.id})
+                {u.name} ({u.code || u.short || u.id})
               </option>
             ))}
           </select>
@@ -247,9 +247,9 @@ export const FacultyPage: React.FC = () => {
                   {/* Bottom Row */}
                   <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span className="text-[11px] text-slate-400">
-                      {member.publications_count !== undefined
-                        ? `${member.publications_count} publication${
-                            member.publications_count !== 1 ? 's' : ''
+                      {(member.publications_count ?? (member as any).publication_count_on_profile) !== undefined
+                        ? `${member.publications_count ?? (member as any).publication_count_on_profile} publication${
+                            (member.publications_count ?? (member as any).publication_count_on_profile) !== 1 ? 's' : ''
                           }`
                         : 'Academic Profile'}
                     </span>

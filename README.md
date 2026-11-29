@@ -75,23 +75,48 @@ GIKI-Nexus/
 
 ### Prerequisites
 - Python 3.10+ (Tested on Python 3.13)
-- No external heavy dependencies are required for the Phase 1 data processing foundation (uses standard library and optional `pytest`).
+- Node.js 18+ and npm (for the React frontend)
+
+### Installation
+```bash
+# 1. Install backend & test dependencies
+pip install -r requirements.txt
+
+# 2. Install frontend dependencies and build
+npm install --prefix frontend
+npm run build --prefix frontend
+```
 
 ### Running the Data Processing Pipeline
-To process the raw files from `data/raw/`, perform normalization, resolve duplicates, and write cleaned datasets to `data/processed/`:
+To process the repository seed dataset from `GIKI_Nexus_dataset/out/` (or `data/raw/` if present), perform normalization, resolve duplicates, and write cleaned datasets to `data/processed/`:
 
 ```bash
 python scripts/run_pipeline.py
 ```
 
 This script:
-1. Loads raw JSON datasets from `data/raw/`.
+1. Loads the read-only seed datasets from `data/raw/` (if populated) or `GIKI_Nexus_dataset/out/`.
 2. Cleans whitespace, normalizes Unicode, strips dangling punctuation, and parses credit strings (`"3-0-3"`).
 3. Resolves the research area ID collision (`computational-fluid-dynamics`).
 4. Eliminates intra-author duplicate publication citations (97 duplicates removed).
 5. Detects false-positive prospectus cross-referencing (e.g. *Naveed* vs. *Naeem*).
 6. Compiles a consolidated curation queue in `data/processed/needs_review.json`.
-7. Verifies that original files in `data/raw/` remain 100% untouched.
+7. Verifies that original source files remain 100% untouched.
+
+*(Note: The backend also automatically bootstraps `data/processed/` from `GIKI_Nexus_dataset/out/` on startup if `data/processed/` is empty.)*
+
+### Running the Application
+- **Development Mode (FastAPI on `:8000` + Vite React on `:5173`):**
+  - Windows: run `run_dev.bat`, or in two terminals:
+    ```bash
+    python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+    npm run dev --prefix frontend
+    ```
+- **Single-Server Mode (FastAPI serving built `frontend/dist` on `:8000`):**
+  - Windows: run `run_app.bat`, or:
+    ```bash
+    python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+    ```
 
 ### Validating Datasets
 To validate dataset integrity, check for missing fields, verify unique constraints, and inspect anomalies:

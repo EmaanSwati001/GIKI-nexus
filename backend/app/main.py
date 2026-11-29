@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from backend.app.core.config import settings
 from backend.app.database.academic_repository import AcademicRepository
 from backend.app.database.session import init_db
+from backend.app.data_processing.pipeline import ensure_processed_datasets
 from backend.app.graph.service import AcademicGraphService
 from backend.app.services.academic_service import AcademicService
 from backend.app.api.routes.academic import router as academic_router
@@ -35,6 +36,9 @@ async def lifespan(app: FastAPI):
     Loads processed academic datasets and builds the knowledge graph at startup.
     """
     logger.info("Starting GIKI Nexus Academic Backend...")
+
+    # 0. Ensure processed datasets exist (auto-builds from GIKI_Nexus_dataset/out on fresh clones)
+    ensure_processed_datasets(processed_dir=settings.PROCESSED_DATA_DIR)
 
     # 1. Initialize Academic Repository
     repo = AcademicRepository(data_dir=settings.PROCESSED_DATA_DIR)

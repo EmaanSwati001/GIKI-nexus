@@ -9,12 +9,14 @@ from pathlib import Path
 
 from backend.app.core.config import settings
 from backend.app.database.academic_repository import AcademicRepository
+from backend.app.data_processing.pipeline import ensure_processed_datasets
 
 
 class TestAcademicRepository(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data_dir = settings.PROCESSED_DATA_DIR
+        ensure_processed_datasets(processed_dir=cls.data_dir)
         cls.repo = AcademicRepository(data_dir=cls.data_dir)
         cls.repo.load_datasets()
 

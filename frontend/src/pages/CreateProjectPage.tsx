@@ -181,7 +181,7 @@ export const CreateProjectPage: React.FC = () => {
                 required
                 value={ownerId}
                 onChange={(e) => setOwnerId(e.target.value)}
-                placeholder="prof_..."
+                placeholder="std_..."
                 className="input-field text-xs py-2 font-mono"
               />
               <span className="text-[10px] text-slate-400 mt-0.5 block">

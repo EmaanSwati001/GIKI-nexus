@@ -111,7 +111,6 @@ export const ProjectsPage: React.FC = () => {
           >
             <option value="">All Statuses</option>
             <option value="OPEN">Recruiting (OPEN)</option>
-            <option value="IN_PROGRESS">In Progress</option>
             <option value="COMPLETED">Completed</option>
             <option value="CLOSED">Closed</option>
           </select>
@@ -163,7 +162,7 @@ export const ProjectsPage: React.FC = () => {
                       variant={
                         proj.status === 'OPEN'
                           ? 'emerald'
-                          : proj.status === 'IN_PROGRESS'
+                          : proj.status === 'COMPLETED'
                           ? 'amber'
                           : 'default'
                       }

@@ -140,26 +140,35 @@ export const SearchResultsPage: React.FC = () => {
         <div className="space-y-3">
           {filteredResults.map((item, idx) => {
             const type = item.type || item.entity_type;
+            const payload = item.data || item;
             let link = '/';
-            let title = item.name || item.title || item.code || item.id;
-            let subtitle = '';
+            let title = item.title || payload.name || payload.title || payload.label || payload.code || item.id;
+            let subtitle = item.subtitle || '';
 
             if (type === 'course') {
-              link = `/courses/${item.code || item.id}`;
-              title = `${item.code || item.id}: ${item.title || item.name}`;
-              subtitle = item.description || item.unit || 'Course Offering';
+              const code = payload.code || item.id;
+              link = `/courses/${code}`;
+              title = item.title || `${code}: ${payload.title || payload.name}`;
+              subtitle = item.subtitle || payload.description || payload.unit || 'Course Offering';
             } else if (type === 'faculty') {
-              link = `/faculty/${item.id}`;
-              title = item.name;
-              subtitle = item.designation || (item.units ? item.units.join(', ') : 'Faculty Member');
+              const fid = payload.id || item.id;
+              link = `/faculty/${fid}`;
+              title = item.title || payload.name;
+              subtitle =
+                item.subtitle ||
+                payload.preferred_designation ||
+                payload.designation ||
+                (payload.units ? payload.units.join(', ') : 'Faculty Member');
             } else if (type === 'research_area') {
-              link = `/research?search=${encodeURIComponent(item.name || item.id)}`;
-              title = item.name;
-              subtitle = 'Research Specialization';
+              const label = payload.label || payload.name || item.title || item.id;
+              link = `/research?search=${encodeURIComponent(label)}`;
+              title = item.title || label;
+              subtitle = item.subtitle || 'Research Specialization';
             } else if (type === 'unit') {
-              link = `/units`;
-              title = item.name;
-              subtitle = item.type || 'Academic Unit';
+              const uid = payload.id || item.id;
+              link = `/courses?unit=${encodeURIComponent(uid)}`;
+              title = item.title || payload.name;
+              subtitle = item.subtitle || payload.type || 'Academic Unit';
             }
 
             return (

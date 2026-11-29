@@ -284,7 +284,7 @@ export const HomePage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-mono font-bold uppercase text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-100">
-                    {unit.code || unit.id}
+                    {unit.code || unit.short || unit.id}
                   </span>
                   <span className="text-[11px] text-slate-400 capitalize">{unit.type}</span>
                 </div>

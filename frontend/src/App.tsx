@@ -39,11 +39,11 @@ export const App: React.FC = () => {
           <Route path="/units" element={<UnitsPage />} />
           <Route path="/graph" element={<KnowledgeGraphPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/projects/new" element={<CreateProjectPage />} />
+          <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/profiles" element={<ProfilesPage />} />
-          <Route path="/profiles/:profileId" element={<ProfileDetailPage />} />
           <Route path="/profiles/new" element={<CreateProfilePage />} />
+          <Route path="/profiles/:profileId" element={<ProfileDetailPage />} />
           <Route path="/search" element={<SearchResultsPage />} />
           <Route path="/my-space" element={<MySpacePage />} />
           <Route path="*" element={<NotFoundPage />} />

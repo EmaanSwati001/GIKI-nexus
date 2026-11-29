@@ -154,9 +154,9 @@ export const CourseDetailPage: React.FC = () => {
           <span className="font-mono text-base font-extrabold text-slate-900 bg-slate-100 px-3 py-1 rounded-md border border-slate-200">
             {course.code}
           </span>
-          {course.credits_formatted ? (
+          {(course.credits_formatted || course.credits) ? (
             <Badge variant="sky" size="md">
-              {course.credits_formatted} Credit Hours
+              {course.credits_formatted || course.credits} Credit Hours
             </Badge>
           ) : course.credit_hours ? (
             <Badge variant="sky" size="md">

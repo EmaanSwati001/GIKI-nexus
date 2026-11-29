@@ -11,6 +11,22 @@ from typing import List
 # backend/app/core/config.py -> backend/app/core -> backend/app -> backend -> project_root
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 
+REQUIRED_DATASET_FILES = (
+    "units.json",
+    "faculty.json",
+    "courses.json",
+    "publications.json",
+    "research_areas.json",
+    "programs.json",
+    "other_personnel.json",
+    "coursehub_instructor_links.json",
+)
+
+
+def has_required_datasets(directory: Path) -> bool:
+    """Return True if directory contains every required academic dataset JSON file."""
+    return directory.exists() and all((directory / name).is_file() for name in REQUIRED_DATASET_FILES)
+
 
 class Settings:
     PROJECT_NAME: str = "GIKI Nexus"
@@ -23,6 +39,20 @@ class Settings:
     PROCESSED_DATA_DIR: Path = PROJECT_ROOT / "data" / "processed"
     RAW_DATA_DIR: Path = PROJECT_ROOT / "data" / "raw"
     SAMPLE_DATA_DIR: Path = PROJECT_ROOT / "data" / "sample"
+    SEED_DATASET_DIR: Path = PROJECT_ROOT / "GIKI_Nexus_dataset" / "out"
+
+    @classmethod
+    def resolve_source_data_dir(cls) -> Path:
+        """
+        Return the active read-only source dataset directory.
+        Prefers data/raw when populated; falls back to the repository-tracked
+        GIKI_Nexus_dataset/out directory on fresh clones.
+        """
+        if has_required_datasets(cls.RAW_DATA_DIR):
+            return cls.RAW_DATA_DIR
+        if has_required_datasets(cls.SEED_DATASET_DIR):
+            return cls.SEED_DATASET_DIR
+        return cls.RAW_DATA_DIR
     
     # CORS configuration
     CORS_ORIGINS: List[str] = [

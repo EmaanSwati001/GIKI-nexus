@@ -62,7 +62,7 @@ export const UnitsPage: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="font-mono text-xs font-extrabold uppercase text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-200/80">
-                      {unit.code || unit.id}
+                      {unit.code || unit.short || unit.id}
                     </span>
                     <Badge variant="default" size="sm">
                       {unit.type || 'Faculty'}

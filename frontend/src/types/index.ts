@@ -4,17 +4,22 @@ export interface Unit {
   id: string;
   name: string;
   type: string;
+  short?: string;
   code?: string;
   description?: string;
+  faculty_count?: number;
+  sub_departments?: string[];
   programs?: string[];
   head?: string;
 }
 
 export interface Course {
-  id: string;
+  id?: string;
   code: string;
   title: string;
+  name?: string;
   credit_hours?: number;
+  credits?: string;
   credits_formatted?: string;
   description?: string;
   unit?: string;
@@ -22,7 +27,8 @@ export interface Course {
   prerequisites: string[];
   unresolved_prerequisites: string[];
   prerequisite_statuses?: Record<string, string>;
-  offered_in: string[];
+  offered_in: any[];
+  is_lab?: boolean;
 }
 
 export interface Faculty {
@@ -55,7 +61,8 @@ export interface Publication {
 
 export interface ResearchArea {
   id: string;
-  name: string;
+  name?: string;
+  label?: string;
   slug?: string;
   faculty_count?: number;
   faculty_ids?: string[];
@@ -115,8 +122,8 @@ export interface GraphData {
 
 // Module B: Teammate Finder Interfaces
 export type ProfileVisibility = 'PUBLIC' | 'ANONYMOUS' | 'UNLISTED';
-export type ContactPreference = 'ALWAYS' | 'UPON_REQUEST' | 'NEVER';
-export type ProjectStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CLOSED';
+export type ContactPreference = 'UPON_REQUEST' | 'OPEN' | 'DISABLED';
+export type ProjectStatus = 'OPEN' | 'COMPLETED' | 'CLOSED';
 export type InterestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface StudentProfile {

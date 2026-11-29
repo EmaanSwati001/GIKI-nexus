@@ -425,8 +425,8 @@ export const CreateProfilePage: React.FC = () => {
                   className="input-field text-xs py-2 cursor-pointer"
                 >
                   <option value="UPON_REQUEST">UPON REQUEST (Recommended — consent required)</option>
-                  <option value="ALWAYS">ALWAYS (Share when interest approved)</option>
-                  <option value="NEVER">NEVER (Do not disclose contact email)</option>
+                  <option value="OPEN">OPEN (Share with approved team / registered students)</option>
+                  <option value="DISABLED">DISABLED (Do not share contact email)</option>
                 </select>
               </div>
             </div>

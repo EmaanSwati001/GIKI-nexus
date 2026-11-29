@@ -53,9 +53,16 @@ from backend.app.data_processing.pipeline import DataPipeline
 class TestDataProcessing(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        from backend.app.core.config import settings
+        from backend.app.data_processing.pipeline import ensure_processed_datasets
+
         cls.project_root = Path(__file__).resolve().parent.parent
-        cls.raw_dir = cls.project_root / "data" / "raw"
+        cls.raw_dir = settings.resolve_source_data_dir()
         cls.sample_dir = cls.project_root / "data" / "sample"
+        ensure_processed_datasets(
+            processed_dir=cls.project_root / "data" / "processed",
+            source_dir=cls.raw_dir,
+        )
 
     def test_read_valid_json(self):
         """Verify reading valid JSON files works reliably."""

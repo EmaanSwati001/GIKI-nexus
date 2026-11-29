@@ -10,6 +10,7 @@ from fastapi import HTTPException
 
 from backend.app.core.config import settings
 from backend.app.database.academic_repository import AcademicRepository
+from backend.app.data_processing.pipeline import ensure_processed_datasets
 from backend.app.graph.service import AcademicGraphService
 from backend.app.services.academic_service import AcademicService
 from backend.app.api.routes import academic
@@ -32,6 +33,7 @@ class DirectAPIClient:
     without requiring loopback socket binding in sandboxed environments.
     """
     def __init__(self):
+        ensure_processed_datasets(processed_dir=settings.PROCESSED_DATA_DIR)
         self.repo = AcademicRepository(settings.PROCESSED_DATA_DIR)
         self.repo.load_datasets()
         self.graph = AcademicGraphService()

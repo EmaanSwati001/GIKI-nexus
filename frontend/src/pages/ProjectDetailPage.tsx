@@ -200,7 +200,7 @@ export const ProjectDetailPage: React.FC = () => {
             variant={
               project.status === 'OPEN'
                 ? 'emerald'
-                : project.status === 'IN_PROGRESS'
+                : project.status === 'COMPLETED'
                 ? 'amber'
                 : 'default'
             }
@@ -549,7 +549,7 @@ export const ProjectDetailPage: React.FC = () => {
                 required
                 value={myProfileId}
                 onChange={(e) => setMyProfileId(e.target.value)}
-                placeholder="Enter your student profile ID (e.g. prof_...)"
+                placeholder="Enter your student profile ID (e.g. std_...)"
                 className="input-field text-xs py-2 font-mono"
               />
               <span className="text-[11px] text-slate-400 mt-0.5 block">
