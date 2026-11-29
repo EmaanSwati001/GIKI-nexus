@@ -629,7 +629,12 @@ def test_rejected_interest_does_not_reveal_contact(service, db_session):
 # ==============================================================================
 
 def test_matching_engine_weights_sum_to_100():
-    """The documented weights must sum exactly to 100."""
+    """The documented weights must sum exactly to 100 and match 35/25/15/15/10."""
+    assert MatchingEngine.SKILL_WEIGHT == 35.0
+    assert MatchingEngine.INTEREST_WEIGHT == 25.0
+    assert MatchingEngine.ROLE_WEIGHT == 15.0
+    assert MatchingEngine.AVAILABILITY_WEIGHT == 15.0
+    assert MatchingEngine.EXPERIENCE_WEIGHT == 10.0
     total = (
         MatchingEngine.SKILL_WEIGHT
         + MatchingEngine.INTEREST_WEIGHT
@@ -1159,3 +1164,66 @@ def test_public_profile_hides_email(service, db_session):
     assert public_view.display_name == "Sara Ahmed"
     assert not hasattr(public_view, "email") or not getattr(public_view, "email", None)
     assert public_view.programme == "BS Software Engineering"
+
+
+def test_matching_with_realistic_seeded_profiles(service, db_session):
+    """Test recommendations using realistic multi-disciplinary GIKI student profiles."""
+    from scripts.seed_teammates import SAMPLE_PROFILES, SAMPLE_PROJECTS
+
+    for pdata in SAMPLE_PROFILES:
+        db_session.add(StudentProfile(**pdata))
+    db_session.commit()
+
+    for proj_data in SAMPLE_PROJECTS:
+        db_session.add(Project(**proj_data))
+        db_session.add(ProjectMember(
+            project_id=proj_data["id"],
+            profile_id=proj_data["owner_id"],
+            role="Project Lead",
+        ))
+    db_session.commit()
+
+    # For Autonomous Campus Security & Delivery Rover (ROS, Python, C++, LiDAR, SolidWorks),
+    # Hamza Tariq (ROS, C++, Hardware Lead) and Bilal Hassan (SolidWorks, Mechanical Design) should rank top.
+    rover_recs = service.recommend_candidates_for_project(db_session, "proj_campus_rover")
+    top_ids = [r.profile_id for r in rover_recs[:2]]
+    assert "std_hamza_tariq" in top_ids
+    assert "std_bilal_hassan" in top_ids
+    assert rover_recs[0].overall_score > rover_recs[-1].overall_score
+
+
+def test_contact_preference_disabled_withholds_email_even_when_approved(service, db_session):
+    """If contact_preference is DISABLED, email stays withheld even after approval."""
+    owner = service.create_profile(ProfileCreate(
+        display_name="Owner",
+        email="own.priv@giki.edu.pk",
+        programme="BS CS",
+        academic_year=4,
+        technical_skills=["Python"],
+    ))
+    applicant = service.create_profile(ProfileCreate(
+        display_name="Private Applicant",
+        email="app.priv@giki.edu.pk",
+        programme="BS AI",
+        academic_year=3,
+        technical_skills=["PyTorch"],
+        contact_preference=ContactPreference.DISABLED,
+    ))
+    project = service.create_project(ProjectCreate(
+        owner_id=owner.id,
+        title="Privacy Preserving Project",
+        description="Testing ContactPreference.DISABLED enforcement.",
+        domains=["AI"],
+        required_skills=["PyTorch"],
+        preferred_roles=["ML Engineer"],
+        additional_members_needed=1,
+    ))
+    interest = service.express_interest(db_session, project.id, InterestCreate(profile_id=applicant.id))
+    approved = service.respond_to_interest(
+        db_session, interest.id, InterestStatus.APPROVED, owner_key=project.ownership_key
+    )
+    owner_view = service.format_interest_response(approved, viewer_id=owner.id)
+    assert owner_view.shared_contact_email is None
+    # Applicant can still see owner's email since owner uses UPON_REQUEST
+    applicant_view = service.format_interest_response(approved, viewer_id=applicant.id)
+    assert applicant_view.shared_contact_email == "own.priv@giki.edu.pk"

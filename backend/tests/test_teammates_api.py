@@ -614,6 +614,53 @@ class TestTeammatesAPI(unittest.TestCase):
         self.assertEqual(interest.status, InterestStatus.PENDING)
         self.assertIsNone(interest.shared_contact_email)
 
+    def test_api_profile_sent_interests_and_owner_email_reveal(self):
+        """GET /profiles/{id}/interests requires profile key and reveals owner email on approval."""
+        owner = self._create_profile("Project Lead", email="lead.m2@giki.edu.pk")
+        applicant = self._create_profile("Student Applicant", email="app.m2@giki.edu.pk")
+        project = self._create_project(owner_id=owner.id, title="M2 Interest Workflow")
+
+        interest = routes.express_interest(
+            project_id=project.id,
+            data=InterestCreate(profile_id=applicant.id, proposed_role="Developer"),
+            db=self.db,
+        )
+
+        # Wrong key rejected
+        with self.assertRaises(HTTPException) as ctx:
+            routes.list_profile_interests(
+                profile_id=applicant.id,
+                x_ownership_key="wrong_key_000000000000000000000000",
+                db=self.db,
+            )
+        self.assertEqual(ctx.exception.status_code, 403)
+
+        # Pending: owner email hidden
+        sent_pending = routes.list_profile_interests(
+            profile_id=applicant.id,
+            x_ownership_key=applicant.ownership_key,
+            db=self.db,
+        )
+        self.assertEqual(len(sent_pending), 1)
+        self.assertIsNone(sent_pending[0].shared_contact_email)
+
+        # Owner approves
+        routes.respond_to_interest(
+            interest_id=interest.id,
+            data=InterestRespondRequest(action=InterestStatus.APPROVED),
+            x_ownership_key=project.ownership_key,
+            db=self.db,
+        )
+
+        # Approved: applicant sees owner's email
+        sent_approved = routes.list_profile_interests(
+            profile_id=applicant.id,
+            x_ownership_key=applicant.ownership_key,
+            db=self.db,
+        )
+        self.assertEqual(sent_approved[0].status, InterestStatus.APPROVED)
+        self.assertEqual(sent_approved[0].shared_contact_email, "lead.m2@giki.edu.pk")
+
 
 if __name__ == "__main__":
     unittest.main()

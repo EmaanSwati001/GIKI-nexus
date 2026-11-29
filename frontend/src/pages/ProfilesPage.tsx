@@ -29,6 +29,8 @@ export const ProfilesPage: React.FC = () => {
   const [programme, setProgramme] = useState(initialProg);
   const [year, setYear] = useState<number | undefined>(initialYear);
   const [skill, setSkill] = useState(initialSkill);
+  const [domain, setDomain] = useState('');
+  const [role, setRole] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,9 +42,11 @@ export const ProfilesPage: React.FC = () => {
     setError(null);
     try {
       const res = await getProfiles({
-        programme: programme || undefined,
+        programme: programme.trim() || undefined,
         academic_year: year,
         skill: skill.trim() || undefined,
+        domain: domain.trim() || undefined,
+        role: role.trim() || undefined,
         search: search.trim() || undefined,
         skip: page * PAGE_SIZE,
         limit: PAGE_SIZE,
@@ -58,7 +62,7 @@ export const ProfilesPage: React.FC = () => {
 
   useEffect(() => {
     fetchProfiles();
-  }, [programme, year, skill, search, page]);
+  }, [programme, year, skill, domain, role, search, page]);
 
   return (
     <div className="space-y-6">
@@ -89,7 +93,7 @@ export const ProfilesPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="sm:col-span-2">
           <SearchInput
             value={search}
@@ -97,7 +101,7 @@ export const ProfilesPage: React.FC = () => {
               setSearch(val);
               setPage(0);
             }}
-            placeholder="Search student bio, skills, or display name..."
+            placeholder="Search bio, skills, or name..."
           />
         </div>
 
@@ -109,12 +113,25 @@ export const ProfilesPage: React.FC = () => {
               setSkill(e.target.value);
               setPage(0);
             }}
-            placeholder="Filter by skill (e.g. Python, React)..."
+            placeholder="Skill (e.g. Python, React)..."
             className="input-field text-xs py-2"
           />
         </div>
 
         <div>
+          <input
+            type="text"
+            value={domain}
+            onChange={(e) => {
+              setDomain(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Domain (e.g. AI, Robotics)..."
+            className="input-field text-xs py-2"
+          />
+        </div>
+
+        <div className="flex gap-2">
           <select
             value={year !== undefined ? year.toString() : ''}
             onChange={(e) => {
@@ -123,12 +140,22 @@ export const ProfilesPage: React.FC = () => {
             }}
             className="input-field text-xs py-2 cursor-pointer"
           >
-            <option value="">All Academic Years</option>
-            <option value="1">Year 1 (Freshman)</option>
-            <option value="2">Year 2 (Sophomore)</option>
-            <option value="3">Year 3 (Junior)</option>
-            <option value="4">Year 4 (Senior / Capstone)</option>
+            <option value="">All Years</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
           </select>
+          <input
+            type="text"
+            value={role}
+            onChange={(e) => {
+              setRole(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Role..."
+            className="input-field text-xs py-2"
+          />
         </div>
       </div>
 

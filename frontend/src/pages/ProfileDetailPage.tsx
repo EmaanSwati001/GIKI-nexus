@@ -15,10 +15,13 @@ import {
 import {
   getProfile,
   getStudentProjectRecommendations,
+  updateProfile,
   updateProfileVisibility,
   deactivateProfile,
+  deleteProfile,
+  getProfileInterests,
 } from '../services/api';
-import { StudentProfile, ProjectRecommendation } from '../types';
+import { StudentProfile, ProjectRecommendation, ProjectInterest } from '../types';
 import Badge from '../components/ui/Badge';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
@@ -27,7 +30,7 @@ import { useSaved } from '../context/SavedContext';
 export const ProfileDetailPage: React.FC = () => {
   const { profileId } = useParams<{ profileId: string }>();
   const navigate = useNavigate();
-  const { storedKeys } = useSaved();
+  const { storedKeys, removeKey } = useSaved();
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [recommendations, setRecommendations] = useState<ProjectRecommendation[]>([]);
@@ -39,6 +42,16 @@ export const ProfileDetailPage: React.FC = () => {
   const [ownerKey, setOwnerKey] = useState<string>(matchedKey);
   const [visibility, setVisibility] = useState<string>('PUBLIC');
   const [ownerMsg, setOwnerMsg] = useState<string | null>(null);
+  const [ownerErr, setOwnerErr] = useState<string | null>(null);
+  const [sentInterests, setSentInterests] = useState<ProjectInterest[]>([]);
+  const [editMode, setEditMode] = useState(false);
+  const [editSkills, setEditSkills] = useState('');
+  const [editDomains, setEditDomains] = useState('');
+  const [editRoles, setEditRoles] = useState('');
+  const [editAvailability, setEditAvailability] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [editExperience, setEditExperience] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
 
   useEffect(() => {
     if (!profileId) return;
@@ -54,6 +67,12 @@ export const ProfileDetailPage: React.FC = () => {
         setProfile(prof);
         setVisibility(prof.visibility);
         setRecommendations(recs);
+        setEditSkills((prof.technical_skills || []).join(', '));
+        setEditDomains((prof.preferred_domains || []).join(', '));
+        setEditRoles((prof.preferred_roles || []).join(', '));
+        setEditAvailability(prof.availability || '');
+        setEditBio(prof.bio || '');
+        setEditExperience(prof.previous_experience || '');
       })
       .catch((err) => {
         setError(err.message || 'Failed to load student profile');
@@ -63,14 +82,62 @@ export const ProfileDetailPage: React.FC = () => {
       });
   }, [profileId]);
 
+  useEffect(() => {
+    if (!profileId || !ownerKey.trim()) {
+      setSentInterests([]);
+      return;
+    }
+    getProfileInterests(profileId, ownerKey.trim())
+      .then((list) => {
+        setSentInterests(list);
+        setOwnerErr(null);
+      })
+      .catch(() => {
+        setSentInterests([]);
+      });
+  }, [profileId, ownerKey]);
+
   const handleUpdateVisibility = async () => {
     if (!profileId || !ownerKey) return;
+    setOwnerErr(null);
+    setOwnerMsg(null);
     try {
       const updated = await updateProfileVisibility(profileId, visibility, ownerKey);
       setProfile(updated);
       setOwnerMsg('Profile visibility updated successfully.');
     } catch (err: any) {
-      alert(`Update failed: ${err.message}`);
+      setOwnerErr(err.message || 'Visibility update failed');
+    }
+  };
+
+  const handleSaveProfileEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!profileId || !ownerKey) return;
+    setEditSaving(true);
+    setOwnerErr(null);
+    setOwnerMsg(null);
+    const parseList = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
+    try {
+      const updated = await updateProfile(
+        profileId,
+        {
+          technical_skills: parseList(editSkills),
+          preferred_domains: parseList(editDomains),
+          preferred_roles: parseList(editRoles),
+          availability: editAvailability.trim() || 'flexible',
+          bio: editBio.trim() || undefined,
+          previous_experience: editExperience.trim() || undefined,
+        },
+        ownerKey.trim()
+      );
+      setProfile(updated);
+      setEditMode(false);
+      setOwnerMsg('Profile details updated successfully.');
+      getStudentProjectRecommendations(profileId).then(setRecommendations).catch(() => {});
+    } catch (err: any) {
+      setOwnerErr(err.message || 'Failed to update profile');
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -82,7 +149,19 @@ export const ProfileDetailPage: React.FC = () => {
       alert('Profile deactivated.');
       navigate('/profiles');
     } catch (err: any) {
-      alert(`Deactivation failed: ${err.message}`);
+      setOwnerErr(err.message || 'Deactivation failed');
+    }
+  };
+
+  const handleDeleteProfile = async () => {
+    if (!profileId || !ownerKey) return;
+    if (!confirm('Permanently delete this profile and all owned projects? This cannot be undone.')) return;
+    try {
+      await deleteProfile(profileId, ownerKey.trim());
+      removeKey(profileId);
+      navigate('/profiles');
+    } catch (err: any) {
+      setOwnerErr(err.message || 'Failed to delete profile');
     }
   };
 
@@ -259,6 +338,19 @@ export const ProfileDetailPage: React.FC = () => {
                   </div>
 
                   <p className="text-xs text-slate-600 mt-1">{rec.explanation}</p>
+                  {rec.score_breakdown && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                      <span>Skills: {rec.score_breakdown.skills_score}/35</span>
+                      <span>•</span>
+                      <span>Interests: {rec.score_breakdown.interests_score}/25</span>
+                      <span>•</span>
+                      <span>Role: {rec.score_breakdown.role_score}/15</span>
+                      <span>•</span>
+                      <span>Avail: {rec.score_breakdown.availability_score}/15</span>
+                      <span>•</span>
+                      <span>Exp: {rec.score_breakdown.experience_score}/10</span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-3 flex-shrink-0">
@@ -286,14 +378,32 @@ export const ProfileDetailPage: React.FC = () => {
       </div>
 
       {/* Profile Owner Settings Box */}
-      <div className="card p-6 border-slate-300/80 bg-slate-50/60">
-        <div className="flex items-center gap-2 mb-3 border-b border-slate-200/60 pb-3">
-          <Key className="w-4 h-4 text-slate-700" />
-          <h2 className="text-base font-bold text-slate-900">Manage Profile (Owner Only)</h2>
+      <div className="card p-6 border-slate-300/80 bg-slate-50/60 space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-200/60 pb-3">
+          <div className="flex items-center gap-2">
+            <Key className="w-4 h-4 text-slate-700" />
+            <h2 className="text-base font-bold text-slate-900">Manage Profile (Owner Only)</h2>
+          </div>
+          {ownerKey && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setEditMode((v) => !v)}
+                className="btn-secondary text-xs py-1 px-2.5"
+              >
+                {editMode ? 'Cancel Edit' : 'Edit Profile'}
+              </button>
+              <button
+                onClick={handleDeleteProfile}
+                className="btn-secondary text-xs py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
+              >
+                Delete Profile
+              </button>
+            </div>
+          )}
         </div>
 
-        <p className="text-xs text-slate-500 mb-3">
-          Update your visibility preferences or deactivate your profile using your Ownership Key.
+        <p className="text-xs text-slate-500">
+          Update your visibility, edit skills/bio, or track your submitted project interest requests using your Ownership Key.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -341,7 +451,79 @@ export const ProfileDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {ownerMsg && <p className="text-xs text-emerald-700 font-medium mt-2">{ownerMsg}</p>}
+        {editMode && ownerKey && (
+          <form onSubmit={handleSaveProfileEdit} className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Edit Profile Details</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Technical Skills (comma-separated)</label>
+                <input type="text" value={editSkills} onChange={(e) => setEditSkills(e.target.value)} className="input-field text-xs py-1.5" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Preferred Domains</label>
+                <input type="text" value={editDomains} onChange={(e) => setEditDomains(e.target.value)} className="input-field text-xs py-1.5" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Preferred Roles</label>
+                <input type="text" value={editRoles} onChange={(e) => setEditRoles(e.target.value)} className="input-field text-xs py-1.5" />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Availability</label>
+                <input type="text" value={editAvailability} onChange={(e) => setEditAvailability(e.target.value)} className="input-field text-xs py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-600 block mb-1">Bio</label>
+              <textarea rows={2} value={editBio} onChange={(e) => setEditBio(e.target.value)} className="input-field text-xs py-1.5" />
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold text-slate-600 block mb-1">Previous Experience</label>
+              <textarea rows={2} value={editExperience} onChange={(e) => setEditExperience(e.target.value)} className="input-field text-xs py-1.5" />
+            </div>
+            <div className="flex justify-end">
+              <button type="submit" disabled={editSaving} className="btn-primary text-xs py-1.5 px-4">
+                {editSaving ? 'Saving...' : 'Save Profile'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {ownerMsg && <p className="text-xs text-emerald-700 font-medium">{ownerMsg}</p>}
+        {ownerErr && <p className="text-xs text-rose-600 font-medium">{ownerErr}</p>}
+
+        {/* Sent Interest Requests (Applicant View) */}
+        {ownerKey && sentInterests.length > 0 && (
+          <div className="pt-3 border-t border-slate-200/70 space-y-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Your Sent Project Applications ({sentInterests.length})
+            </h3>
+            <div className="space-y-2">
+              {sentInterests.map((intr) => (
+                <div key={intr.id} className="p-3 rounded-lg bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Link to={`/projects/${intr.project_id}`} className="text-xs font-bold text-slate-900 hover:text-sky-700">
+                        {intr.project_title || intr.project_id}
+                      </Link>
+                      <Badge
+                        variant={intr.status === 'APPROVED' ? 'emerald' : intr.status === 'REJECTED' ? 'rose' : 'amber'}
+                        size="sm"
+                      >
+                        {intr.status}
+                      </Badge>
+                    </div>
+                    {intr.proposed_role && <p className="text-[11px] text-slate-500 mt-0.5">Role: {intr.proposed_role}</p>}
+                  </div>
+                  {intr.shared_contact_email && (
+                    <div className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">
+                      Project Owner Email: {intr.shared_contact_email}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

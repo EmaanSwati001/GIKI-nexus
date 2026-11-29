@@ -29,6 +29,8 @@ export const ProjectsPage: React.FC = () => {
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState<string>(initialStatus);
   const [domain, setDomain] = useState<string>(initialDomain);
+  const [skill, setSkill] = useState<string>('');
+  const [role, setRole] = useState<string>('');
   const [search, setSearch] = useState<string>(initialSearch);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +44,8 @@ export const ProjectsPage: React.FC = () => {
       const res = await getProjects({
         status: status || undefined,
         domain: domain.trim() || undefined,
+        skill: skill.trim() || undefined,
+        role: role.trim() || undefined,
         search: search.trim() || undefined,
         skip: page * PAGE_SIZE,
         limit: PAGE_SIZE,
@@ -57,7 +61,7 @@ export const ProjectsPage: React.FC = () => {
 
   useEffect(() => {
     fetchProjects();
-  }, [status, domain, search, page]);
+  }, [status, domain, skill, role, search, page]);
 
   return (
     <div className="space-y-6">
@@ -88,7 +92,7 @@ export const ProjectsPage: React.FC = () => {
       </div>
 
       {/* Filter Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="sm:col-span-2">
           <SearchInput
             value={search}
@@ -96,24 +100,21 @@ export const ProjectsPage: React.FC = () => {
               setSearch(val);
               setPage(0);
             }}
-            placeholder="Search project title, required skills, or domain..."
+            placeholder="Search project title or description..."
           />
         </div>
 
         <div>
-          <select
-            value={status}
+          <input
+            type="text"
+            value={skill}
             onChange={(e) => {
-              setStatus(e.target.value);
+              setSkill(e.target.value);
               setPage(0);
             }}
-            className="input-field text-xs py-2 cursor-pointer"
-          >
-            <option value="">All Statuses</option>
-            <option value="OPEN">Recruiting (OPEN)</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CLOSED">Closed</option>
-          </select>
+            placeholder="Required skill (e.g. Python)..."
+            className="input-field text-xs py-2"
+          />
         </div>
 
         <div>
@@ -124,7 +125,33 @@ export const ProjectsPage: React.FC = () => {
               setDomain(e.target.value);
               setPage(0);
             }}
-            placeholder="Filter by domain (e.g. AI, Web)..."
+            placeholder="Domain (e.g. AI, Robotics)..."
+            className="input-field text-xs py-2"
+          />
+        </div>
+
+        <div className="flex gap-2">
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(0);
+            }}
+            className="input-field text-xs py-2 cursor-pointer"
+          >
+            <option value="">All Statuses</option>
+            <option value="OPEN">OPEN</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="CLOSED">CLOSED</option>
+          </select>
+          <input
+            type="text"
+            value={role}
+            onChange={(e) => {
+              setRole(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Role..."
             className="input-field text-xs py-2"
           />
         </div>

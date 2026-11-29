@@ -219,18 +219,21 @@ class TeammateService:
         contact_email = None
         if interest.status == InterestStatus.APPROVED:
             if viewer_id and interest.project and viewer_id == interest.project.owner_id:
-                # Owner sees applicant's email
-                contact_email = interest.profile.email if interest.profile else None
+                # Owner sees applicant's email unless applicant disabled contact sharing
+                if interest.profile and interest.profile.contact_preference != ContactPreference.DISABLED:
+                    contact_email = interest.profile.email
             elif viewer_id and viewer_id == interest.profile_id:
-                # Applicant sees project owner's email
-                contact_email = (
-                    interest.project.owner.email
-                    if (interest.project and interest.project.owner)
-                    else None
-                )
+                # Applicant sees project owner's email unless owner disabled contact sharing
+                if (
+                    interest.project
+                    and interest.project.owner
+                    and interest.project.owner.contact_preference != ContactPreference.DISABLED
+                ):
+                    contact_email = interest.project.owner.email
             elif not viewer_id:
                 # Fallback when viewer context not provided (e.g. owner viewing their interests list)
-                contact_email = interest.profile.email if interest.profile else None
+                if interest.profile and interest.profile.contact_preference != ContactPreference.DISABLED:
+                    contact_email = interest.profile.email
 
         # Mask anonymous requester names
         requester_name = None
@@ -774,8 +777,15 @@ class TeammateService:
             raise ValueError("Recruitment is closed for this project.")
 
         student = self.get_profile(db, payload.profile_id)
-        if not student:
-            raise ValueError(f"Student profile '{payload.profile_id}' not found.")
+        if not student or not student.is_active:
+            raise ValueError(f"Active student profile '{payload.profile_id}' not found.")
+
+        already_member = db.query(ProjectMember).filter(
+            ProjectMember.project_id == pid,
+            ProjectMember.profile_id == payload.profile_id,
+        ).first()
+        if already_member:
+            raise ValueError("You are already a member of this project.")
 
         existing = db.query(ProjectInterest).filter(
             ProjectInterest.project_id == pid,
@@ -828,6 +838,37 @@ class TeammateService:
         )
 
         return [self.format_interest_response(item, viewer_id=project.owner_id) for item in interests]
+
+    def list_profile_interests(
+        self,
+        db_or_id,
+        profile_id: Optional[str] = None,
+        owner_key: Optional[str] = None,
+    ) -> List[InterestResponse]:
+        """
+        List interest requests submitted by a student profile.
+        Requires the profile owner_key so applicants can track status and see approved owner emails.
+        """
+        if isinstance(db_or_id, Session):
+            db = db_or_id
+            pid = profile_id
+        else:
+            db = self._resolve_db(None)
+            pid = db_or_id
+
+        profile = self.get_profile(db, pid)
+        if not profile:
+            return []
+
+        self._require_profile_ownership(profile, owner_key)
+
+        interests = (
+            db.query(ProjectInterest)
+            .filter(ProjectInterest.profile_id == pid)
+            .order_by(ProjectInterest.created_at.desc())
+            .all()
+        )
+        return [self.format_interest_response(item, viewer_id=profile.id) for item in interests]
 
     def respond_to_interest(
         self,

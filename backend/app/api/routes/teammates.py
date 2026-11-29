@@ -469,6 +469,29 @@ def express_interest(
 
 
 @router.get(
+    "/profiles/{profile_id}/interests",
+    response_model=List[InterestResponse],
+    summary="View interest requests sent by a student profile (owner only)",
+)
+def list_profile_interests(
+    profile_id: str,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> List[InterestResponse]:
+    """
+    Applicant view of their own submitted collaboration requests.
+    Requires profile X-Ownership-Key. Reveals project owner email only upon APPROVED status.
+    """
+    profile = service.get_profile(db, profile_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail=f"Student profile '{profile_id}' not found.")
+    try:
+        return service.list_profile_interests(db, profile_id, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+
+
+@router.get(
     "/projects/{project_id}/interests",
     response_model=List[InterestResponse],
     summary="View interest requests for project (owner only)",

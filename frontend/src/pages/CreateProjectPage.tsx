@@ -17,7 +17,8 @@ export const CreateProjectPage: React.FC = () => {
   const { storedKeys, saveKey } = useSaved();
 
   // Pre-fill owner_id if student profile key is saved
-  const existingProfileKey = storedKeys.find((k) => k.entityType === 'profile');
+  const savedProfiles = storedKeys.filter((k) => k.entityType === 'profile');
+  const existingProfileKey = savedProfiles[0];
   const [ownerId, setOwnerId] = useState(existingProfileKey?.entityId || '');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -176,6 +177,24 @@ export const CreateProjectPage: React.FC = () => {
               <label className="text-xs font-bold text-slate-700 block mb-1">
                 Your Student Profile ID <span className="text-rose-500">*</span>
               </label>
+              {savedProfiles.length > 0 && (
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  {savedProfiles.map((sp) => (
+                    <button
+                      key={sp.entityId}
+                      type="button"
+                      onClick={() => setOwnerId(sp.entityId)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors ${
+                        ownerId === sp.entityId
+                          ? 'bg-sky-50 border-sky-300 text-sky-800'
+                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      Use {sp.title} ({sp.entityId})
+                    </button>
+                  ))}
+                </div>
+              )}
               <input
                 type="text"
                 required

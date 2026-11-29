@@ -37,6 +37,10 @@ async function fetchJson<T>(url: string, options: RequestInit = {}): Promise<T> 
     throw new Error(errDetail);
   }
 
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
   return res.json();
 }
 
@@ -300,6 +304,19 @@ export async function deactivateProfile(profileId: string, ownershipKey: string)
   });
 }
 
+export async function deleteProfile(profileId: string, ownershipKey: string): Promise<{ status: string; profile_id: string }> {
+  return fetchJson(`${BASE_URL}/teammates/profiles/${profileId}`, {
+    method: 'DELETE',
+    headers: { 'X-Ownership-Key': ownershipKey },
+  });
+}
+
+export async function getProfileInterests(profileId: string, ownershipKey: string): Promise<ProjectInterest[]> {
+  return fetchJson<ProjectInterest[]>(`${BASE_URL}/teammates/profiles/${profileId}/interests`, {
+    headers: { 'X-Ownership-Key': ownershipKey },
+  });
+}
+
 // Projects
 export async function getProjects(params?: {
   domain?: string;
@@ -343,6 +360,13 @@ export async function updateProject(projectId: string, data: any, ownershipKey: 
 export async function closeProject(projectId: string, ownershipKey: string): Promise<Project> {
   return fetchJson<Project>(`${BASE_URL}/teammates/projects/${projectId}/close`, {
     method: 'POST',
+    headers: { 'X-Ownership-Key': ownershipKey },
+  });
+}
+
+export async function deleteProject(projectId: string, ownershipKey: string): Promise<void> {
+  return fetchJson<void>(`${BASE_URL}/teammates/projects/${projectId}`, {
+    method: 'DELETE',
     headers: { 'X-Ownership-Key': ownershipKey },
   });
 }
