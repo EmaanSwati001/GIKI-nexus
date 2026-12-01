@@ -21,19 +21,34 @@ export default {
           900: '#102a43',
           950: '#0a1f33',
         },
-        // Muted sky blue secondary
-        sky: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
+        // Accent: a calm academic blue. `sky` is mapped to the same scale so
+        // existing sky-* classes pick up the new accent.
+        accent: {
+          50: '#f1f5fb',
+          100: '#dfe8f5',
+          200: '#bfd1eb',
+          300: '#93b1da',
+          400: '#6189c4',
+          500: '#3f6bae',
+          600: '#2c5594',
+          700: '#244579',
+          800: '#203a63',
+          900: '#1c3152',
         },
+        sky: {
+          50: '#f1f5fb',
+          100: '#dfe8f5',
+          200: '#bfd1eb',
+          300: '#93b1da',
+          400: '#6189c4',
+          500: '#3f6bae',
+          600: '#2c5594',
+          700: '#244579',
+          800: '#203a63',
+          900: '#1c3152',
+        },
+        // Page background
+        paper: '#f7f6f2',
         // Restrained teal accent
         teal: {
           50: '#f0fdfa',
@@ -57,7 +72,8 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        display: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Source Serif 4"', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         'xs': ['0.75rem', { lineHeight: '1rem' }],
