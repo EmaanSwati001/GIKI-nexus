@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface SavedItem {
   id: string;
-  type: 'course' | 'faculty' | 'project' | 'research';
+  type: 'course' | 'faculty' | 'project' | 'research' | 'program';
   title: string;
   subtitle?: string;
   link: string;
