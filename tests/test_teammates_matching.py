@@ -108,7 +108,7 @@ def test_project_has_ownership_key_on_creation(service, db_session):
         required_skills=[],
         preferred_roles=[],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
     assert project.ownership_key is not None
     assert len(project.ownership_key) == 32
 
@@ -229,7 +229,7 @@ def test_project_mutations_require_correct_key(service, db_session):
         required_skills=["Python"],
         preferred_roles=["Developer"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     # Update with wrong key
     with pytest.raises(OwnershipError):
@@ -280,12 +280,12 @@ def test_interest_response_requires_project_owner_key(service, db_session):
         required_skills=["PyTorch"],
         preferred_roles=["ML Engineer"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
     interest = service.express_interest(db_session, project.id, InterestCreate(
         profile_id=applicant.id,
         proposed_role="ML Engineer",
         message="I am interested!",
-    ))
+    ), owner_key=applicant.ownership_key)
 
     # Applicant's key cannot approve their own interest
     with pytest.raises(OwnershipError):
@@ -378,7 +378,7 @@ def test_candidate_recommendation_never_contains_email(service, db_session):
         required_skills=["PyTorch"],
         preferred_roles=["ML Engineer"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     recommendations = service.recommend_candidates_for_project(db_session, project.id)
     assert len(recommendations) >= 1
@@ -435,13 +435,13 @@ def test_anonymous_requester_name_masked_in_interest_response(service, db_sessio
         required_skills=["PyTorch"],
         preferred_roles=["ML Engineer"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     interest = service.express_interest(db_session, project.id, InterestCreate(
         profile_id=anon_applicant.id,
         proposed_role="ML Engineer",
         message="Interested in joining.",
-    ))
+    ), owner_key=anon_applicant.ownership_key)
 
     formatted = service.format_interest_response(interest, viewer_id=owner.id)
     assert formatted.requester_name is not None
@@ -523,7 +523,7 @@ def test_recommendation_excludes_unlisted_profiles(service, db_session):
         required_skills=["Python"],
         preferred_roles=[],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
     recs = service.recommend_candidates_for_project(db_session, project.id)
     rec_ids = [r.profile_id for r in recs]
     assert unlisted_cand.id not in rec_ids
@@ -557,14 +557,14 @@ def test_contact_email_withheld_until_approval(service, db_session):
         required_skills=["FastAPI"],
         preferred_roles=["Backend Dev"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     # Express interest
     interest = service.express_interest(db_session, project.id, InterestCreate(
         profile_id=applicant.id,
         proposed_role="Backend Dev",
         message="Happy to join.",
-    ))
+    ), owner_key=applicant.ownership_key)
 
     # Pending: no email from either side
     pending_owner_view = service.format_interest_response(interest, viewer_id=owner.id)
@@ -611,10 +611,10 @@ def test_rejected_interest_does_not_reveal_contact(service, db_session):
         required_skills=["Python"],
         preferred_roles=[],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
     interest = service.express_interest(db_session, project.id, InterestCreate(
         profile_id=applicant.id,
-    ))
+    ), owner_key=applicant.ownership_key)
     rejected = service.respond_to_interest(
         db_session, interest.id, InterestStatus.REJECTED,
         owner_key=project.ownership_key,
@@ -774,7 +774,7 @@ def test_existing_team_skills_reduce_complementary_bonus(db_session, service):
         required_skills=["Python", "FastAPI", "Docker"],
         preferred_roles=[],
         additional_members_needed=2,
-    ))
+    ), owner_key=owner.ownership_key)
 
     # Simulate team member already added
     team_profile = service.get_profile(db_session, team_member.id)
@@ -932,7 +932,7 @@ def test_candidate_recommendations_ranking(service, db_session):
         required_skills=["PyTorch", "Computer Vision", "OpenCV"],
         preferred_roles=["Computer Vision Engineer"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     recommendations = service.recommend_candidates_for_project(db_session, project.id)
 
@@ -963,7 +963,7 @@ def test_profile_deletion_cascades_to_projects_and_interests(service, db_session
         required_skills=[],
         preferred_roles=[],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     pid = owner.id
     proj_id = project.id
@@ -1000,10 +1000,10 @@ def test_project_deletion_cascades_to_members_and_interests(service, db_session)
         required_skills=["Python"],
         preferred_roles=[],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     # Express interest to create ProjectInterest record
-    service.express_interest(db_session, project.id, InterestCreate(profile_id=applicant.id))
+    service.express_interest(db_session, project.id, InterestCreate(profile_id=applicant.id), owner_key=applicant.ownership_key)
 
     proj_id = project.id
     service.delete_project(db_session, proj_id, owner_key=project.ownership_key)
@@ -1109,7 +1109,7 @@ def test_project_creation_and_member_assignment(service, db_session):
         required_skills=["ROS", "C++", "SLAM", "Python"],
         preferred_roles=["Robotics Software Engineer", "Control Systems Lead"],
         additional_members_needed=2,
-    ))
+    ), owner_key=owner.ownership_key)
 
     assert project.id is not None
     assert project.status == ProjectStatus.OPEN
@@ -1135,7 +1135,7 @@ def test_project_close_recruitment(service, db_session):
         required_skills=["Flutter", "Dart"],
         preferred_roles=["Mobile Dev"],
         additional_members_needed=1,
-    ))
+    ), owner_key=owner.ownership_key)
 
     open_projects = service.list_projects(db_session, status_filter=ProjectStatus.OPEN)
     assert any(p.id == proj.id for p in open_projects)
@@ -1217,8 +1217,8 @@ def test_contact_preference_disabled_withholds_email_even_when_approved(service,
         required_skills=["PyTorch"],
         preferred_roles=["ML Engineer"],
         additional_members_needed=1,
-    ))
-    interest = service.express_interest(db_session, project.id, InterestCreate(profile_id=applicant.id))
+    ), owner_key=owner.ownership_key)
+    interest = service.express_interest(db_session, project.id, InterestCreate(profile_id=applicant.id), owner_key=applicant.ownership_key)
     approved = service.respond_to_interest(
         db_session, interest.id, InterestStatus.APPROVED, owner_key=project.ownership_key
     )

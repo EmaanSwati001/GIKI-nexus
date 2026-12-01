@@ -343,9 +343,14 @@ export async function getProject(projectId: string): Promise<Project> {
   return fetchJson<Project>(`${BASE_URL}/teammates/projects/${projectId}`);
 }
 
-export async function createProject(data: any): Promise<Project & { ownership_key: string }> {
+// `profileKey` is the ownership key of the profile named in `owner_id`.
+export async function createProject(
+  data: any,
+  profileKey: string
+): Promise<Project & { ownership_key: string }> {
   return fetchJson<Project & { ownership_key: string }>(`${BASE_URL}/teammates/projects`, {
     method: 'POST',
+    headers: { 'X-Ownership-Key': profileKey },
     body: JSON.stringify(data),
   });
 }
@@ -380,12 +385,15 @@ export async function getStudentProjectRecommendations(profileId: string, limit 
   return fetchJson<ProjectRecommendation[]>(`${BASE_URL}/teammates/profiles/${profileId}/recommendations?limit=${limit}`);
 }
 
+// `profileKey` is the ownership key of the applicant profile in `profile_id`.
 export async function expressInterest(
   projectId: string,
-  data: { profile_id: string; proposed_role?: string; message?: string }
+  data: { profile_id: string; proposed_role?: string; message?: string },
+  profileKey: string
 ): Promise<ProjectInterest> {
   return fetchJson<ProjectInterest>(`${BASE_URL}/teammates/projects/${projectId}/interest`, {
     method: 'POST',
+    headers: { 'X-Ownership-Key': profileKey },
     body: JSON.stringify(data),
   });
 }

@@ -52,6 +52,10 @@ export const ProjectDetailPage: React.FC = () => {
   const savedProfiles = storedKeys.filter((k) => k.entityType === 'profile');
   const [interestModalOpen, setInterestModalOpen] = useState(false);
   const [myProfileId, setMyProfileId] = useState(savedProfiles[0]?.entityId || '');
+  // The backend requires the applicant profile's ownership key; use the saved one when we have it.
+  const [myProfileKeyInput, setMyProfileKeyInput] = useState('');
+  const savedMyProfileKey = savedProfiles.find((k) => k.entityId === myProfileId.trim())?.key;
+  const myProfileKey = savedMyProfileKey || myProfileKeyInput.trim();
   const [proposedRole, setProposedRole] = useState('');
   const [interestMessage, setInterestMessage] = useState('');
   const [interestSubmitting, setInterestSubmitting] = useState(false);
@@ -132,7 +136,7 @@ export const ProjectDetailPage: React.FC = () => {
         profile_id: myProfileId.trim(),
         proposed_role: proposedRole.trim() || undefined,
         message: interestMessage.trim() || undefined,
-      });
+      }, myProfileKey);
       setInterestSuccess(
         'Interest expression submitted successfully! The project owner will review your application.'
       );
@@ -720,6 +724,26 @@ export const ProjectDetailPage: React.FC = () => {
                 .
               </span>
             </div>
+
+            {!savedMyProfileKey && (
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Profile Ownership Key <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  autoComplete="off"
+                  value={myProfileKeyInput}
+                  onChange={(e) => setMyProfileKeyInput(e.target.value)}
+                  placeholder="Key you received when you created your profile"
+                  className="input-field text-xs py-2 font-mono"
+                />
+                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                  Proves you're applying as yourself. Not needed for profiles saved in this browser.
+                </span>
+              </div>
+            )}
 
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">

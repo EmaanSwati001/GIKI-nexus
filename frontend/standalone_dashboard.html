@@ -1223,6 +1223,14 @@
       updateKeyBadge();
     }
 
+    // Returns the saved ownership key for a profile, or asks the user for it.
+    // The API requires it when creating a project or applying as that profile.
+    function getProfileKey(profileId) {
+      const saved = (getStoredKeys().profiles || []).find(p => p.id === profileId);
+      if (saved) return saved.key;
+      return (window.prompt(`Enter the ownership key for profile ${profileId}:`) || '').trim();
+    }
+
     function updateKeyBadge() {
       const store = getStoredKeys();
       const pCount = (store.profiles || []).length;
@@ -1719,9 +1727,10 @@
       };
 
       try {
+        const profileKey = getProfileKey(payload.owner_id);
         const res = await fetch('/api/v1/teammates/projects', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Ownership-Key': profileKey },
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error((await res.json()).detail || 'Failed');
@@ -1745,9 +1754,10 @@
       };
 
       try {
+        const profileKey = getProfileKey(payload.profile_id);
         const res = await fetch(`/api/v1/teammates/projects/${pId}/interest`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Ownership-Key': profileKey },
           body: JSON.stringify(payload),
         });
         if (!res.ok) throw new Error((await res.json()).detail || 'Failed');

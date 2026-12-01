@@ -492,8 +492,17 @@ class TeammateService:
     # ------------------------------------------------------------------
     # Project Management
     # ------------------------------------------------------------------
-    def create_project(self, db_or_data, data: Optional[ProjectCreate] = None) -> Project:
-        """Create a project and add the creator as Project Lead."""
+    def create_project(
+        self,
+        db_or_data,
+        data: Optional[ProjectCreate] = None,
+        owner_key: Optional[str] = None,
+    ) -> Project:
+        """
+        Create a project and add the creator as Project Lead.
+        Requires the owner profile's ownership key, so nobody can create a
+        project under someone else's profile.
+        """
         if isinstance(db_or_data, Session):
             db = db_or_data
             payload = data
@@ -502,8 +511,10 @@ class TeammateService:
             payload = db_or_data
 
         owner = self.get_profile(db, payload.owner_id)
-        if not owner:
-            raise ValueError(f"Student profile '{payload.owner_id}' not found.")
+        if not owner or not owner.is_active:
+            raise ValueError(f"Active student profile '{payload.owner_id}' not found.")
+
+        self._require_profile_ownership(owner, owner_key)
 
         project = Project(
             owner_id=payload.owner_id,
@@ -759,8 +770,13 @@ class TeammateService:
         db_or_id,
         project_id_or_data=None,
         data: Optional[InterestCreate] = None,
+        owner_key: Optional[str] = None,
     ) -> ProjectInterest:
-        """Submit expression of interest. Contact emails remain hidden until approved."""
+        """
+        Submit expression of interest. Contact emails remain hidden until approved.
+        Requires the applicant profile's ownership key: approval reveals the
+        applicant's email, so only the applicant may apply on their own behalf.
+        """
         if isinstance(db_or_id, Session):
             db = db_or_id
             pid = project_id_or_data
@@ -779,6 +795,8 @@ class TeammateService:
         student = self.get_profile(db, payload.profile_id)
         if not student or not student.is_active:
             raise ValueError(f"Active student profile '{payload.profile_id}' not found.")
+
+        self._require_profile_ownership(student, owner_key)
 
         already_member = db.query(ProjectMember).filter(
             ProjectMember.project_id == pid,
@@ -907,6 +925,13 @@ class TeammateService:
 
         if target_status == InterestStatus.PENDING:
             raise ValueError("Cannot set interest status back to PENDING.")
+
+        # Decisions are final: an approved member can't be silently "rejected"
+        # (which left them on the team), and a rejection can't be flipped later.
+        if interest.status != InterestStatus.PENDING:
+            raise ValueError(
+                f"This interest request has already been {interest.status.value.lower()}."
+            )
 
         interest.status = target_status
 

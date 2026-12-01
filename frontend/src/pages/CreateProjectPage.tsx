@@ -20,6 +20,10 @@ export const CreateProjectPage: React.FC = () => {
   const savedProfiles = storedKeys.filter((k) => k.entityType === 'profile');
   const existingProfileKey = savedProfiles[0];
   const [ownerId, setOwnerId] = useState(existingProfileKey?.entityId || '');
+  // The backend requires the owner profile's ownership key; use the saved one when we have it.
+  const [profileKeyInput, setProfileKeyInput] = useState('');
+  const savedOwnerKey = savedProfiles.find((k) => k.entityId === ownerId.trim())?.key;
+  const ownerProfileKey = savedOwnerKey || profileKeyInput.trim();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [domainsStr, setDomainsStr] = useState('');
@@ -58,7 +62,7 @@ export const CreateProjectPage: React.FC = () => {
         additional_members_needed: membersNeeded,
       };
 
-      const result = await createProject(payload);
+      const result = await createProject(payload, ownerProfileKey);
       setCreatedProject({
         id: result.id,
         title: result.title,
@@ -211,6 +215,26 @@ export const CreateProjectPage: React.FC = () => {
                 if you don't have one.
               </span>
             </div>
+
+            {!savedOwnerKey && (
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  Profile Ownership Key <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  autoComplete="off"
+                  value={profileKeyInput}
+                  onChange={(e) => setProfileKeyInput(e.target.value)}
+                  placeholder="Key you received when you created this profile"
+                  className="input-field text-xs py-2 font-mono"
+                />
+                <span className="text-[10px] text-slate-400 mt-0.5 block">
+                  Proves this profile is yours. Not needed for profiles saved in this browser.
+                </span>
+              </div>
+            )}
 
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1">

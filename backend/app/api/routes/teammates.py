@@ -7,7 +7,9 @@ PROTOTYPE AUTHENTICATION NOTICE
 ================================
 Mutation endpoints (PUT, PATCH, POST /deactivate, DELETE, POST /close,
 POST /interests/respond) require an X-Ownership-Key header containing the
-ownership key issued at resource creation.
+ownership key issued at resource creation. Acting *as* a profile
+(POST /projects with owner_id, POST /projects/{id}/interest with profile_id)
+requires that profile's ownership key.
 
 This is NOT institutional authentication. See backend/app/models/teammates.py
 for the full prototype authentication notice.
@@ -257,17 +259,24 @@ def delete_profile(
     status_code=status.HTTP_201_CREATED,
     summary="Create a project team",
     description=(
-        "Create a new project. Returns a one-time ownership_key that must be stored securely. "
+        "Create a new project. Requires the owner profile's X-Ownership-Key header. "
+        "Returns a one-time project ownership_key that must be stored securely. "
         "Required for update, close, delete, and interest-approval operations."
     ),
 )
 def create_project(
     data: ProjectCreate,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
     db: Session = Depends(get_db),
 ) -> ProjectCreateResponse:
-    """Create a new project recruitment post with required skills and open roles."""
+    """
+    Create a new project recruitment post with required skills and open roles.
+    Requires the X-Ownership-Key of the owner_id profile (HTTP 403 otherwise).
+    """
     try:
-        project = service.create_project(db, data)
+        project = service.create_project(db, data, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -454,14 +463,19 @@ def recommend_projects_for_student(
 def express_interest(
     project_id: str,
     data: InterestCreate,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
     db: Session = Depends(get_db),
 ) -> InterestResponse:
     """
     Submit an expression of interest to collaborate on a project.
+    Requires the X-Ownership-Key of the applicant profile (HTTP 403 otherwise),
+    since approval reveals the applicant's email to the project owner.
     Contact emails are NOT revealed until the project owner explicitly approves.
     """
     try:
-        interest = service.express_interest(db, project_id, data)
+        interest = service.express_interest(db, project_id, data, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

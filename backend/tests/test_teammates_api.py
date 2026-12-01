@@ -24,6 +24,7 @@ from backend.app.models.teammates import (
     ContactPreference,
     ProjectStatus,
     InterestStatus,
+    StudentProfile,
 )
 from backend.app.schemas.teammates import (
     ProfileCreate,
@@ -84,7 +85,11 @@ class TestTeammatesAPI(unittest.TestCase):
             additional_members_needed=kwargs.pop("additional_members_needed", 1),
             **kwargs,
         )
-        return routes.create_project(data=payload, db=self.db)
+        if owner_key is None:
+            # Default to the owner profile's real key so tests act as the owner
+            owner = self.db.get(StudentProfile, owner_id)
+            owner_key = owner.ownership_key if owner else None
+        return routes.create_project(data=payload, x_ownership_key=owner_key, db=self.db)
 
     # -------------------------------------------------------------------------
     # 1. Profile Creation & Retrieval
@@ -464,7 +469,7 @@ class TestTeammatesAPI(unittest.TestCase):
     def test_api_express_interest_and_approval_workflow(self):
         """
         Interest lifecycle:
-        - Submit interest (no key needed for applicant)
+        - Submit interest (requires the applicant's profile key)
         - PENDING state withholds contact email
         - Owner approves using project ownership_key → contact email revealed
         """
@@ -479,7 +484,7 @@ class TestTeammatesAPI(unittest.TestCase):
             preferred_roles=["Backend Dev"],
         )
 
-        # Submit interest — no ownership key required from applicant
+        # Submit interest — applicant proves profile ownership with their key
         interest = routes.express_interest(
             project_id=project.id,
             data=InterestCreate(
@@ -487,6 +492,7 @@ class TestTeammatesAPI(unittest.TestCase):
                 proposed_role="Backend Dev",
                 message="Hi, I'd love to join!",
             ),
+            x_ownership_key=applicant.ownership_key,
             db=self.db,
         )
         self.assertEqual(interest.status, InterestStatus.PENDING)
@@ -532,6 +538,7 @@ class TestTeammatesAPI(unittest.TestCase):
         interest = routes.express_interest(
             project_id=project.id,
             data=InterestCreate(profile_id=applicant.id),
+            x_ownership_key=applicant.ownership_key,
             db=self.db,
         )
 
@@ -563,6 +570,7 @@ class TestTeammatesAPI(unittest.TestCase):
         interest = routes.express_interest(
             project_id=project.id,
             data=InterestCreate(profile_id=applicant.id),
+            x_ownership_key=applicant.ownership_key,
             db=self.db,
         )
         resp = routes.respond_to_interest(
@@ -588,6 +596,7 @@ class TestTeammatesAPI(unittest.TestCase):
         interest = routes.express_interest(
             project_id=project.id,
             data=InterestCreate(profile_id=anon_applicant.id),
+            x_ownership_key=anon_applicant.ownership_key,
             db=self.db,
         )
         interests = routes.list_project_interests(
@@ -609,6 +618,7 @@ class TestTeammatesAPI(unittest.TestCase):
         interest = routes.express_interest(
             project_id=project.id,
             data=InterestCreate(profile_id=applicant.id),
+            x_ownership_key=applicant.ownership_key,
             db=self.db,
         )
         self.assertEqual(interest.status, InterestStatus.PENDING)
@@ -623,6 +633,7 @@ class TestTeammatesAPI(unittest.TestCase):
         interest = routes.express_interest(
             project_id=project.id,
             data=InterestCreate(profile_id=applicant.id, proposed_role="Developer"),
+            x_ownership_key=applicant.ownership_key,
             db=self.db,
         )
 
@@ -660,6 +671,95 @@ class TestTeammatesAPI(unittest.TestCase):
         )
         self.assertEqual(sent_approved[0].status, InterestStatus.APPROVED)
         self.assertEqual(sent_approved[0].shared_contact_email, "lead.m2@giki.edu.pk")
+
+
+    # -------------------------------------------------------------------------
+    # 6. Impersonation & Decision Finality Regressions
+    # -------------------------------------------------------------------------
+
+    def test_api_express_interest_requires_applicant_profile_key(self):
+        """
+        Nobody can apply on another student's behalf. Otherwise a project owner could
+        submit interest as a victim profile, approve it, and read the victim's email.
+        """
+        attacker = self._create_profile("Attacker", email="attacker@giki.edu.pk")
+        victim = self._create_profile("Victim", email="victim@giki.edu.pk")
+        project = self._create_project(owner_id=attacker.id, title="Bait Project")
+
+        for bad_key in (None, "wrong_key_000000000000000000000000", attacker.ownership_key, project.ownership_key):
+            with self.assertRaises(HTTPException) as ctx:
+                routes.express_interest(
+                    project_id=project.id,
+                    data=InterestCreate(profile_id=victim.id),
+                    x_ownership_key=bad_key,
+                    db=self.db,
+                )
+            self.assertEqual(ctx.exception.status_code, 403)
+
+        # No interest record was created, so there is nothing to approve
+        interests = routes.list_project_interests(
+            project_id=project.id,
+            x_ownership_key=project.ownership_key,
+            db=self.db,
+        )
+        self.assertEqual(interests, [])
+
+    def test_api_create_project_requires_owner_profile_key(self):
+        """POST /projects with someone else's owner_id is rejected (HTTP 403)."""
+        victim = self._create_profile("Victim Owner")
+        attacker = self._create_profile("Other Student")
+
+        payload = ProjectCreate(
+            owner_id=victim.id,
+            title="Fake Project",
+            description="Created without the owner's consent.",
+        )
+        for bad_key in (None, "wrong_key_000000000000000000000000", attacker.ownership_key):
+            with self.assertRaises(HTTPException) as ctx:
+                routes.create_project(data=payload, x_ownership_key=bad_key, db=self.db)
+            self.assertEqual(ctx.exception.status_code, 403)
+
+        listed = routes.list_projects(
+            domain=None, skill=None, role=None, status=ProjectStatus.OPEN,
+            search=None, skip=0, limit=50, db=self.db,
+        )
+        self.assertEqual(listed["total"], 0)
+
+    def test_api_interest_decision_is_final(self):
+        """
+        Once approved or rejected, an interest cannot be responded to again (HTTP 400).
+        Previously, rejecting an approved applicant left them on the team.
+        """
+        owner = self._create_profile("Decisive Owner")
+        applicant = self._create_profile("Approved Applicant")
+        project = self._create_project(owner_id=owner.id, additional_members_needed=2)
+        interest = routes.express_interest(
+            project_id=project.id,
+            data=InterestCreate(profile_id=applicant.id),
+            x_ownership_key=applicant.ownership_key,
+            db=self.db,
+        )
+        routes.respond_to_interest(
+            interest_id=interest.id,
+            data=InterestRespondRequest(action=InterestStatus.APPROVED),
+            x_ownership_key=project.ownership_key,
+            db=self.db,
+        )
+
+        for action in (InterestStatus.REJECTED, InterestStatus.APPROVED):
+            with self.assertRaises(HTTPException) as ctx:
+                routes.respond_to_interest(
+                    interest_id=interest.id,
+                    data=InterestRespondRequest(action=action),
+                    x_ownership_key=project.ownership_key,
+                    db=self.db,
+                )
+            self.assertEqual(ctx.exception.status_code, 400)
+
+        refreshed = routes.get_project(project_id=project.id, db=self.db)
+        member_ids = [m.profile_id for m in refreshed.members]
+        self.assertIn(applicant.id, member_ids)
+        self.assertEqual(refreshed.additional_members_needed, 1)
 
 
 if __name__ == "__main__":
