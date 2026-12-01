@@ -29,3 +29,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/

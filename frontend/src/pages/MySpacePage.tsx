@@ -13,7 +13,10 @@ import {
   Briefcase,
   Copy,
   Check,
+  Bell,
+  CheckCheck,
 } from 'lucide-react';
+import { useNotificationFeed } from '../hooks/useNotificationFeed';
 import { useSaved, StoredKey } from '../context/SavedContext';
 import Badge from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
@@ -27,7 +30,8 @@ export const MySpacePage: React.FC = () => {
     removeKey,
   } = useSaved();
 
-  const [activeTab, setActiveTab] = useState<'saved' | 'recent' | 'keys'>('saved');
+  const [activeTab, setActiveTab] = useState<'notifications' | 'saved' | 'recent' | 'keys'>('saved');
+  const feed = useNotificationFeed(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const handleCopyKey = (key: string) => {
@@ -54,6 +58,25 @@ export const MySpacePage: React.FC = () => {
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2 text-xs">
+        <button
+          onClick={() => setActiveTab('notifications')}
+          className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
+            activeTab === 'notifications'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+          }`}
+        >
+          <Bell className="w-3.5 h-3.5" />
+          <span>Notifications</span>
+          <span
+            className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              feed.unread > 0 ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-200'
+            }`}
+          >
+            {feed.unread}
+          </span>
+        </button>
+
         <button
           onClick={() => setActiveTab('saved')}
           className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
@@ -99,6 +122,59 @@ export const MySpacePage: React.FC = () => {
           </span>
         </button>
       </div>
+
+      {/* Notifications Tab */}
+      {activeTab === 'notifications' && (
+        <div className="space-y-3">
+          {!feed.hasIdentities ? (
+            <EmptyState
+              icon={Bell}
+              title="No profile to show notifications for"
+              description="Create a student profile (its key is saved in this browser) or sign in with your GIKI account to see requests and team updates here."
+            />
+          ) : feed.items.length === 0 ? (
+            <EmptyState
+              icon={Bell}
+              title={feed.loading ? 'Loading notifications…' : 'No notifications yet'}
+              description="You'll see join requests, approvals, and team changes for your profiles here."
+            />
+          ) : (
+            <>
+              <div className="flex justify-end">
+                <button
+                  onClick={feed.markAllRead}
+                  disabled={feed.unread === 0}
+                  className="btn-secondary text-xs py-1.5 flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <CheckCheck className="w-3.5 h-3.5" /> Mark all as read
+                </button>
+              </div>
+              {feed.items.map((n) => (
+                <div
+                  key={n.id}
+                  data-testid="notification-item"
+                  className={`card p-4 flex items-start gap-3 ${n.is_read ? '' : 'border-sky-300 bg-sky-50/40'}`}
+                >
+                  <Bell className={`w-4 h-4 mt-0.5 flex-shrink-0 ${n.is_read ? 'text-slate-300' : 'text-sky-600'}`} />
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <p className="text-sm text-slate-800">{n.message}</p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                      <span>For {n.profileLabel}</span>
+                      <span>{new Date(n.created_at).toLocaleString()}</span>
+                      {n.project_id && (
+                        <Link to={`/projects/${n.project_id}`} className="text-sky-700 hover:underline font-medium">
+                          View project →
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                  {!n.is_read && <Badge variant="sky" size="sm">New</Badge>}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
 
       {/* Saved Items Tab */}
       {activeTab === 'saved' && (

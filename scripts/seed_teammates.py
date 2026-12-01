@@ -3,6 +3,12 @@ Seed script for GIKI Nexus Teammate Finder database.
 Populates realistic student profiles and collaborative capstone/research projects.
 """
 
+import sys
+from pathlib import Path
+
+# Allow running this script directly from any directory
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from backend.app.database.session import SessionLocal, init_db
 from backend.app.models.teammates import (
     StudentProfile,

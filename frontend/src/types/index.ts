@@ -124,7 +124,7 @@ export interface GraphData {
 export type ProfileVisibility = 'PUBLIC' | 'ANONYMOUS' | 'UNLISTED';
 export type ContactPreference = 'UPON_REQUEST' | 'OPEN' | 'DISABLED';
 export type ProjectStatus = 'OPEN' | 'COMPLETED' | 'CLOSED';
-export type InterestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type InterestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
 
 export interface StudentProfile {
   id: string;
@@ -255,4 +255,53 @@ export interface CourseHubResource {
   curriculum?: string | null;
   coursehub_url: string;
   match_status: 'matched' | 'coursehub_only';
+}
+
+// ---------------------------------------------------------------------------
+// Notifications & GIKI sign-in
+// ---------------------------------------------------------------------------
+
+export type NotificationKind =
+  | 'INTEREST_RECEIVED'
+  | 'INTEREST_APPROVED'
+  | 'INTEREST_REJECTED'
+  | 'INTEREST_WITHDRAWN'
+  | 'MEMBER_REMOVED'
+  | 'MEMBER_LEFT'
+  | 'PROJECT_FILLED';
+
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  message: string;
+  project_id?: string | null;
+  interest_id?: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface NotificationList {
+  unread_count: number;
+  items: AppNotification[];
+}
+
+export interface AuthConfig {
+  enabled: boolean;
+  google_client_id: string | null;
+  allowed_domain: string | null;
+  require_sign_in: boolean;
+}
+
+export interface AuthSession {
+  token: string;
+  email: string;
+  name: string;
+  expires_at: number;
+}
+
+export interface AuthMe {
+  email: string;
+  name: string;
+  expires_at: number;
+  profiles: { id: string; display_name: string; is_active: boolean }[];
 }

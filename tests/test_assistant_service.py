@@ -96,6 +96,42 @@ class TestAcademicAssistant(unittest.TestCase):
         self.assertGreater(len(resp["verified_facts"]), 0)
         self.assertTrue(any(c["entity_type"] == "faculty" for c in resp["citations"]))
 
+    def test_requested_course_prerequisites_stated_first(self):
+        """The first verified fact answers the prerequisite question directly."""
+        res = self.assistant.ask("What are the prerequisites for CS222?")
+        self.assertTrue(res["verified_facts"][0].startswith("Prerequisites for CS222"))
+        self.assertIn("CS112", res["verified_facts"][0])
+
+        res_none = self.assistant.ask("What are the prerequisites for CS221?")
+        self.assertIn("none are listed", res_none["verified_facts"][0])
+
+    def test_shared_course_code_is_flagged(self):
+        """CS221 is also used by Digital Logic Design; the answer must say so."""
+        res = self.assistant.ask("What are the prerequisites for CS221?")
+        notes = [m for m in res["missing_or_uncertain"] if "also used for" in m]
+        self.assertEqual(len(notes), 1)
+        self.assertIn("Digital Logic Design", notes[0])
+        # Look-alike codes are no longer pulled in as separate matches
+        cited_codes = [c["id"] for c in res["citations"] if c["entity_type"] == "course"]
+        self.assertNotIn("CE221/CS221", cited_codes)
+        self.assertNotIn("CS221L", cited_codes)
+
+    def test_faculty_ranked_by_topic_relevance(self):
+        """Top results for a topic list it among their research interests."""
+        for question, topic in (
+            ("Who researches machine learning?", "machine learning"),
+            ("who works on computational fluid dynamics", "computational fluid dynamics"),
+        ):
+            res = self.assistant.ask(question)
+            self.assertEqual(res["question_type"], "research")
+            faculty = res["citations"]
+            faculty_ids = [c["id"] for c in faculty if c["entity_type"] == "faculty"][:3]
+            self.assertTrue(faculty_ids, question)
+            for fid in faculty_ids:
+                f = self.repo.get_faculty(fid)
+                text = (" ".join(f.get("research_interests") or []) + " " + (f.get("research_summary") or "")).lower()
+                self.assertIn(topic, text, f"{fid} ranked top for '{question}'")
+
     def test_fastapi_assistant_endpoints(self):
         """Verify GET /api/v1/assistant/status and POST /api/v1/assistant/ask route handlers."""
         st = assistant_routes.assistant_status(service=self.assistant)

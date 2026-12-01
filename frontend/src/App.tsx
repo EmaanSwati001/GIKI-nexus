@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { SavedProvider } from './context/SavedContext';
+import { AuthProvider } from './context/AuthContext';
 import AppLayout from './components/layout/AppLayout';
 
 import HomePage from './pages/HomePage';
@@ -27,6 +28,7 @@ import NotFoundPage from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
   return (
+    <AuthProvider>
     <SavedProvider>
       <Routes>
         <Route element={<AppLayout />}>
@@ -54,6 +56,7 @@ export const App: React.FC = () => {
         </Route>
       </Routes>
     </SavedProvider>
+    </AuthProvider>
   );
 };
 

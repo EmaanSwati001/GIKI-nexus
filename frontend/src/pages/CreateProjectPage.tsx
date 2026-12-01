@@ -11,10 +11,12 @@ import {
 } from 'lucide-react';
 import { createProject } from '../services/api';
 import { useSaved } from '../context/SavedContext';
+import { useAuth } from '../context/AuthContext';
 
 export const CreateProjectPage: React.FC = () => {
   const navigate = useNavigate();
   const { storedKeys, saveKey } = useSaved();
+  const { ownsProfile } = useAuth();
 
   // Pre-fill owner_id if student profile key is saved
   const savedProfiles = storedKeys.filter((k) => k.entityType === 'profile');
@@ -216,7 +218,7 @@ export const CreateProjectPage: React.FC = () => {
               </span>
             </div>
 
-            {!savedOwnerKey && (
+            {!savedOwnerKey && !ownsProfile(ownerId) && (
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Profile Ownership Key <span className="text-rose-500">*</span>

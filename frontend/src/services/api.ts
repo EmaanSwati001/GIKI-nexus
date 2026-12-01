@@ -14,15 +14,33 @@ import {
   ProjectInterest,
   InterestStatus,
   CourseHubResource,
+  NotificationList,
+  AuthConfig,
+  AuthSession,
+  AuthMe,
 } from '../types';
 
 const BASE_URL = '/api/v1';
+
+// Session token from GIKI sign-in; set by AuthContext. Sent on every request
+// so the backend can accept the signed-in owner instead of an ownership key.
+let authToken: string | null = null;
+export function setAuthToken(token: string | null) {
+  authToken = token;
+}
+
+/** X-Ownership-Key header, omitted when empty (e.g. acting via sign-in). */
+function keyHeader(key?: string | null): Record<string, string> {
+  const k = (key || '').trim();
+  return k ? { 'X-Ownership-Key': k } : {};
+}
 
 async function fetchJson<T>(url: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...options.headers,
     },
   });
@@ -285,7 +303,7 @@ export async function createProfile(data: any): Promise<StudentProfile & { owner
 export async function updateProfile(profileId: string, data: any, ownershipKey: string): Promise<StudentProfile> {
   return fetchJson<StudentProfile>(`${BASE_URL}/teammates/profiles/${profileId}`, {
     method: 'PUT',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
     body: JSON.stringify(data),
   });
 }
@@ -293,7 +311,7 @@ export async function updateProfile(profileId: string, data: any, ownershipKey: 
 export async function updateProfileVisibility(profileId: string, visibility: string, ownershipKey: string): Promise<StudentProfile> {
   return fetchJson<StudentProfile>(`${BASE_URL}/teammates/profiles/${profileId}/visibility`, {
     method: 'PATCH',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
     body: JSON.stringify({ visibility }),
   });
 }
@@ -301,20 +319,20 @@ export async function updateProfileVisibility(profileId: string, visibility: str
 export async function deactivateProfile(profileId: string, ownershipKey: string): Promise<{ status: string; profile_id: string }> {
   return fetchJson(`${BASE_URL}/teammates/profiles/${profileId}/deactivate`, {
     method: 'POST',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
   });
 }
 
 export async function deleteProfile(profileId: string, ownershipKey: string): Promise<{ status: string; profile_id: string }> {
   return fetchJson(`${BASE_URL}/teammates/profiles/${profileId}`, {
     method: 'DELETE',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
   });
 }
 
 export async function getProfileInterests(profileId: string, ownershipKey: string): Promise<ProjectInterest[]> {
   return fetchJson<ProjectInterest[]>(`${BASE_URL}/teammates/profiles/${profileId}/interests`, {
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
   });
 }
 
@@ -350,7 +368,7 @@ export async function createProject(
 ): Promise<Project & { ownership_key: string }> {
   return fetchJson<Project & { ownership_key: string }>(`${BASE_URL}/teammates/projects`, {
     method: 'POST',
-    headers: { 'X-Ownership-Key': profileKey },
+    headers: keyHeader(profileKey),
     body: JSON.stringify(data),
   });
 }
@@ -358,7 +376,7 @@ export async function createProject(
 export async function updateProject(projectId: string, data: any, ownershipKey: string): Promise<Project> {
   return fetchJson<Project>(`${BASE_URL}/teammates/projects/${projectId}`, {
     method: 'PUT',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
     body: JSON.stringify(data),
   });
 }
@@ -366,14 +384,14 @@ export async function updateProject(projectId: string, data: any, ownershipKey: 
 export async function closeProject(projectId: string, ownershipKey: string): Promise<Project> {
   return fetchJson<Project>(`${BASE_URL}/teammates/projects/${projectId}/close`, {
     method: 'POST',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
   });
 }
 
 export async function deleteProject(projectId: string, ownershipKey: string): Promise<void> {
   return fetchJson<void>(`${BASE_URL}/teammates/projects/${projectId}`, {
     method: 'DELETE',
-    headers: { 'X-Ownership-Key': ownershipKey },
+    headers: keyHeader(ownershipKey),
   });
 }
 
@@ -393,14 +411,14 @@ export async function expressInterest(
 ): Promise<ProjectInterest> {
   return fetchJson<ProjectInterest>(`${BASE_URL}/teammates/projects/${projectId}/interest`, {
     method: 'POST',
-    headers: { 'X-Ownership-Key': profileKey },
+    headers: keyHeader(profileKey),
     body: JSON.stringify(data),
   });
 }
 
 export async function getProjectInterests(projectId: string, ownerKey: string): Promise<ProjectInterest[]> {
   return fetchJson<ProjectInterest[]>(`${BASE_URL}/teammates/projects/${projectId}/interests`, {
-    headers: { 'X-Ownership-Key': ownerKey },
+    headers: keyHeader(ownerKey),
   });
 }
 
@@ -411,7 +429,7 @@ export async function respondToInterest(
 ): Promise<ProjectInterest> {
   return fetchJson<ProjectInterest>(`${BASE_URL}/teammates/interests/${interestId}/respond`, {
     method: 'POST',
-    headers: { 'X-Ownership-Key': ownerKey },
+    headers: keyHeader(ownerKey),
     body: JSON.stringify({ action }),
   });
 }
@@ -493,4 +511,60 @@ export async function askAssistant(
     method: 'POST',
     body: JSON.stringify({ question, history }),
   });
+}
+
+// ---------------------------------------------------------------------------
+// Teammate workflow: withdraw, leave/remove, notifications
+// ---------------------------------------------------------------------------
+
+export async function withdrawInterest(interestId: string, profileKey: string): Promise<ProjectInterest> {
+  return fetchJson<ProjectInterest>(`${BASE_URL}/teammates/interests/${interestId}/withdraw`, {
+    method: 'POST',
+    headers: keyHeader(profileKey),
+  });
+}
+
+/** Owner removes a member (project key), or a member leaves (their profile key). */
+export async function removeProjectMember(projectId: string, profileId: string, key: string): Promise<Project> {
+  return fetchJson<Project>(`${BASE_URL}/teammates/projects/${projectId}/members/${profileId}`, {
+    method: 'DELETE',
+    headers: keyHeader(key),
+  });
+}
+
+export async function getNotifications(profileId: string, profileKey: string): Promise<NotificationList> {
+  return fetchJson<NotificationList>(`${BASE_URL}/teammates/profiles/${profileId}/notifications`, {
+    headers: keyHeader(profileKey),
+  });
+}
+
+export async function markNotificationsRead(
+  profileId: string,
+  profileKey: string,
+  ids?: string[]
+): Promise<{ marked_read: number }> {
+  return fetchJson<{ marked_read: number }>(`${BASE_URL}/teammates/profiles/${profileId}/notifications/read`, {
+    method: 'POST',
+    headers: keyHeader(profileKey),
+    body: JSON.stringify(ids ? { ids } : {}),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// GIKI sign-in
+// ---------------------------------------------------------------------------
+
+export async function getAuthConfig(): Promise<AuthConfig> {
+  return fetchJson<AuthConfig>(`${BASE_URL}/auth/config`);
+}
+
+export async function signInWithGoogle(credential: string): Promise<AuthSession> {
+  return fetchJson<AuthSession>(`${BASE_URL}/auth/google`, {
+    method: 'POST',
+    body: JSON.stringify({ credential }),
+  });
+}
+
+export async function getMe(): Promise<AuthMe> {
+  return fetchJson<AuthMe>(`${BASE_URL}/auth/me`);
 }

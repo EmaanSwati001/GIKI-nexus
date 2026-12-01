@@ -1205,21 +1205,57 @@
     let currentSelectedProjectForMatch = null;
 
     // Local Storage Key Management
-    function getStoredKeys() {
+    // Keys are stored in the same format as the React app: an array of
+    // { entityId, entityType: 'profile' | 'project', title, key, createdAt }.
+    // Older versions of this dashboard stored { profiles: [...], projects: [...] };
+    // that format is converted on read.
+    const TYPE_TO_ENTITY = { profiles: 'profile', projects: 'project' };
+
+    function readKeyArray() {
+      let parsed;
       try {
-        return JSON.parse(localStorage.getItem('giki_nexus_keys') || '{}');
+        parsed = JSON.parse(localStorage.getItem('giki_nexus_keys') || '[]');
       } catch {
-        return {};
+        return [];
+      }
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === 'object') {
+        const migrated = [];
+        Object.entries(TYPE_TO_ENTITY).forEach(([type, entityType]) => {
+          (parsed[type] || []).forEach(item => migrated.push({
+            entityId: item.id, entityType, title: item.label || item.id,
+            key: item.key, createdAt: item.savedAt || new Date().toISOString(),
+          }));
+        });
+        writeKeyArray(migrated);
+        return migrated;
+      }
+      return [];
+    }
+
+    function writeKeyArray(arr) {
+      try {
+        localStorage.setItem('giki_nexus_keys', JSON.stringify(arr));
+      } catch {
+        // storage unavailable
       }
     }
 
+    // Grouped view used by the rest of this page: { profiles: [...], projects: [...] }
+    function getStoredKeys() {
+      const view = { profiles: [], projects: [] };
+      readKeyArray().forEach(k => {
+        const item = { id: k.entityId, key: k.key, label: k.title, savedAt: k.createdAt };
+        if (k.entityType === 'profile') view.profiles.push(item);
+        else if (k.entityType === 'project') view.projects.push(item);
+      });
+      return view;
+    }
+
     function saveKey(type, id, key, label) {
-      const store = getStoredKeys();
-      if (!store[type]) store[type] = [];
-      // Replace if existing
-      store[type] = store[type].filter(item => item.id !== id);
-      store[type].push({ id, key, label, savedAt: new Date().toISOString() });
-      localStorage.setItem('giki_nexus_keys', JSON.stringify(store));
+      const entityType = TYPE_TO_ENTITY[type];
+      const rest = readKeyArray().filter(k => k.entityId !== id);
+      writeKeyArray([{ entityId: id, entityType, title: label, key, createdAt: new Date().toISOString() }, ...rest]);
       updateKeyBadge();
     }
 

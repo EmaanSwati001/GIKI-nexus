@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 
 from backend.app.core.config import settings
+from backend.app.core.rate_limit import RateLimitMiddleware
 from backend.app.database.academic_repository import AcademicRepository
 from backend.app.database.session import init_db
 from backend.app.data_processing.pipeline import ensure_processed_datasets
@@ -22,6 +23,7 @@ from backend.app.services.assistant_service import AcademicAssistantService
 from backend.app.api.routes.academic import router as academic_router
 from backend.app.api.routes.teammates import router as teammates_router
 from backend.app.api.routes.assistant import router as assistant_router
+from backend.app.api.routes.auth import router as auth_router
 
 # Configure logging
 logging.basicConfig(
@@ -61,11 +63,14 @@ async def lifespan(app: FastAPI):
 
     # 4. Initialize Teammate Finder SQLite Database
     init_db()
-    try:
-        from scripts.seed_teammates import seed
-        seed()
-    except Exception as e:
-        logger.warning(f"Auto-seed check: {e}")
+    if settings.SEED_DEMO_DATA:
+        try:
+            from scripts.seed_teammates import seed
+            seed()
+        except Exception as e:
+            logger.warning(f"Auto-seed check: {e}")
+    else:
+        logger.info("SEED_DEMO_DATA is off; skipping demo teammate data.")
 
     logger.info("GIKI Nexus Academic & Teammate Backend initialization complete.")
     yield
@@ -94,6 +99,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Per-IP rate limits on the assistant, sign-in, and Teammate Finder writes
+app.add_middleware(RateLimitMiddleware)
+
 # Global Exception Handlers for uniform JSON error responses
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
@@ -110,6 +118,7 @@ from fastapi.staticfiles import StaticFiles
 app.include_router(academic_router, prefix=settings.API_V1_PREFIX)
 app.include_router(teammates_router, prefix=settings.API_V1_PREFIX)
 app.include_router(assistant_router, prefix=settings.API_V1_PREFIX)
+app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
 
 # Mount built frontend static assets if available
 dist_assets = settings.BASE_DIR / "frontend" / "dist" / "assets"

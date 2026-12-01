@@ -39,6 +39,40 @@ interface SavedContextType {
 
 const SavedContext = createContext<SavedContextType | undefined>(undefined);
 
+interface LegacyKeyItem {
+  id: string;
+  key: string;
+  label?: string;
+  savedAt?: string;
+}
+
+/**
+ * Keys are stored as a StoredKey[] array. Older versions of /dashboard wrote
+ * { profiles: [...], projects: [...] } to the same localStorage entry; convert
+ * that so keys saved there still work here.
+ */
+export function normalizeStoredKeys(raw: unknown): StoredKey[] {
+  if (Array.isArray(raw)) {
+    return raw.filter(
+      (k): k is StoredKey =>
+        !!k && typeof k.entityId === 'string' && typeof k.key === 'string'
+    );
+  }
+  if (raw && typeof raw === 'object') {
+    const legacy = raw as { profiles?: LegacyKeyItem[]; projects?: LegacyKeyItem[] };
+    const convert = (items: LegacyKeyItem[] | undefined, entityType: StoredKey['entityType']) =>
+      (items || []).map((item) => ({
+        entityId: item.id,
+        entityType,
+        title: item.label || item.id,
+        key: item.key,
+        createdAt: item.savedAt || new Date().toISOString(),
+      }));
+    return [...convert(legacy.profiles, 'profile'), ...convert(legacy.projects, 'project')];
+  }
+  return [];
+}
+
 export const SavedProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [savedItems, setSavedItems] = useState<SavedItem[]>(() => {
     try {
@@ -61,7 +95,7 @@ export const SavedProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [storedKeys, setStoredKeys] = useState<StoredKey[]>(() => {
     try {
       const stored = localStorage.getItem('giki_nexus_keys');
-      return stored ? JSON.parse(stored) : [];
+      return stored ? normalizeStoredKeys(JSON.parse(stored)) : [];
     } catch {
       return [];
     }

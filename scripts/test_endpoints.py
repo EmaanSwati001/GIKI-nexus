@@ -1,3 +1,9 @@
+import sys
+from pathlib import Path
+
+# Allow running this script directly from any directory
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from fastapi.testclient import TestClient
 from backend.app.main import app
 

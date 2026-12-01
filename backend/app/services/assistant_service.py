@@ -91,6 +91,10 @@ STOPWORDS = {
     "giki", "offered", "offer", "teach", "teaches", "teaching", "course", "courses",
     "faculty", "professor", "professors", "research", "area", "areas", "papers",
     "publications", "prerequisite", "prerequisites", "need", "want", "looking",
+    # Generic verbs/nouns around research questions; they match unrelated profiles
+    "researches", "researching", "researcher", "researchers", "work", "works",
+    "working", "expert", "experts", "specializes", "specialize", "specialise",
+    "interested", "does", "anyone", "someone", "people",
 }
 
 
@@ -109,6 +113,9 @@ class Orchestrator:
 
         acad_hits = sum(1 for kw in ACADEMIC_KEYWORDS if kw in q_lower) + (2 * len(course_codes))
         res_hits = sum(1 for kw in RESEARCH_KEYWORDS if kw in q_lower)
+        # "Who works on X?" asks about people, i.e. faculty
+        if re.match(r"^\s*who\b", q_lower) and "teach" not in q_lower and not course_codes:
+            res_hits += 2
 
         # Dual intent triggers (e.g., "who teaches NLP" or "NLP courses and faculty researching NLP")
         if ("teach" in q_lower or "instructor" in q_lower) and (course_codes or acad_hits > 0):
@@ -188,25 +195,34 @@ class AcademicAgent:
         missing_or_uncertain: List[str] = []
 
         # 1. Exact course code lookups
+        requested_facts: List[str] = []
         for code in course_codes:
             c = self.repo.get_course(code)
             if c:
                 matched_courses[c["code"]] = c
+                requested_facts.append(self._prerequisite_fact(c))
+                note = self._shared_code_note(code, c)
+                if note:
+                    missing_or_uncertain.append(note)
             else:
                 missing_or_uncertain.append(
-                    f"Course code '{code}' was not found in the active 647-course GIKI Nexus catalog."
+                    f"Course code '{code}' was not found in the active {len(self.repo.courses)}-course GIKI Nexus catalog."
                 )
 
         # 2. Keyword & acronym search across courses and CourseHub (combined topic phrase first!)
+        # Course codes the user typed were resolved exactly above; searching their text
+        # again would drag in look-alikes such as "CE221/CS221" or "CS221L".
+        code_tokens = {c.lower() for c in course_codes}
+        topic_terms = [t for t in search_terms if t not in code_tokens]
         query_phrases: List[str] = []
-        if search_terms:
-            non_expanded = [t for t in search_terms if t not in TOPIC_ACRONYMS.values()]
+        if topic_terms:
+            non_expanded = [t for t in topic_terms if t not in TOPIC_ACRONYMS.values()]
             if len(non_expanded) > 1:
                 query_phrases.append(" ".join(non_expanded))
-        for term in search_terms:
+        for term in topic_terms:
             if term in TOPIC_ACRONYMS.values() or len(term) >= 3:
                 query_phrases.append(term)
-        if not query_phrases and question.strip():
+        if not query_phrases and not matched_courses and question.strip():
             query_phrases = [question.strip()]
         query_phrases = list(dict.fromkeys(query_phrases))
 
@@ -292,9 +308,56 @@ class AcademicAgent:
             "programs": list(matched_programs.values())[:5],
             "units": list(matched_units.values())[:5],
             "coursehub_resources": list(coursehub_matches.values())[:8],
-            "verified_facts": list(dict.fromkeys(verified_facts)),
+            # Direct answers for the codes the student asked about come first
+            "verified_facts": list(dict.fromkeys(requested_facts + verified_facts)),
             "missing_or_uncertain": list(dict.fromkeys(missing_or_uncertain)),
         }
+
+    def _prerequisite_fact(self, course: Dict[str, Any]) -> str:
+        """One plain sentence stating a course's prerequisites (or that none are listed)."""
+        code = course["code"]
+        title = course.get("name") or course.get("title") or "Untitled Course"
+        info = self.graph.get_course_prerequisites(code)
+        direct = info.get("direct_prerequisites", [])
+        unresolved = info.get("unresolved_prerequisites", [])
+        if not direct and not unresolved:
+            return f"Prerequisites for {code} ({title}): none are listed in the catalog."
+        parts = [f"{p['code']} ({p.get('name') or 'unnamed'})" for p in direct]
+        parts += [f"{u} (not in the active catalog)" for u in unresolved]
+        fact = f"Prerequisites for {code} ({title}): {', '.join(parts)}."
+        chain = info.get("prerequisite_chain", [])
+        if len(chain) > len(direct):
+            fact += f" Full chain: {' → '.join(chain)}."
+        return fact
+
+    def _shared_code_note(self, code: str, course: Dict[str, Any]) -> Optional[str]:
+        """
+        Flag other catalog or CourseHub entries that also use this code
+        (e.g. 'CE221/CS221' Digital Logic Design vs. CS221 Data Structures).
+        """
+        code_u = code.upper()
+        own_name = (course.get("name") or "").strip().lower()
+        others: List[str] = []
+        for c in self.repo.courses:
+            other_code = (c.get("code") or "").upper()
+            if other_code == course["code"].upper():
+                continue
+            aliases = re.split(r"[/,\s]+", other_code)
+            if code_u in aliases:
+                others.append(f"{c['code']} ({c.get('name') or 'unnamed'})")
+        for ch in self.repo.search_coursehub_resources(code, limit=20):
+            ch_codes = {(ch.get("code") or "").upper(), (ch.get("alt_code") or "").upper()}
+            ch_name = (ch.get("name") or "").strip()
+            if code_u in ch_codes and ch_name.lower() != own_name:
+                others.append(f"{ch.get('code')} ({ch_name}) on CourseHub")
+        others = list(dict.fromkeys(others))
+        if not others:
+            return None
+        return (
+            f"The code {code_u} is also used for: {'; '.join(others[:4])}. "
+            f"This answer refers to {course['code']} ({course.get('name') or 'unnamed'}) — "
+            "check which course you mean."
+        )
 
 
 class ResearchAgent:
@@ -314,12 +377,16 @@ class ResearchAgent:
         verified_facts: List[str] = []
         missing_or_uncertain: List[str] = []
 
-        query_phrases = [t for t in search_terms if len(t) >= 3 or t in TOPIC_ACRONYMS]
+        single_terms = [t for t in search_terms if len(t) >= 3 or t in TOPIC_ACRONYMS]
+        non_expanded = [t for t in single_terms if t not in TOPIC_ACRONYMS.values()]
+        # Multi-word topic ("machine learning") is the most specific signal
+        topic_phrase = " ".join(non_expanded) if len(non_expanded) > 1 else None
+        query_phrases = list(dict.fromkeys(([topic_phrase] if topic_phrase else []) + single_terms))
         if not query_phrases and question.strip():
             query_phrases = [question.strip()]
 
         # Search faculty & research areas across expanded terms
-        for phrase in query_phrases[:5]:
+        for phrase in query_phrases[:6]:
             for hit in self.repo.search_academic(phrase, limit=12):
                 etype = hit.get("entity_type")
                 data = hit.get("data", {})
@@ -355,7 +422,19 @@ class ResearchAgent:
                         f"(candidate: {link.get('suggested_faculty_id') or 'ambiguous single name'}) — not confirmed."
                     )
 
-        faculty_list = list(matched_faculty.values())[:8]
+        # Rank by how well each profile matches the topic, not by discovery order
+        strong_phrases = [p for p in query_phrases if p == topic_phrase or p in TOPIC_ACRONYMS.values()]
+        scored = [
+            (self._relevance(f, strong_phrases, single_terms, matched_areas, matched_pubs), f)
+            for f in matched_faculty.values()
+        ]
+        if any(s > 0 for s, _ in scored):
+            scored = [(s, f) for s, f in scored if s > 0]
+        scored.sort(
+            key=lambda sf: (sf[0], bool(sf[1].get("verified")), len(self.repo.get_faculty_publications(sf[1]["id"]))),
+            reverse=True,
+        )
+        faculty_list = [f for _, f in scored][:8]
         for f in faculty_list:
             fid = f["id"]
             desig = f.get("preferred_designation") or f.get("designation") or "Faculty Member"
@@ -394,12 +473,50 @@ class ResearchAgent:
 
         return {
             "agent": "Research Agent",
+            "faculty_ranked_by": "topic relevance",
             "faculty": faculty_list,
             "research_areas": list(matched_areas.values())[:6],
             "publications": matched_pubs[:8],
             "verified_facts": list(dict.fromkeys(verified_facts)),
             "missing_or_uncertain": list(dict.fromkeys(missing_or_uncertain)),
         }
+
+
+    @staticmethod
+    def _relevance(
+        faculty: Dict[str, Any],
+        strong_phrases: List[str],
+        single_terms: List[str],
+        matched_areas: Dict[str, Dict[str, Any]],
+        matched_pubs: List[Dict[str, Any]],
+    ) -> int:
+        """
+        Score how well a faculty profile matches the question's topic.
+        Structured research interests count most, then linked research areas,
+        then the narrative summary, then publication citations.
+        """
+        interests = " | ".join(faculty.get("research_interests") or []).lower()
+        summary = (faculty.get("research_summary") or "").lower()
+        fid = faculty.get("id")
+        score = 0
+        for phrase in strong_phrases:
+            if phrase in interests:
+                score += 10
+            elif phrase in summary:
+                score += 6
+        for term in single_terms:
+            if term in strong_phrases:
+                continue
+            if re.search(rf"\b{re.escape(term)}", interests):
+                score += 3
+            elif re.search(rf"\b{re.escape(term)}", summary):
+                score += 1
+        for area in matched_areas.values():
+            if fid in (area.get("faculty_ids") or []):
+                label = (area.get("label") or "").lower()
+                score += 8 if any(p in label for p in strong_phrases) else 3
+        score += min(3, sum(1 for p in matched_pubs if p.get("faculty_id") == fid))
+        return score
 
 
 class AcademicAssistantService:

@@ -15,6 +15,8 @@ import {
   Mail,
   UserCheck,
   Award,
+  UserMinus,
+  LogOut,
 } from 'lucide-react';
 import {
   getProject,
@@ -25,6 +27,7 @@ import {
   closeProject,
   updateProject,
   deleteProject,
+  removeProjectMember,
 } from '../services/api';
 import {
   Project,
@@ -37,11 +40,13 @@ import Modal from '../components/ui/Modal';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import { useSaved } from '../context/SavedContext';
+import { useAuth } from '../context/AuthContext';
 
 export const ProjectDetailPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { storedKeys, removeKey } = useSaved();
+  const { ownsProfile, user } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
   const [candidates, setCandidates] = useState<CandidateRecommendation[]>([]);
@@ -104,9 +109,13 @@ export const ProjectDetailPage: React.FC = () => {
       });
   }, [projectId]);
 
-  // Load applicant interests if ownerKey is present
+  // Signed in as the project owner's GIKI account: no project key needed
+  const signedInOwner = !!project && ownsProfile(project.owner_id);
+  const canManage = !!ownerKey.trim() || signedInOwner;
+
+  // Load applicant interests when we can act as the owner
   const loadInterests = async (key: string) => {
-    if (!projectId || !key.trim()) return;
+    if (!projectId || (!key.trim() && !signedInOwner)) return;
     setOwnerLoading(true);
     setOwnerError(null);
     try {
@@ -120,10 +129,10 @@ export const ProjectDetailPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (ownerKey) {
+    if (canManage) {
       loadInterests(ownerKey);
     }
-  }, [ownerKey, projectId]);
+  }, [ownerKey, projectId, signedInOwner]);
 
   const handleExpressInterest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,7 +157,7 @@ export const ProjectDetailPage: React.FC = () => {
   };
 
   const handleRespond = async (interestId: string, action: InterestStatus) => {
-    if (!ownerKey) return;
+    if (!canManage) return;
     try {
       await respondToInterest(interestId, action, ownerKey);
       loadInterests(ownerKey);
@@ -161,9 +170,29 @@ export const ProjectDetailPage: React.FC = () => {
     }
   };
 
+  // Profile this browser can act as for a member (saved key or signed in)
+  const memberKeyFor = (profileId: string): string | null => {
+    const saved = storedKeys.find((k) => k.entityType === 'profile' && k.entityId === profileId);
+    if (saved) return saved.key;
+    return ownsProfile(profileId) ? '' : null;
+  };
+
+  const handleRemoveMember = async (profileId: string, name: string, leaving: boolean) => {
+    if (!projectId) return;
+    const prompt = leaving ? `Leave "${project?.title}"?` : `Remove ${name} from the team?`;
+    if (!window.confirm(prompt)) return;
+    const key = leaving ? memberKeyFor(profileId) ?? '' : ownerKey;
+    try {
+      const updated = await removeProjectMember(projectId, profileId, key);
+      setProject(updated);
+    } catch (err: any) {
+      alert(`Action failed: ${err.message}`);
+    }
+  };
+
   const handleSaveProjectEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!projectId || !ownerKey) return;
+    if (!projectId || !canManage) return;
     setEditSaving(true);
     setOwnerError(null);
     const parseList = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
@@ -191,7 +220,7 @@ export const ProjectDetailPage: React.FC = () => {
   };
 
   const handleDeleteProject = async () => {
-    if (!projectId || !ownerKey) return;
+    if (!projectId || !canManage) return;
     if (!confirm('Permanently delete this project? This cannot be undone.')) return;
     try {
       await deleteProject(projectId, ownerKey.trim());
@@ -203,7 +232,7 @@ export const ProjectDetailPage: React.FC = () => {
   };
 
   const handleCloseProject = async () => {
-    if (!projectId || !ownerKey) return;
+    if (!projectId || !canManage) return;
     if (!confirm('Are you sure you want to close recruitment for this project?')) return;
     try {
       const updated = await closeProject(projectId, ownerKey);
@@ -364,6 +393,25 @@ export const ProjectDetailPage: React.FC = () => {
                       {m.role || 'Contributor'} • {m.programme}
                     </span>
                   </div>
+                  {m.profile_id !== project.owner_id && canManage && (
+                    <button
+                      onClick={() => handleRemoveMember(m.profile_id, m.display_name, false)}
+                      className="ml-1 p-1 text-slate-400 hover:text-rose-600"
+                      title={`Remove ${m.display_name}`}
+                      aria-label={`Remove ${m.display_name}`}
+                    >
+                      <UserMinus className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {m.profile_id !== project.owner_id && !canManage && memberKeyFor(m.profile_id) !== null && (
+                    <button
+                      onClick={() => handleRemoveMember(m.profile_id, m.display_name, true)}
+                      className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-rose-700 hover:bg-rose-50 flex items-center gap-1"
+                      title="Leave this team"
+                    >
+                      <LogOut className="w-3 h-3" /> Leave
+                    </button>
+                  )}
                 </div>
               ))
             ) : (
@@ -486,7 +534,7 @@ export const ProjectDetailPage: React.FC = () => {
             <h2 className="text-base font-bold text-slate-900">Project Owner Workspace</h2>
           </div>
           <div className="flex items-center gap-2">
-            {ownerKey && (
+            {canManage && (
               <button
                 onClick={() => setEditMode((v) => !v)}
                 className="btn-secondary text-xs py-1 px-2.5"
@@ -494,7 +542,7 @@ export const ProjectDetailPage: React.FC = () => {
                 {editMode ? 'Cancel Edit' : 'Edit Project'}
               </button>
             )}
-            {project.status === 'OPEN' && ownerKey && (
+            {project.status === 'OPEN' && canManage && (
               <button
                 onClick={handleCloseProject}
                 className="btn-secondary text-xs py-1 px-2.5 text-amber-700 border-amber-200 hover:bg-amber-50"
@@ -502,7 +550,7 @@ export const ProjectDetailPage: React.FC = () => {
                 Close Recruitment
               </button>
             )}
-            {ownerKey && (
+            {canManage && (
               <button
                 onClick={handleDeleteProject}
                 className="btn-secondary text-xs py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
@@ -513,7 +561,7 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {editMode && ownerKey && (
+        {editMode && canManage && (
           <form onSubmit={handleSaveProjectEdit} className="mb-5 p-4 rounded-xl bg-white border border-slate-200 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Edit Project Details</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -557,7 +605,12 @@ export const ProjectDetailPage: React.FC = () => {
           interests and approve team members.
         </p>
 
-        <div className="flex gap-2 max-w-md">
+        {signedInOwner && (
+          <p className="text-xs text-emerald-700 mb-2">
+            Signed in as {user?.email}, the project owner. No key needed.
+          </p>
+        )}
+        <div className={`flex gap-2 max-w-md ${signedInOwner ? 'hidden' : ''}`}>
           <input
             type="password"
             value={ownerKey}
@@ -576,10 +629,10 @@ export const ProjectDetailPage: React.FC = () => {
         {ownerError && <p className="text-xs text-rose-600 mt-2">{ownerError}</p>}
 
         {/* Incoming Applicants List */}
-        {ownerKey && (
+        {canManage && (
           <div className="mt-5 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Pending Collaboration Requests ({interestsList.length})
+              Collaboration Requests ({interestsList.filter((i) => i.status === 'PENDING').length} pending)
             </h3>
 
             {ownerLoading ? (
@@ -607,6 +660,8 @@ export const ProjectDetailPage: React.FC = () => {
                               ? 'emerald'
                               : interest.status === 'REJECTED'
                               ? 'rose'
+                              : interest.status === 'WITHDRAWN'
+                              ? 'default'
                               : 'amber'
                           }
                           size="sm"
@@ -725,7 +780,7 @@ export const ProjectDetailPage: React.FC = () => {
               </span>
             </div>
 
-            {!savedMyProfileKey && (
+            {!savedMyProfileKey && !ownsProfile(myProfileId) && (
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1">
                   Profile Ownership Key <span className="text-rose-500">*</span>

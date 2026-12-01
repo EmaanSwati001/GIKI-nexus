@@ -79,6 +79,17 @@ class InterestStatus(str, enum.Enum):
     PENDING = "PENDING"
     APPROVED = "APPROVED"
     REJECTED = "REJECTED"
+    WITHDRAWN = "WITHDRAWN"    # Applicant cancelled before the owner decided
+
+
+class NotificationKind(str, enum.Enum):
+    INTEREST_RECEIVED = "INTEREST_RECEIVED"    # to project owner
+    INTEREST_APPROVED = "INTEREST_APPROVED"    # to applicant
+    INTEREST_REJECTED = "INTEREST_REJECTED"    # to applicant
+    INTEREST_WITHDRAWN = "INTEREST_WITHDRAWN"  # to project owner
+    MEMBER_REMOVED = "MEMBER_REMOVED"          # to removed member
+    MEMBER_LEFT = "MEMBER_LEFT"                # to project owner
+    PROJECT_FILLED = "PROJECT_FILLED"          # to project owner (auto-closed)
 
 
 def generate_uuid(prefix: str = "") -> str:
@@ -159,6 +170,12 @@ class StudentProfile(Base):
         "ProjectInterest",
         back_populates="profile",
         cascade="all, delete-orphan",
+    )
+    notifications = relationship(
+        "Notification",
+        back_populates="profile",
+        cascade="all, delete-orphan",
+        order_by="Notification.created_at.desc()",
     )
 
     __table_args__ = (
@@ -241,3 +258,19 @@ class ProjectInterest(Base):
 
     project = relationship("Project", back_populates="interests")
     profile = relationship("StudentProfile", back_populates="interests_sent")
+
+
+class Notification(Base):
+    """In-app notification for a student profile (no email is sent)."""
+    __tablename__ = "notifications"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("ntf"))
+    profile_id = Column(String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind = Column(Enum(NotificationKind), nullable=False)
+    message = Column(Text, nullable=False)
+    project_id = Column(String(36), ForeignKey("projects.id", ondelete="CASCADE"), nullable=True)
+    interest_id = Column(String(36), ForeignKey("project_interests.id", ondelete="CASCADE"), nullable=True)
+    is_read = Column(Boolean, default=False, nullable=False, index=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    profile = relationship("StudentProfile", back_populates="notifications")

@@ -17,6 +17,8 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { useSaved } from '../../context/SavedContext';
+import { useNotificationFeed } from '../../hooks/useNotificationFeed';
+import GikiSignIn from '../auth/GikiSignIn';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -29,6 +31,8 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
   badge?: number;
+  /** Badge shows unread notifications (drawn in an alert colour). */
+  alert?: boolean;
 }
 
 interface NavGroup {
@@ -39,6 +43,7 @@ interface NavGroup {
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const location = useLocation();
   const { savedItems } = useSaved();
+  const { unread } = useNotificationFeed();
 
   const navGroups: NavGroup[] = [
     {
@@ -80,7 +85,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           label: 'My Space',
           path: '/my-space',
           icon: Bookmark,
-          badge: savedItems.length > 0 ? savedItems.length : undefined,
+          badge: unread > 0 ? unread : savedItems.length > 0 ? savedItems.length : undefined,
+          alert: unread > 0,
         },
       ],
     },
@@ -154,10 +160,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                       {item.badge !== undefined && (
                         <span
                           className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                            isActive
+                            item.alert
+                              ? 'bg-rose-500 text-white'
+                              : isActive
                               ? 'bg-slate-800 text-slate-200'
                               : 'bg-slate-100 text-slate-600'
                           }`}
+                          title={item.alert ? `${item.badge} unread notification(s)` : undefined}
                         >
                           {item.badge}
                         </span>
@@ -168,6 +177,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* GIKI sign-in (hidden when the server has it turned off) */}
+        <div className="px-3 pt-3 flex-shrink-0">
+          <GikiSignIn />
         </div>
 
         {/* GIKI CourseHub Ecosystem Banner */}

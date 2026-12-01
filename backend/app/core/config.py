@@ -4,6 +4,7 @@ Lightweight configuration supporting local file-based datasets and in-memory gra
 """
 
 import os
+import secrets
 from pathlib import Path
 from typing import List
 from dotenv import load_dotenv
@@ -23,6 +24,14 @@ REQUIRED_DATASET_FILES = (
     "other_personnel.json",
     "coursehub_instructor_links.json",
 )
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    """Read a true/false environment variable (1/true/yes/on are true)."""
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def has_required_datasets(directory: Path) -> bool:
@@ -83,6 +92,30 @@ class Settings:
     GROQ_ORCHESTRATOR_MODEL: str = os.getenv("GROQ_ORCHESTRATOR_MODEL", "openai/gpt-oss-20b")
     GROQ_SYNTHESIS_MODEL: str = os.getenv("GROQ_SYNTHESIS_MODEL", "openai/gpt-oss-120b")
     COURSEHUB_BASE_URL: str = os.getenv("COURSEHUB_BASE_URL", "https://www.gikicoursehub.app")
+
+    # Rate limiting (per client IP, per minute)
+    RATE_LIMIT_ENABLED: bool = _env_bool("RATE_LIMIT_ENABLED", True)
+    RATE_LIMIT_ASSISTANT_PER_MIN: int = int(os.getenv("RATE_LIMIT_ASSISTANT_PER_MIN", "15"))
+    RATE_LIMIT_WRITE_PER_MIN: int = int(os.getenv("RATE_LIMIT_WRITE_PER_MIN", "40"))
+    RATE_LIMIT_AUTH_PER_MIN: int = int(os.getenv("RATE_LIMIT_AUTH_PER_MIN", "10"))
+
+    # Demo data: seed sample teammate profiles/projects into an empty database
+    SEED_DEMO_DATA: bool = _env_bool("SEED_DEMO_DATA", True)
+
+    # GIKI sign-in (Google). Leave GOOGLE_CLIENT_ID empty to disable sign-in;
+    # ownership keys keep working either way.
+    GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    ALLOWED_EMAIL_DOMAIN: str = os.getenv("ALLOWED_EMAIL_DOMAIN", "giki.edu.pk").strip().lower()
+    # Signs session tokens. A random per-process value is used when unset,
+    # which logs everyone out on restart; set a fixed value in production.
+    SESSION_SECRET: str = os.getenv("SESSION_SECRET", "") or secrets.token_hex(32)
+    SESSION_TTL_HOURS: int = int(os.getenv("SESSION_TTL_HOURS", "168"))
+    # When sign-in is enabled, also require it to create a profile
+    REQUIRE_SIGN_IN: bool = _env_bool("REQUIRE_SIGN_IN", False)
+
+    @property
+    def auth_enabled(self) -> bool:
+        return bool(self.GOOGLE_CLIENT_ID)
 
 
 settings = Settings()

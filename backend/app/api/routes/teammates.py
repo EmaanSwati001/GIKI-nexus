@@ -20,6 +20,8 @@ from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Header, status
 from sqlalchemy.orm import Session
 
+from backend.app.core.auth import get_current_user, load_session
+from backend.app.core.config import settings
 from backend.app.database.session import get_db
 from backend.app.services.teammate_service import TeammateService, OwnershipError
 from backend.app.models.teammates import (
@@ -42,9 +44,13 @@ from backend.app.schemas.teammates import (
     InterestRespondRequest,
     CandidateRecommendation,
     ProjectRecommendation,
+    NotificationListResponse,
+    NotificationMarkReadRequest,
 )
 
-router = APIRouter(prefix="/teammates", tags=["Teammate Finder"])
+# load_session reads an optional `Authorization: Bearer <token>` (GIKI sign-in);
+# ownership checks then also accept the signed-in owner.
+router = APIRouter(prefix="/teammates", tags=["Teammate Finder"], dependencies=[Depends(load_session)])
 service = TeammateService()
 logger = logging.getLogger(__name__)
 
@@ -77,6 +83,12 @@ def create_profile(
     db: Session = Depends(get_db),
 ) -> ProfilePrivateResponse:
     """Create a new voluntary student profile."""
+    user = get_current_user()
+    if settings.auth_enabled and settings.REQUIRE_SIGN_IN and not user:
+        raise HTTPException(status_code=401, detail="Sign in with your GIKI account to create a profile.")
+    if user:
+        # Signed-in profiles always use the verified account email
+        data = data.model_copy(update={"email": user.email})
     profile = service.create_profile(db, data)
     return ProfilePrivateResponse(
         id=profile.id,
@@ -562,3 +574,100 @@ def respond_to_interest(
 
     # Reveal applicant's email to the owner side of the response
     return service.format_interest_response(interest, viewer_id=interest.project.owner_id)
+
+
+
+# -------------------------------------------------------------------------
+# Withdraw, Leave/Remove Member, and Notifications
+# -------------------------------------------------------------------------
+
+@router.post(
+    "/interests/{interest_id}/withdraw",
+    response_model=InterestResponse,
+    summary="Withdraw a pending interest request (applicant only)",
+)
+def withdraw_interest(
+    interest_id: str,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> InterestResponse:
+    """Cancel your own PENDING request. Requires the applicant's profile key."""
+    try:
+        interest = service.withdraw_interest(db, interest_id, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not interest:
+        raise HTTPException(status_code=404, detail=f"Interest request '{interest_id}' not found.")
+    return service.format_interest_response(interest, viewer_id=interest.profile_id)
+
+
+@router.delete(
+    "/projects/{project_id}/members/{profile_id}",
+    response_model=ProjectResponse,
+    summary="Remove a team member (owner) or leave a team (member)",
+)
+def remove_member(
+    project_id: str,
+    profile_id: str,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> ProjectResponse:
+    """
+    The project owner removes a member with the project key, or a member leaves
+    with their own profile key. Frees one open slot. The owner can't be removed.
+    """
+    try:
+        project = service.remove_member(db, project_id, profile_id, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not project:
+        raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found.")
+    return service.format_project_response(project)
+
+
+@router.get(
+    "/profiles/{profile_id}/notifications",
+    response_model=NotificationListResponse,
+    summary="List a profile's notifications (owner only)",
+)
+def list_notifications(
+    profile_id: str,
+    unread_only: bool = Query(False),
+    limit: int = Query(50, ge=1, le=200),
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> NotificationListResponse:
+    try:
+        result = service.list_notifications(
+            db, profile_id, owner_key=x_ownership_key, unread_only=unread_only, limit=limit
+        )
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    if result is None:
+        raise HTTPException(status_code=404, detail=f"Student profile '{profile_id}' not found.")
+    return NotificationListResponse.model_validate(result, from_attributes=True)
+
+
+@router.post(
+    "/profiles/{profile_id}/notifications/read",
+    summary="Mark notifications as read (owner only)",
+)
+def mark_notifications_read(
+    profile_id: str,
+    data: NotificationMarkReadRequest,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    try:
+        changed = service.mark_notifications_read(db, profile_id, ids=data.ids, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    if changed is None:
+        raise HTTPException(status_code=404, detail=f"Student profile '{profile_id}' not found.")
+    return {"marked_read": changed}

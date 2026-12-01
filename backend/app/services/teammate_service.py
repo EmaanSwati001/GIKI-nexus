@@ -7,6 +7,8 @@ OWNERSHIP ENFORCEMENT
 =====================
 All mutation methods accept an `owner_key` parameter.
 The service validates it against the stored ownership_key using hmac.compare_digest.
+A request signed in with GIKI sign-in (see backend/app/core/auth.py) also passes
+when the signed-in email matches the profile's email (or the project owner's).
 Raises PermissionError on mismatch — callers must map this to HTTP 403.
 
 See backend/app/models/teammates.py for the full prototype authentication notice.
@@ -14,13 +16,17 @@ See backend/app/models/teammates.py for the full prototype authentication notice
 
 import logging
 from typing import List, Optional, Dict, Any
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from backend.app.core.auth import user_owns_email
 from backend.app.models.teammates import (
     StudentProfile,
     Project,
     ProjectMember,
     ProjectInterest,
+    Notification,
+    NotificationKind,
     ProfileVisibility,
     ContactPreference,
     ProjectStatus,
@@ -90,6 +96,8 @@ class TeammateService:
         Raises OwnershipError if the key is absent or incorrect.
         Uses constant-time comparison to prevent timing attacks.
         """
+        if user_owns_email(profile.email):
+            return  # Signed in with the profile's GIKI account
         if not verify_ownership_key(owner_key or "", profile.ownership_key):
             # Log at DEBUG only — do not log the provided key value
             logger.debug(
@@ -106,6 +114,8 @@ class TeammateService:
         Verify that the caller owns the project.
         Raises OwnershipError if the key is absent or incorrect.
         """
+        if project.owner and user_owns_email(project.owner.email):
+            return  # Signed in as the project owner's GIKI account
         if not verify_ownership_key(owner_key or "", project.ownership_key):
             logger.debug(
                 "Ownership check failed for project %s — key mismatch.", project.id
@@ -821,6 +831,12 @@ class TeammateService:
             status=InterestStatus.PENDING,
         )
         db.add(interest)
+        db.flush()
+        self._notify(
+            db, project.owner_id, NotificationKind.INTEREST_RECEIVED,
+            f"{self._public_name(student)} wants to join \"{project.title}\".",
+            project_id=project.id, interest_id=interest.id,
+        )
         db.commit()
         db.refresh(interest)
         return interest
@@ -925,6 +941,8 @@ class TeammateService:
 
         if target_status == InterestStatus.PENDING:
             raise ValueError("Cannot set interest status back to PENDING.")
+        if target_status not in (InterestStatus.APPROVED, InterestStatus.REJECTED):
+            raise ValueError("Respond with APPROVED or REJECTED.")
 
         # Decisions are final: an approved member can't be silently "rejected"
         # (which left them on the team), and a rejection can't be flipped later.
@@ -932,6 +950,10 @@ class TeammateService:
             raise ValueError(
                 f"This interest request has already been {interest.status.value.lower()}."
             )
+
+        project = interest.project
+        if target_status == InterestStatus.APPROVED and project.status != ProjectStatus.OPEN:
+            raise ValueError("Recruitment is closed for this project. Reopen it to approve more members.")
 
         interest.status = target_status
 
@@ -947,9 +969,166 @@ class TeammateService:
                     role=interest.proposed_role or "Collaborator",
                 )
                 db.add(member)
-                if interest.project and interest.project.additional_members_needed > 0:
-                    interest.project.additional_members_needed -= 1
+                if project.additional_members_needed > 0:
+                    project.additional_members_needed -= 1
+            self._notify(
+                db, interest.profile_id, NotificationKind.INTEREST_APPROVED,
+                f"You were approved to join \"{project.title}\". Contact details are now shared.",
+                project_id=project.id, interest_id=interest.id,
+            )
+            # Team is full: stop recruiting automatically
+            if project.additional_members_needed == 0 and project.status == ProjectStatus.OPEN:
+                project.status = ProjectStatus.CLOSED
+                self._notify(
+                    db, project.owner_id, NotificationKind.PROJECT_FILLED,
+                    f"\"{project.title}\" is full, so recruitment was closed automatically.",
+                    project_id=project.id,
+                )
+        else:
+            self._notify(
+                db, interest.profile_id, NotificationKind.INTEREST_REJECTED,
+                f"Your request to join \"{project.title}\" was declined.",
+                project_id=project.id, interest_id=interest.id,
+            )
 
         db.commit()
         db.refresh(interest)
         return interest
+
+    # ------------------------------------------------------------------
+    # Withdrawing interest & leaving / removing members
+    # ------------------------------------------------------------------
+    def withdraw_interest(
+        self, db: Session, interest_id: str, owner_key: Optional[str] = None
+    ) -> Optional[ProjectInterest]:
+        """Applicant cancels a PENDING request. Requires the applicant's profile key."""
+        interest = db.query(ProjectInterest).filter(ProjectInterest.id == interest_id).first()
+        if not interest:
+            return None
+        self._require_profile_ownership(interest.profile, owner_key)
+        if interest.status != InterestStatus.PENDING:
+            raise ValueError(
+                f"Only pending requests can be withdrawn; this one is {interest.status.value.lower()}."
+            )
+        interest.status = InterestStatus.WITHDRAWN
+        self._notify(
+            db, interest.project.owner_id, NotificationKind.INTEREST_WITHDRAWN,
+            f"{self._public_name(interest.profile)} withdrew their request to join \"{interest.project.title}\".",
+            project_id=interest.project_id, interest_id=interest.id,
+        )
+        db.commit()
+        db.refresh(interest)
+        return interest
+
+    def remove_member(
+        self, db: Session, project_id: str, profile_id: str, owner_key: Optional[str] = None
+    ) -> Optional[Project]:
+        """
+        Remove a team member. Allowed for the project owner (project key) or for the
+        member themselves (their profile key) to leave. The owner can't be removed.
+        Frees one open slot.
+        """
+        project = self.get_project(db, project_id)
+        if not project:
+            return None
+        member = db.query(ProjectMember).filter(
+            ProjectMember.project_id == project_id,
+            ProjectMember.profile_id == profile_id,
+        ).first()
+        if not member:
+            raise LookupError(f"Profile '{profile_id}' is not a member of this project.")
+        if profile_id == project.owner_id:
+            raise ValueError("The project owner can't be removed. Delete or close the project instead.")
+
+        leaving_self = False
+        try:
+            self._require_project_ownership(project, owner_key)
+        except OwnershipError:
+            # Not the owner: allow the member to leave with their own profile key
+            self._require_profile_ownership(member.profile, owner_key)
+            leaving_self = True
+
+        member_name = self._public_name(member.profile)
+        db.delete(member)
+        project.additional_members_needed = min(10, project.additional_members_needed + 1)
+        if leaving_self:
+            self._notify(
+                db, project.owner_id, NotificationKind.MEMBER_LEFT,
+                f"{member_name} left \"{project.title}\".", project_id=project.id,
+            )
+        else:
+            self._notify(
+                db, profile_id, NotificationKind.MEMBER_REMOVED,
+                f"You were removed from \"{project.title}\".", project_id=project.id,
+            )
+        db.commit()
+        db.refresh(project)
+        return project
+
+    # ------------------------------------------------------------------
+    # Notifications
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _public_name(profile: Optional[StudentProfile]) -> str:
+        if not profile:
+            return "A student"
+        if profile.visibility == ProfileVisibility.ANONYMOUS:
+            return f"An anonymous student ({profile.programme}, Year {profile.academic_year})"
+        return profile.display_name
+
+    @staticmethod
+    def _notify(
+        db: Session,
+        profile_id: str,
+        kind: NotificationKind,
+        message: str,
+        project_id: Optional[str] = None,
+        interest_id: Optional[str] = None,
+    ) -> None:
+        """Queue an in-app notification; committed with the caller's transaction."""
+        db.add(Notification(
+            profile_id=profile_id, kind=kind, message=message,
+            project_id=project_id, interest_id=interest_id,
+        ))
+
+    def list_notifications(
+        self, db: Session, profile_id: str, owner_key: Optional[str] = None,
+        unread_only: bool = False, limit: int = 50,
+    ) -> Optional[Dict[str, Any]]:
+        profile = self.get_profile(db, profile_id)
+        if not profile:
+            return None
+        self._require_profile_ownership(profile, owner_key)
+        base = db.query(Notification).filter(Notification.profile_id == profile_id)
+        unread_count = base.filter(Notification.is_read.is_(False)).count()
+        query = base.filter(Notification.is_read.is_(False)) if unread_only else base
+        items = query.order_by(Notification.created_at.desc()).limit(limit).all()
+        return {"unread_count": unread_count, "items": items}
+
+    def mark_notifications_read(
+        self, db: Session, profile_id: str, ids: Optional[List[str]] = None,
+        owner_key: Optional[str] = None,
+    ) -> Optional[int]:
+        """Mark the given notifications (or all) as read. Returns how many changed."""
+        profile = self.get_profile(db, profile_id)
+        if not profile:
+            return None
+        self._require_profile_ownership(profile, owner_key)
+        query = db.query(Notification).filter(
+            Notification.profile_id == profile_id, Notification.is_read.is_(False)
+        )
+        if ids is not None:
+            query = query.filter(Notification.id.in_(ids))
+        changed = query.update({Notification.is_read: True}, synchronize_session=False)
+        db.commit()
+        return changed
+
+    def list_profiles_for_email(self, db: Session, email: str) -> List[StudentProfile]:
+        """Profiles registered with this email (used for signed-in 'my profiles')."""
+        return (
+            db.query(StudentProfile)
+            # Exact match: ilike would treat "_" in emails as a wildcard
+            .filter(func.lower(StudentProfile.email) == email.strip().lower())
+            .order_by(StudentProfile.created_at.desc())
+            .all()
+        )

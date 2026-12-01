@@ -19,6 +19,7 @@ from backend.app.models.teammates import (
     ContactPreference,
     ProjectStatus,
     InterestStatus,
+    NotificationKind,
 )
 
 
@@ -334,3 +335,32 @@ class ProjectRecommendation(BaseModel):
     skills_contributed: List[str] = Field(default_factory=list)
     role_compatibility: bool = False
     explanation: str
+
+
+
+# -------------------------------------------------------------------------
+# Notification Schemas
+# -------------------------------------------------------------------------
+
+class NotificationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    kind: NotificationKind
+    message: str
+    project_id: Optional[str] = None
+    interest_id: Optional[str] = None
+    is_read: bool
+    created_at: datetime
+
+
+class NotificationListResponse(BaseModel):
+    unread_count: int
+    items: List[NotificationResponse] = Field(default_factory=list)
+
+
+class NotificationMarkReadRequest(BaseModel):
+    """Mark specific notifications as read, or all of them when `ids` is omitted."""
+    model_config = ConfigDict(extra="ignore")
+
+    ids: Optional[List[str]] = None

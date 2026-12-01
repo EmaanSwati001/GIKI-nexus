@@ -20,133 +20,94 @@ GIKI Nexus addresses two core problem areas:
 
 ---
 
-## 2. Project Structure
+## 2. Features
+
+- **Academic discovery:** units, faculty, courses (with prerequisite chains), publications, research areas, programs, a knowledge graph, and CourseHub resource links.
+- **AI Academic Assistant:** answers from the dataset, separating verified facts from missing or uncertain data. Works offline; uses Gemini or Groq when an API key is set.
+- **Teammate Finder:** voluntary student profiles, project recruiting, explainable matching, applications with consent-based contact sharing, withdrawing requests, removing or leaving team members, automatic closing when a team is full, and in-app notifications (My Space → Notifications).
+- **GIKI sign-in (optional):** "Sign in with Google" restricted to `@giki.edu.pk`. Signed-in students manage their own profiles and projects without ownership keys. Off unless `GOOGLE_CLIENT_ID` is set; ownership keys work either way.
+- **Rate limiting:** per-IP limits on the assistant, sign-in, and Teammate Finder writes.
+
+---
+
+## 3. Project Structure
 
 ```text
-GIKI-Nexus/
-├── backend/                       # Backend application
-│   ├── app/
-│   │   ├── api/routes/            # API endpoints (FastAPI / future phase)
-│   │   ├── database/              # DB connection & repositories
-│   │   ├── data_processing/       # Python Data Processing & Audit Engine
-│   │   │   ├── __init__.py        # Package exports
-│   │   │   ├── cleaner.py         # Whitespace, Unicode, label, and credit normalization
-│   │   │   ├── validator.py       # Structural, foreign key, and duplicate validators
-│   │   │   ├── entities.py        # Domain entity transformers (Units, Faculty, etc.)
-│   │   │   └── pipeline.py        # Pipeline orchestrator
-│   │   ├── graph/                 # Knowledge graph schemas & queries
-│   │   ├── models/                # Domain models
-│   │   ├── schemas/               # Request/response schemas
-│   │   └── services/              # Business logic services
-│   └── tests/                     # Backend automated tests
-│
-├── frontend/                      # Frontend web interface (future phase)
-│
-├── data/                          # Dataset management
-│   ├── raw/                       # Original, untouched raw JSON files
-│   ├── processed/                 # Validated, deduplicated, standardized datasets
-│   └── sample/                    # Representative sample subset for quick prototyping
-│
-├── docs/                          # Project documentation
-│   ├── data_audit_report.md       # Comprehensive data audit report
-│   ├── data_dictionary.md         # Field-by-field schema dictionary
-│   ├── initial_development_log.md # Development history and architectural decisions
-│   ├── requirements/              # Requirements specifications
-│   ├── design/                    # Architecture and design documents
-│   └── testing/                   # Test reports and test plans
-│
-├── scripts/                       # Executable CLI utility scripts
-│   ├── run_pipeline.py            # Executes data cleaning & processing pipeline
-│   ├── validate_data.py           # Validates dataset integrity and schemas
-│   ├── inspect_audit.py           # Quick file structure audit tool
-│   └── deep_audit.py              # In-depth relationship and anomaly analyzer
-│
-├── tests/                         # Root automated test suite
-│   ├── __init__.py
-│   └── test_data_processing.py    # Unit tests for data processing
-│
-├── README.md                      # Project documentation and user guide
-└── .gitignore                     # Git ignore rules
+GIKI-nexus/
+├── backend/app/
+│   ├── api/routes/        # FastAPI routes: academic, teammates, assistant, auth
+│   ├── core/              # config, GIKI sign-in (auth.py), rate limiting
+│   ├── database/          # SQLite session + academic repository
+│   ├── data_processing/   # cleaning, validation, and pipeline
+│   ├── graph/             # in-memory knowledge graph (networkx)
+│   ├── models/ schemas/   # SQLAlchemy models, Pydantic schemas
+│   └── services/          # teammate, matching, assistant, LLM client
+├── backend/tests/         # API, workflow, sign-in, rate-limit tests
+├── frontend/              # React + Vite + Tailwind app
+│   ├── src/               # pages, components, contexts, hooks
+│   ├── e2e/               # Playwright browser tests
+│   └── standalone_dashboard.html  # legacy single-file dashboard (/dashboard)
+├── GIKI_Nexus_dataset/    # tracked seed dataset (read-only source)
+├── data/                  # processed/ (auto-built), raw/, sample/, teammates.db
+├── scripts/               # pipeline, validation, seeding, audits
+├── tests/                 # data processing, assistant, matching tests
+├── .github/workflows/     # CI: backend tests, frontend build, browser tests
+├── Dockerfile, docker-compose.yml
+├── Makefile, run_dev.sh, run_app.sh   # macOS / Linux
+└── run_dev.bat, run_app.bat           # Windows
 ```
 
 ---
 
-## 3. Getting Started
+## 4. Getting Started
 
 ### Prerequisites
-- Python 3.10+ (Tested on Python 3.13)
-- Node.js 18+ and npm (for the React frontend)
+- Python 3.10+ (CI uses 3.12; tested locally on 3.13)
+- Node.js 18+ and npm
 
-### Installation
+### Install
 ```bash
-# 1. Install backend & test dependencies
 pip install -r requirements.txt
-
-# 2. Install frontend dependencies and build
-npm install --prefix frontend
-npm run build --prefix frontend
+npm ci --prefix frontend
 ```
+Or on macOS / Linux: `make install`.
 
-### Running the Data Processing Pipeline
-To process the repository seed dataset from `GIKI_Nexus_dataset/out/` (or `data/raw/` if present), perform normalization, resolve duplicates, and write cleaned datasets to `data/processed/`:
+Optional settings live in `.env` (copy `.env.example`). Everything has a working default.
 
+### Run
+| | macOS / Linux | Windows |
+|---|---|---|
+| **Development** (API on :8000 with reload, Vite on :5173) | `./run_dev.sh` or `make dev` | `run_dev.bat` |
+| **Single server** (builds frontend, serves all on :8000) | `./run_app.sh` or `make app` | `run_app.bat` |
+| **Docker** (http://localhost:8000) | `docker compose up --build` | same |
+
+On first start the backend builds `data/processed/` from `GIKI_Nexus_dataset/out/` and creates the SQLite database (`data/teammates.db`), adding any missing tables to an existing one. Set `SEED_DEMO_DATA=false` to skip the sample profiles and projects.
+
+### Turn on GIKI sign-in
+1. In Google Cloud Console, create an OAuth client of type **Web application**.
+2. Add your site under **Authorized JavaScript origins** (e.g. `http://localhost:8000` and `http://localhost:5173`).
+3. In `.env`, set `GOOGLE_CLIENT_ID=<client id>` and a fixed `SESSION_SECRET` (`python3 -c "import secrets; print(secrets.token_hex(32))"`).
+4. Restart. A "Sign in with Google" button appears in the sidebar. Set `REQUIRE_SIGN_IN=true` to require it for new profiles.
+
+### Data pipeline and validation
 ```bash
-python scripts/run_pipeline.py
-```
-
-This script:
-1. Loads the read-only seed datasets from `data/raw/` (if populated) or `GIKI_Nexus_dataset/out/`.
-2. Cleans whitespace, normalizes Unicode, strips dangling punctuation, and parses credit strings (`"3-0-3"`).
-3. Resolves the research area ID collision (`computational-fluid-dynamics`).
-4. Eliminates intra-author duplicate publication citations (97 duplicates removed).
-5. Detects false-positive prospectus cross-referencing (e.g. *Naveed* vs. *Naeem*).
-6. Compiles a consolidated curation queue in `data/processed/needs_review.json`.
-7. Verifies that original source files remain 100% untouched.
-
-*(Note: The backend also automatically bootstraps `data/processed/` from `GIKI_Nexus_dataset/out/` on startup if `data/processed/` is empty.)*
-
-### Running the Application
-- **Development Mode (FastAPI on `:8000` + Vite React on `:5173`):**
-  - Windows: run `run_dev.bat`, or in two terminals:
-    ```bash
-    python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-    npm run dev --prefix frontend
-    ```
-- **Single-Server Mode (FastAPI serving built `frontend/dist` on `:8000`):**
-  - Windows: run `run_app.bat`, or:
-    ```bash
-    python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-    ```
-
-### Validating Datasets
-To validate dataset integrity, check for missing fields, verify unique constraints, and inspect anomalies:
-
-```bash
-# Validate cleaned processed datasets:
+python scripts/run_pipeline.py                         # rebuild data/processed
 python scripts/validate_data.py --target data/processed
-
-# Or validate raw datasets:
-python scripts/validate_data.py --target data/raw
 ```
+The pipeline normalizes text and credits, resolves the research-area ID collision, removes 97 duplicate publication citations, flags prospectus name mismatches, builds the curation queue in `data/processed/needs_review.json`, and leaves the source files untouched.
 
-### Running Automated Tests
-The automated test suite verifies JSON loading, missing field safety, malformed record handling, duplicate detection, URL preservation, credit parsing, prefix-to-unit mapping, missing prerequisite tracking, instructor lifecycle matching, designation component parsing, and raw file immutability:
-
-Using Python's built-in `unittest`:
+### Tests
 ```bash
-python -m unittest discover tests
+python -m pytest tests backend/tests -q   # 151 backend tests
+make e2e                                  # Playwright browser tests (builds frontend first)
 ```
+Before the first browser test run: `cd frontend && npx playwright install chromium`.
 
-Or using `pytest`:
-```bash
-python -m pytest tests -v
-```
-
-All 18 automated tests pass with a 100% success rate.
+CI (`.github/workflows/ci.yml`) runs the backend tests, data validation, the frontend build, and the browser tests on every push to `main` and on pull requests.
 
 ---
 
-## 4. Dataset Summary
+## 5. Dataset Summary
 
 | Entity | Raw Records | Processed Records | Key Characteristics |
 |---|---|---|---|
@@ -160,6 +121,6 @@ All 18 automated tests pass with a 100% success rate.
 | **Instructor Links** | 190 | 190 | 124 matched, 6 suggested, 17 needs_review, 43 unmatched (100% preserved) |
 | **Curation Queue** | 36 | 378 | Categorized into 142 resolved, 63 needs_review, 173 informational |
 
-For comprehensive master documentation of the entire project, refer to [PROJECT_MASTER_DOCUMENTATION.md](file:///c:/Users/ek139/OneDrive/Desktop/GIKI%20nexus/PROJECT_MASTER_DOCUMENTATION.md).  
-For detailed field descriptions, refer to [docs/data_dictionary.md](file:///c:/Users/ek139/OneDrive/Desktop/GIKI%20nexus/docs/data_dictionary.md).  
-For the complete data quality analysis, refer to [docs/data_audit_report.md](file:///c:/Users/ek139/OneDrive/Desktop/GIKI%20nexus/docs/data_audit_report.md).
+For comprehensive master documentation of the entire project, refer to [PROJECT_MASTER_DOCUMENTATION.md](PROJECT_MASTER_DOCUMENTATION.md).  
+For detailed field descriptions, refer to [docs/data_dictionary.md](docs/data_dictionary.md).  
+For the complete data quality analysis, refer to [docs/data_audit_report.md](docs/data_audit_report.md).

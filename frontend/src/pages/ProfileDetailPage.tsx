@@ -20,12 +20,14 @@ import {
   deactivateProfile,
   deleteProfile,
   getProfileInterests,
+  withdrawInterest,
 } from '../services/api';
 import { StudentProfile, ProjectRecommendation, ProjectInterest } from '../types';
 import Badge from '../components/ui/Badge';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import { useSaved } from '../context/SavedContext';
+import { useAuth } from '../context/AuthContext';
 
 export const ProfileDetailPage: React.FC = () => {
   const { profileId } = useParams<{ profileId: string }>();
@@ -40,6 +42,10 @@ export const ProfileDetailPage: React.FC = () => {
   // Owner controls
   const matchedKey = storedKeys.find((k) => k.entityId === profileId)?.key || '';
   const [ownerKey, setOwnerKey] = useState<string>(matchedKey);
+  const { ownsProfile, user } = useAuth();
+  // Signed in with this profile's GIKI account: no ownership key needed
+  const signedInOwner = ownsProfile(profileId);
+  const canManage = !!ownerKey.trim() || signedInOwner;
   const [visibility, setVisibility] = useState<string>('PUBLIC');
   const [ownerMsg, setOwnerMsg] = useState<string | null>(null);
   const [ownerErr, setOwnerErr] = useState<string | null>(null);
@@ -82,8 +88,8 @@ export const ProfileDetailPage: React.FC = () => {
       });
   }, [profileId]);
 
-  useEffect(() => {
-    if (!profileId || !ownerKey.trim()) {
+  const loadSentInterests = () => {
+    if (!profileId || !canManage) {
       setSentInterests([]);
       return;
     }
@@ -95,10 +101,22 @@ export const ProfileDetailPage: React.FC = () => {
       .catch(() => {
         setSentInterests([]);
       });
-  }, [profileId, ownerKey]);
+  };
+
+  useEffect(loadSentInterests, [profileId, ownerKey, signedInOwner]);
+
+  const handleWithdraw = async (interestId: string) => {
+    if (!window.confirm('Withdraw this request? The project owner will be notified.')) return;
+    try {
+      await withdrawInterest(interestId, ownerKey.trim());
+      loadSentInterests();
+    } catch (err: any) {
+      setOwnerErr(err.message || 'Failed to withdraw request');
+    }
+  };
 
   const handleUpdateVisibility = async () => {
-    if (!profileId || !ownerKey) return;
+    if (!profileId || !canManage) return;
     setOwnerErr(null);
     setOwnerMsg(null);
     try {
@@ -112,7 +130,7 @@ export const ProfileDetailPage: React.FC = () => {
 
   const handleSaveProfileEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profileId || !ownerKey) return;
+    if (!profileId || !canManage) return;
     setEditSaving(true);
     setOwnerErr(null);
     setOwnerMsg(null);
@@ -142,7 +160,7 @@ export const ProfileDetailPage: React.FC = () => {
   };
 
   const handleDeactivate = async () => {
-    if (!profileId || !ownerKey) return;
+    if (!profileId || !canManage) return;
     if (!confirm('Are you sure you want to deactivate your profile? It will be removed from discovery.')) return;
     try {
       await deactivateProfile(profileId, ownerKey);
@@ -154,7 +172,7 @@ export const ProfileDetailPage: React.FC = () => {
   };
 
   const handleDeleteProfile = async () => {
-    if (!profileId || !ownerKey) return;
+    if (!profileId || !canManage) return;
     if (!confirm('Permanently delete this profile and all owned projects? This cannot be undone.')) return;
     try {
       await deleteProfile(profileId, ownerKey.trim());
@@ -384,7 +402,7 @@ export const ProfileDetailPage: React.FC = () => {
             <Key className="w-4 h-4 text-slate-700" />
             <h2 className="text-base font-bold text-slate-900">Manage Profile (Owner Only)</h2>
           </div>
-          {ownerKey && (
+          {canManage && (
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setEditMode((v) => !v)}
@@ -411,13 +429,17 @@ export const ProfileDetailPage: React.FC = () => {
             <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
               Ownership Key
             </label>
-            <input
-              type="password"
-              value={ownerKey}
-              onChange={(e) => setOwnerKey(e.target.value)}
-              placeholder="X-Ownership-Key..."
-              className="input-field text-xs py-1.5 font-mono"
-            />
+            {signedInOwner ? (
+              <p className="text-xs text-emerald-700 py-1.5">Signed in as {user?.email}. No key needed.</p>
+            ) : (
+              <input
+                type="password"
+                value={ownerKey}
+                onChange={(e) => setOwnerKey(e.target.value)}
+                placeholder="X-Ownership-Key..."
+                className="input-field text-xs py-1.5 font-mono"
+              />
+            )}
           </div>
 
           <div>
@@ -451,7 +473,7 @@ export const ProfileDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {editMode && ownerKey && (
+        {editMode && canManage && (
           <form onSubmit={handleSaveProfileEdit} className="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Edit Profile Details</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -492,7 +514,7 @@ export const ProfileDetailPage: React.FC = () => {
         {ownerErr && <p className="text-xs text-rose-600 font-medium">{ownerErr}</p>}
 
         {/* Sent Interest Requests (Applicant View) */}
-        {ownerKey && sentInterests.length > 0 && (
+        {canManage && sentInterests.length > 0 && (
           <div className="pt-3 border-t border-slate-200/70 space-y-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Your Sent Project Applications ({sentInterests.length})
@@ -506,7 +528,12 @@ export const ProfileDetailPage: React.FC = () => {
                         {intr.project_title || intr.project_id}
                       </Link>
                       <Badge
-                        variant={intr.status === 'APPROVED' ? 'emerald' : intr.status === 'REJECTED' ? 'rose' : 'amber'}
+                        variant={
+                          intr.status === 'APPROVED' ? 'emerald'
+                            : intr.status === 'REJECTED' ? 'rose'
+                            : intr.status === 'WITHDRAWN' ? 'default'
+                            : 'amber'
+                        }
                         size="sm"
                       >
                         {intr.status}
@@ -518,6 +545,14 @@ export const ProfileDetailPage: React.FC = () => {
                     <div className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">
                       Project Owner Email: {intr.shared_contact_email}
                     </div>
+                  )}
+                  {intr.status === 'PENDING' && (
+                    <button
+                      onClick={() => handleWithdraw(intr.id)}
+                      className="btn-secondary text-xs py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
+                    >
+                      Withdraw
+                    </button>
                   )}
                 </div>
               ))}
