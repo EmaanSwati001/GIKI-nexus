@@ -153,6 +153,7 @@ def clean_course_code(code: Optional[str]) -> Optional[str]:
 COURSE_PREFIX_TO_UNIT_MAP: Dict[str, str] = {
     "HMXYZ": "fbs",
     "CYS": "fcse",
+    "CSE": "fcse",  # graduate courses (e.g. CSE501)
     "AI": "fcse",
     "CS": "fcse",
     "CE": "fcse",
@@ -164,6 +165,9 @@ COURSE_PREFIX_TO_UNIT_MAP: Dict[str, str] = {
     "ES": "fbs",
     "HM": "fbs",
     "EE": "fee",
+    "PE": "fee",  # power engineering
+    "PH": "fbs",  # physics
+    "EM": "mgs",  # engineering management (graduate)
     "MM": "dmse",
     "CH": "dche",
     "CV": "dcve",

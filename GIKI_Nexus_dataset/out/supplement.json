@@ -1,0 +1,3930 @@
+{
+ "meta": {
+  "generated_at": "2026-12-01T11:04:40+00:00",
+  "sources": [
+   "giki.edu.pk department and program pages",
+   "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf"
+  ],
+  "policy": "Fills missing fields only; never overwrites. Conflicts are listed, not resolved.",
+  "counts": {
+   "course_updates": 65,
+   "course_descriptions_added": 4,
+   "course_credits_added": 63,
+   "new_courses": 347,
+   "unit_updates": 9,
+   "program_updates": 6,
+   "new_programs": 21,
+   "conflicts": 21
+  }
+ },
+ "course_updates": {
+  "AI102": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=48"
+  },
+  "CE221": {
+   "description": "Basic concepts and tools used to design digital hardware consisting of both combinational and sequential logic circuits, Boolean algebra, logic gates, combinational logic design, sequential logic design, memory, programmable logic devices (PLDs), hardware description language (HDL) and their use to design the basic digital hardware.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=73"
+  },
+  "CE313": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=54"
+  },
+  "CE342": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=54"
+  },
+  "CS101L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=47"
+  },
+  "CS112L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=48"
+  },
+  "CS232L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=49"
+  },
+  "CS311L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=49"
+  },
+  "CS325": {
+   "description": "Nature of software, Professional software development, Software sorting algorithms, searching algorithms, hashing, dynamic memory management.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=74",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=54"
+  },
+  "CS351": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=58"
+  },
+  "CS351L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=58"
+  },
+  "CS361": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=54"
+  },
+  "CS478": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=55"
+  },
+  "CS481": {
+   "credits": "0-9-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=50"
+  },
+  "CS482": {
+   "credits": "0-6-2",
+   "credit_hours": 2,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=51"
+  },
+  "CV201L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=231"
+  },
+  "CV202L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=231"
+  },
+  "CV215L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=231"
+  },
+  "CV221L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=231"
+  },
+  "CV231L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=231"
+  },
+  "CV303L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=232"
+  },
+  "CV312L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=232"
+  },
+  "CV322L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=232"
+  },
+  "CV323L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=232"
+  },
+  "CV332L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=232"
+  },
+  "CV361L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=232"
+  },
+  "CV405": {
+   "credits": "1-0-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=233"
+  },
+  "CV405L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=233"
+  },
+  "CV414L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=233"
+  },
+  "CV442L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=233"
+  },
+  "DS471": {
+   "credits": "2-0-2",
+   "credit_hours": 2,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=67"
+  },
+  "EE211L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=105"
+  },
+  "EE221L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=105"
+  },
+  "EE222L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=105"
+  },
+  "EE223L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "EE231L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "EE241": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "EE311L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "EE312L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "EE313L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=112"
+  },
+  "EE321L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=107"
+  },
+  "EE341L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "EE351L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=107"
+  },
+  "EE361L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=107"
+  },
+  "EE412L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=113"
+  },
+  "EE421L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=109"
+  },
+  "EE452L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=107"
+  },
+  "EE471L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=111"
+  },
+  "ES205": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=48"
+  },
+  "HM221": {
+   "credits": "2-0-2",
+   "credit_hours": 2,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=107"
+  },
+  "HM322": {
+   "description": "The course introduces students to the ethical and moral issues they are likely to confront as engineers such as the vital impact their work has on health, safety and welfare of people, major theories of moral development and codes of ethics prescribed by professional bodies, and case studies illustrating ethical and moral dilemma engineers have to cope with. The legal component deals with the constitutional provisions regarding fundamental human rights, principles of natural justice, basic aspects of contract law, arbitration, partnership, evidence law, labor laws, and drafting legal documents used in contractual transactions.",
+   "description_source": "https://giki.edu.pk/mgs/description-of-courses-smgs/",
+   "credits": "2-0-2",
+   "credit_hours": 2,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=106"
+  },
+  "HM323": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=151"
+  },
+  "MM141": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=204"
+  },
+  "MM380": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=151"
+  },
+  "MM454": {
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/"
+  },
+  "MM481": {
+   "credits": "0-9-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=152"
+  },
+  "MM482": {
+   "credits": "0-6-2",
+   "credit_hours": 2,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=152"
+  },
+  "MS471": {
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/mgs/mgs-undergraduate/"
+  },
+  "MS472": {
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/mgs/mgs-undergraduate/"
+  },
+  "MT201": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=105"
+  },
+  "SE201": {
+   "description": "Nature of software, Professional software development, Software sorting algorithms, searching algorithms, hashing, dynamic memory management.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=74"
+  },
+  "SE322L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=70"
+  },
+  "SE323": {
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=71"
+  },
+  "SE323L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=71"
+  },
+  "SE351L": {
+   "credits": "0-3-1",
+   "credit_hours": 1,
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=71"
+  }
+ },
+ "new_courses": [
+  {
+   "code": "CH497",
+   "name": "- Sustainable Engineering",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=191",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "CH501",
+   "name": "ChemicalThermodynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH502",
+   "name": "ChemicalReaction Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH503",
+   "name": "Transport Phenomena",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH512",
+   "name": "Experimental DesignandAnalysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH513",
+   "name": "Process Designand Optimization",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH514",
+   "name": "Sustainable Energy Resources",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH515",
+   "name": "Energy Management and Auditing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH521",
+   "name": "AdvancedFluidMechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH522",
+   "name": "AdvancedHeatTransfer",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH523",
+   "name": "AdvancedMassTransfer",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH524",
+   "name": "Biochemical Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH525",
+   "name": "Computational Fluid Dynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH526",
+   "name": "ComputerAided ProcessDesign",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH527",
+   "name": "Clean Coal Technology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH528",
+   "name": "Environmental Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH531",
+   "name": "Design of Heat Recovery Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH532",
+   "name": "Project Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH533",
+   "name": "Particle Dynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH534",
+   "name": "OccupationalHealthandSafety in Process Industries",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH535",
+   "name": "Power Plant Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH598",
+   "name": "MS Project",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 6,
+   "credits": "6-0-6"
+  },
+  {
+   "code": "CH599",
+   "name": "MS Thesis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 9,
+   "credits": "9-0-9"
+  },
+  {
+   "code": "CH601",
+   "name": "Computational Modeling of Reactors",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH611",
+   "name": "Catalytic Reaction Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH621",
+   "name": "Statistical Thermodynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH631",
+   "name": "Computer Aided Design in Chemical Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH641",
+   "name": "Computational Multiphase Flow",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH651",
+   "name": "Non-Newtonian Transport Phenomena",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CH699",
+   "name": "PhD Dissertation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "data_source": "giki_website",
+   "credit_hours": 12,
+   "credits": "12-0-12"
+  },
+  {
+   "code": "CS313",
+   "name": "Systems Programming",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Programming over Linux, gcc and associated tools, file I/O with low-level file descriptors, the standard I/O library, error reporting mechanisms, kernel statistics and parameter modifications, process creation and management system calls, signals and associated system calls, pipes, FIFOs, single & multiple reader/writers, semaphores, shared memory and message-queues, sockets, attributes and addressing schemes, multiple client connections, and connectionless socket communication.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS314",
+   "name": "Mobile Computing",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "State-of-the- art of mobile computing platforms, introduction to mobile computing, architecture of android platform, using emulator, debugging and DDMS, content providers, App. networking, App. multimedia, App. 2D and 3D graphics, using sensors, publishing, designing Apps using XAML, introduction to iPhone platform, iPhone supported development features and tools for developing mobile web applications.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS315",
+   "name": "Web Engineering",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Internet technology trends, real-time data transmission, security over Internet, introduction to Web applications development, software architecture patterns for Web Apps, MVC, Web browsers, HTTP, DOM and browser engines, client-side development with HTML, CSS & JavaScript, server-side development over Web applications framework, Web App deployment, virtualization, cloud computing, IaaS, PaaS and SaaS models.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS316",
+   "name": "Development Operations",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Basics of Development Operations (DevOps), Commonly used Build tools for DevOps, e.g., GIT and Jenkins, Build test automation, containerization using Docker, Docker commands and use cases, Kubernetes, Spinnaker, Skaffold, etc.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS112"
+  },
+  {
+   "code": "CS326",
+   "name": "Real-Time Programming",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to real-time systems, design issues, programming languages for real-time systems, fault tolerance and reliability issues, exception handling, concurrent programming, synchronization, communication, scheduling.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS332",
+   "name": "Software Engineering II",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Product tools, multimedia applications, procedures to develop multimedia systems: (specification, design, testing, and prototyping), multimedia standards, Student projects - developing multimedia systems in the laboratory.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CE341"
+  },
+  {
+   "code": "CS343",
+   "name": "Data Science",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to Big Data Analytics, Data Analytics Lifecycle, Advanced Analytical Theory and Methods: Association Rules, Regression, Classification, Time Series Analysis, Text Security for Mobile Applications, Advantages and Disadvantages of Application – level Security. Security of Device, Network, and Server Levels: Mobile Devices Security Requirements, Mobile Wireless network level Security, Server Level Security. Application Level Security in Cellular Networks: Generations of Cellular Networks, Security Issues and attacks in cellular networks.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CE313"
+  },
+  {
+   "code": "CS344",
+   "name": "Information Retrieval",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "data_source": "prospectus_2025",
+   "description": "Introduction, complications in building a modern web-scale search engine, ranking SVMs, XML, DNS, and LSI. They will also discover the seedy underworld of spam, cloaking, and doorway pages. Study MapReduce and other approaches to parallelism to go beyond megabytes and to efficiently manage petabytes.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS352",
+   "name": "Soft Computing",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "data_source": "prospectus_2025",
+   "description": "Overview of theoretical and practical aspects of the soft computing paradigm, theory and applications of probabilistic graphical models and related topics, e.g., knowledge elicitation issues, belief updating in singly and multiply connected networks, simulation schemes for belief updating, parameter and Analysis, MapReduce and Hadoop, Setting up Python for Data Science, Cross validation and optimization, Linear Algebra, Statistics, Probability, Hypothesis and Inference.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS353",
+   "name": "Artificial Neural Networks",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Neural network basics, Hebb net, perceptron, Adaline and Madaline, Hetero-associative and auto-associative networks, discrete Hopfield network, bi-directional associative memory (BAM), backpropagation neural network (BPN), variants of BPN, simulations using backpropagation, radial basis function networks, neural nets based on competition, self- organization aps (SOMs), learning vector quantization (LVQ), counter propagation networks, adaptive resonance theory (ART), probabilistic neural networks, temporal processing using feedforward nets, genetic algorithms, case studies.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS351"
+  },
+  {
+   "code": "CS354",
+   "name": "Deep Learning",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to neural networks, convolutional and recurrent networks, deep unsupervised and reinforcement learning, GPU computing, CuDNN, applications and case studies of Deep Learning in speech recognition, images, vision, etc.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS351"
+  },
+  {
+   "code": "CS364",
+   "name": "Internet of Things",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "CS367",
+   "name": "Data Security and Encryption",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Mathematical background and principle of number theory, probability theory, primes, random numbers, modular arithmetic, cryptographic algorithms and design principles, conventional and symmetric encryption (DES, IDEA, Blowfish, Rijndael, RC-4, RC-5), public key or asymmetric encryption (RSA, Diffie-Hellman), key management, hash functions (MD5, SHA-1, RIPEMD-160, HMAC), digital signatures, and certificates, network security and authentication protocols (X.509, Kerberos), electronic mail security (S/MIME, PGP), web security and protocols for secure electronic commerce (IPSec, SSL, TLS, SET).",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS373",
+   "name": "Digital Image Processing",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to digital image processing (DIP) and its applications, image sensing and acquisition, sampling and quantization; mathematical tools for DIP, intensity transformation, spatial filtering; discrete Fourier transform, filtering, image degradation and restoration; noise models, estimating degradation function, image reconstruction; color models, color image processing, smoothing, sharpening; image segmentation, morphological image processing, image compression, pattern recognition.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS374",
+   "name": "Computer Graphics",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025",
+   "description": "Computer graphics, fundamental algorithms, graphics input and output, graphics pipeline, sampling and image manipulation, three- dimensional transformations and interactive modeling, basics of modeling and animation, simple shading models and their hardware implementation, fundamental algorithms of scientific visualization, basic structure of interactive graphics systems, characteristics of various hardware devices, control of display devices, implementation of simple packages, device independence, and standard packages, distributed architectures for graphics, hidden line and hidden surfaces algorithms, representation of surfaces, 2-D graphics methods, transformations, and interactive methods, 3-D graphics, transformations, viewing geometry, object modeling, and interactive manipulation methods, basic lighting and shading, video and animation methods.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS375",
+   "name": "Cyber Security",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025",
+   "description": "Cybersecurity fundamentals, principles of data and technology that frame and define cybersecurity, importance of cybersecurity and role of cybersecurity professionals, cybersecurity principles, security architecture: processes and architecture, risk management, attacks, incidents: response, categories, and recovery, emerging IT and IS technology, mobile security issues, risks and vulnerabilities, cloud concepts around data and collaboration.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS376",
+   "name": "Bio-Inspired Computing",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025",
+   "description": "Introduction, characteristics of biological systems, adaptability, reactivity, distributivism, comparison with traditional human-engineered approaches to problem solving, handling complex problems using computational methods modeled after design principles encountered in nature, foundations of complex systems and theoretical biology, distributed architectures of natural complex systems, production of informatics tools with enhanced robustness, scalability, flexibility, interface with humans, principles of biology, informatics, cognitive science, robotics, cybernetics, etc., applied for computing problems.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS377",
+   "name": "Bio-Informatics",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "CS413",
+   "name": "Systems Programming",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Programming over Linux, gcc and associated tools, file I/O with low-level file descriptors, the standard I/O library, error reporting mechanisms, kernel statistics and parameter modifications, process creation and management system calls, signals and associated system calls, pipes, FIFOs, single & multiple reader/writers, semaphores, shared memory and message-queues, sockets, attributes and addressing schemes, multiple client connections, and connectionless socket communication.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS414",
+   "name": "Mobile Computing",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "State-of-the- art of mobile computing platforms, introduction to mobile computing, architecture of android platform, using emulator, debugging and DDMS, content providers, App. networking, App. multimedia, App. 2D and 3D graphics, using sensors, publishing, designing Apps using XAML, introduction to iPhone platform, iPhone supported development features and tools for developing mobile web applications.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS415",
+   "name": "Web Engineering",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Internet technology trends, real-time data transmission, security over Internet, introduction to Web applications development, software architecture patterns for Web Apps, MVC, Web browsers, HTTP, DOM and browser engines, client-side development with HTML, CSS & JavaScript, server-side development over Web applications framework, Web App deployment, virtualization, cloud computing, IaaS, PaaS and SaaS models.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS416",
+   "name": "Development Operations",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Basics of Development Operations (DevOps), Commonly used Build tools for DevOps, e.g., GIT and Jenkins, Build test automation, containerization using Docker, Docker commands and use cases, Kubernetes, Spinnaker, Skaffold, etc.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS112"
+  },
+  {
+   "code": "CS425",
+   "name": "Design of Programming Language",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Programming practices: program analysis and construction practices, programming language classification, data types, structured data types, subprograms, control statements scooping, and storage management.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CS224"
+  },
+  {
+   "code": "CS426",
+   "name": "Real-Time Programming",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to real-time systems, design issues, programming languages for real-time systems, fault tolerance and reliability issues, exception handling, concurrent programming, synchronization, communication, scheduling.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS432",
+   "name": "Software Engineering II",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "data_source": "prospectus_2025",
+   "description": "Product tools, multimedia applications, procedures to develop multimedia systems: (specification, design, testing, and prototyping), multimedia standards, Student projects - developing multimedia systems in the laboratory.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=88",
+   "prerequisites_raw": "CE341"
+  },
+  {
+   "code": "CS442",
+   "name": "Simulation and Modelling",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to simulation and modeling: definition, objectives, and types of simulations. Mathematical modeling. Discrete-event simulation. Continuous simulation. Monte Carlo simulation. Validation and verification of simulations. Simulation optimization. Agent-based modeling. Simulation in software engineering. Applications of simulation and modeling.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS443",
+   "name": "Data Science",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to Big Data Analytics, Data Analytics Lifecycle, Advanced Analytical Theory and Methods: Association Rules, Regression, Classification, Time Series Analysis, Text Security for Mobile Applications, Advantages and Disadvantages of Application – level Security. Security of Device, Network, and Server Levels: Mobile Devices Security Requirements, Mobile Wireless network level Security, Server Level Security. Application Level Security in Cellular Networks: Generations of Cellular Networks, Security Issues and attacks in cellular networks.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=91",
+   "prerequisites_raw": "CE313"
+  },
+  {
+   "code": "CS444",
+   "name": "Information Retrieval",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "data_source": "prospectus_2025",
+   "description": "Introduction, complications in building a modern web-scale search engine, ranking SVMs, XML, DNS, and LSI. They will also discover the seedy underworld of spam, cloaking, and doorway pages. Study MapReduce and other approaches to parallelism to go beyond megabytes and to efficiently manage petabytes.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS452",
+   "name": "Soft Computing",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "data_source": "prospectus_2025",
+   "description": "Overview of theoretical and practical aspects of the soft computing paradigm, theory and applications of probabilistic graphical models and related topics, e.g., knowledge elicitation issues, belief updating in singly and multiply connected networks, simulation schemes for belief updating, parameter and Analysis, MapReduce and Hadoop, Setting up Python for Data Science, Cross validation and optimization, Linear Algebra, Statistics, Probability, Hypothesis and Inference.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=92",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS454",
+   "name": "Deep Learning",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to neural networks, convolutional and recurrent networks, deep unsupervised and reinforcement learning, GPU computing, CuDNN, applications and case studies of Deep Learning in speech recognition, images, vision, etc.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS351"
+  },
+  {
+   "code": "CS467",
+   "name": "Data Security and Encryption",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Mathematical background and principle of number theory, probability theory, primes, random numbers, modular arithmetic, cryptographic algorithms and design principles, conventional and symmetric encryption (DES, IDEA, Blowfish, Rijndael, RC-4, RC-5), public key or asymmetric encryption (RSA, Diffie-Hellman), key management, hash functions (MD5, SHA-1, RIPEMD-160, HMAC), digital signatures, and certificates, network security and authentication protocols (X.509, Kerberos), electronic mail security (S/MIME, PGP), web security and protocols for secure electronic commerce (IPSec, SSL, TLS, SET).",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS311"
+  },
+  {
+   "code": "CS473",
+   "name": "Digital Image Processing",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "data_source": "prospectus_2025",
+   "description": "Introduction to digital image processing (DIP) and its applications, image sensing and acquisition, sampling and quantization; mathematical tools for DIP, intensity transformation, spatial filtering; discrete Fourier transform, filtering, image degradation and restoration; noise models, estimating degradation function, image reconstruction; color models, color image processing, smoothing, sharpening; image segmentation, morphological image processing, image compression, pattern recognition.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS474",
+   "name": "Computer Graphics",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025",
+   "description": "Computer graphics, fundamental algorithms, graphics input and output, graphics pipeline, sampling and image manipulation, three- dimensional transformations and interactive modeling, basics of modeling and animation, simple shading models and their hardware implementation, fundamental algorithms of scientific visualization, basic structure of interactive graphics systems, characteristics of various hardware devices, control of display devices, implementation of simple packages, device independence, and standard packages, distributed architectures for graphics, hidden line and hidden surfaces algorithms, representation of surfaces, 2-D graphics methods, transformations, and interactive methods, 3-D graphics, transformations, viewing geometry, object modeling, and interactive manipulation methods, basic lighting and shading, video and animation methods.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS475",
+   "name": "Cyber Security",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025",
+   "description": "Cybersecurity fundamentals, principles of data and technology that frame and define cybersecurity, importance of cybersecurity and role of cybersecurity professionals, cybersecurity principles, security architecture: processes and architecture, risk management, attacks, incidents: response, categories, and recovery, emerging IT and IS technology, mobile security issues, risks and vulnerabilities, cloud concepts around data and collaboration.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS476",
+   "name": "Bio-Inspired Computing",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025",
+   "description": "Introduction, characteristics of biological systems, adaptability, reactivity, distributivism, comparison with traditional human-engineered approaches to problem solving, handling complex problems using computational methods modeled after design principles encountered in nature, foundations of complex systems and theoretical biology, distributed architectures of natural complex systems, production of informatics tools with enhanced robustness, scalability, flexibility, interface with humans, principles of biology, informatics, cognitive science, robotics, cybernetics, etc., applied for computing problems.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "prerequisites_raw": "CS221"
+  },
+  {
+   "code": "CS477",
+   "name": "Bio-Informatics",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "CSE342",
+   "name": "Numerical Analysis",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=137",
+   "data_source": "prospectus_2025",
+   "description": "Error and computer arithmetic, Root-finding for non-linear equations, interpolation and polynomial approximation, solution of system of linear equations, numerical differentiation and integration and numerical solution of ordinary differential equations.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=137",
+   "prerequisites_raw": "MT102"
+  },
+  {
+   "code": "CSE501",
+   "name": "Advance Algorithms and Computational Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE503",
+   "name": "Advanced Operating System",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE504",
+   "name": "Advanced Computer Architecture",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE511",
+   "name": "Theory of Automata-II",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE512",
+   "name": "Compiler Construction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE513",
+   "name": "Quantum Computing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE514",
+   "name": "Advance Computer Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE517",
+   "name": "Semantic Web",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE518",
+   "name": "Web Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE521",
+   "name": "Queuing Theory/Computer Networks-II",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE522",
+   "name": "Mobile and Wireless Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE523",
+   "name": "Advanced Security and Forensics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE524",
+   "name": "Multimedia Services Over IP Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE525",
+   "name": "Parallel and Distributed Computing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE526",
+   "name": "Cluster and Cloud Computing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE527",
+   "name": "Routing and Switching",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE528",
+   "name": "High Performance Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE529",
+   "name": "Mobile and Pervasive Computing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE532",
+   "name": "Signal and Image Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE533",
+   "name": "Pattern Recognition/ Virtual Reality Based Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE534",
+   "name": "Advanced Computer Graphics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE535",
+   "name": "Advanced Image Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE536",
+   "name": "Medical Image Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE537",
+   "name": "Multimedia Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE538",
+   "name": "Computer Vision",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE539",
+   "name": "Robotic Vision",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE540",
+   "name": "Image and Video Coding",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE541",
+   "name": "Advanced Software Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE542",
+   "name": "Software Testing and Reliability",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE543",
+   "name": "Advanced Software Quality Assurance",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE544",
+   "name": "Advanced Human Computer Interaction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE545",
+   "name": "Software Risk Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE546",
+   "name": "Advanced Human Computer Interaction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE547",
+   "name": "Formal Methods in Software Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE549",
+   "name": "Software Process Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE550",
+   "name": "Software Process Management and Improvement",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE551",
+   "name": "Advanced Database Management Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE552",
+   "name": "Multimedia and Hypermedia Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE553",
+   "name": "Data Mining",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE554",
+   "name": "Big Data Analytics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE561",
+   "name": "Advanced Artificial Intelligence",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE562",
+   "name": "Advanced Artificial Neural Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE563",
+   "name": "Knowledge Engineering & Expert Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE564",
+   "name": "Pattern Recognition",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE565",
+   "name": "Genetic Algorithms / Evolutionary Computation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE566",
+   "name": "Knowledge Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE568",
+   "name": "Information Retrieval and Query Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE571",
+   "name": "Graph Theory",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE572",
+   "name": "Natural Language Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE573",
+   "name": "Statistical Signal/Image Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE574",
+   "name": "Finite Element Methods",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE576",
+   "name": "Speech and Audio Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE581",
+   "name": "Advanced Digital Communication/Quantum Computing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE582",
+   "name": "Advanced Mobile & Wireless Communication",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE583",
+   "name": "QOS in Telecommunication Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE590",
+   "name": "Special Topics in Computer Science",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE591",
+   "name": "Special Topics in Computer Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE598",
+   "name": "Master Project Report",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE599",
+   "name": "Thesis-I",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE602",
+   "name": "Probability and Stochastic Processes",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE632",
+   "name": "Machine Learning",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE633",
+   "name": "Digital Image Watermarking",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE636",
+   "name": "Advance Numerical and Simulation Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE637",
+   "name": "Data Authentication Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE638",
+   "name": "Analysis of Stochastic Processes",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE660",
+   "name": "Advance Numerical and Simulation Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CSE661",
+   "name": "Machine Learning and Computer Vision",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "CSE671",
+   "name": "Analysis of Stochastic Processes",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE681",
+   "name": "Optical Computing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3
+  },
+  {
+   "code": "CSE699",
+   "name": "Ph.D. Dissertation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "CV412",
+   "name": "Finite Element Analysis:",
+   "credits": "1-3-2",
+   "credit_hours": 2,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=242",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "DS465",
+   "name": "LLM Applications with Agentic AI",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=95",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "EE501",
+   "name": "Microwave Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE502",
+   "name": "Linear Systems Theory",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE503",
+   "name": "Stochastic Processes",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE511",
+   "name": "Transmission and Distribution of Electric Energy",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE512",
+   "name": "Computational Methods for Power System Analysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE513",
+   "name": "Power Converters, Design Control and Applications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE514",
+   "name": "Power Semiconductor Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE515",
+   "name": "Adjustable Speed Drives",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE516",
+   "name": "Photovoltaic Energy and Its Applications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE517",
+   "name": "Electronics for Energy Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE518",
+   "name": "Advanced High Voltage Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE521",
+   "name": "Introduction to ASIC Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE522",
+   "name": "VLSI Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE531",
+   "name": "Semiconductor Device Processing and Technology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE532",
+   "name": "Microwave and Photonic Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE541",
+   "name": "Digital Control Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE542",
+   "name": "Nonlinear Control Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE543",
+   "name": "Optimal Control and Estimation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE544",
+   "name": "Intelligent Control Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE545",
+   "name": "Adaptive Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE551",
+   "name": "Digital Image Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE552",
+   "name": "Digital Signal Processing I",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE561",
+   "name": "Advanced Digital Communications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE562",
+   "name": "Antennas Design and Applications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE563",
+   "name": "Information Theory",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE564",
+   "name": "Performance Analysis of Computer and Communication Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE571",
+   "name": "MEMS Design and Micromachining",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE599",
+   "name": "MS Thesis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EE601",
+   "name": "High Frequency Electromagnetics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE611",
+   "name": "Dynamics and Control of Integrated Power System",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE612",
+   "name": "Optimization and Economics of Integrated Power Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE613",
+   "name": "Electromagnetic Metamaterials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE621",
+   "name": "CISC Microprocessor System Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE632",
+   "name": "Quantum Phenomena in Semiconductors",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE633",
+   "name": "Organic Semiconductor and Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE641",
+   "name": "Advanced Continuous Time Control Systems Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE642",
+   "name": "Robust Control of Uncertain Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE643",
+   "name": "Advanced Process Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE644",
+   "name": "Navigation Guidance and Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE645",
+   "name": "Model Order Reduction for Large Scale Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE651",
+   "name": "Remote Sensing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE652",
+   "name": "Digital Signal Processing II",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE653",
+   "name": "Numerical Optimization",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE654",
+   "name": "Multirate Systems and Filter Banks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE655",
+   "name": "Theory of Wavelet Transform and Its Applications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE656",
+   "name": "Advanced Multirate Filter Bank Theory and Its Applications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE661",
+   "name": "Mobile Cellular Telecommunication Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "EE699",
+   "name": "PhD Dissertations",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fee/fee-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM501",
+   "name": "Engineering Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM503",
+   "name": "Corporate Governance",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM511",
+   "name": "Manufacturing Technology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM521",
+   "name": "Quality Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM522",
+   "name": "Operations Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM524",
+   "name": "Marketing Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "EM531",
+   "name": "Finance and Accounting for Engineers",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES513",
+   "name": "Semiconductors",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES514",
+   "name": "Thin Films",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES515",
+   "name": "Two-Dimensional Materials and Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES516",
+   "name": "Spintronic Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES517",
+   "name": "Quantum Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES522",
+   "name": "Advanced Fluid Mechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES523",
+   "name": "Special Relativity",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES524",
+   "name": "General Relativity",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES527",
+   "name": "Asymptotic Methods for Differential Equations",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES531",
+   "name": "Mathematical Methods in Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES533",
+   "name": "Numerical Methods for Partial Differential Equations",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES534",
+   "name": "Numerical Functional Analysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES537",
+   "name": "Reconfigurable Computing and FPGA Architecture",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES538",
+   "name": "Design for test and testability",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES541",
+   "name": "Variational Methods in Mechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES542",
+   "name": "Finite Element Methods for Engineers",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES543",
+   "name": "Perturbation Methods",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES552",
+   "name": "Introduction to Biophotonics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES554",
+   "name": "Digital Control System",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES555",
+   "name": "Adaptive Filtering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES556",
+   "name": "Advanced Computer Architecture",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES557",
+   "name": "Digital Image Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES558",
+   "name": "Advanced Digital Signal Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES559",
+   "name": "Digital Communication",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES561",
+   "name": "Fourier Optics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES562",
+   "name": "Organic Solar Cells: Materials and Device Physics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES563",
+   "name": "Laser Materials Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES564",
+   "name": "Astrophysics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES565",
+   "name": "Photonics and Optical Communication",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES567",
+   "name": "Photonics Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES572",
+   "name": "Principles of Laser Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES573",
+   "name": "Optical Fibers and Applications",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES574",
+   "name": "Applications of Lasers",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES576",
+   "name": "Organic Optoelectronics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES577",
+   "name": "Integrated Optics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES579",
+   "name": "Advanced Digital System Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES581",
+   "name": "Advanced Experimental Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES585",
+   "name": "Photonics Networks",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES611",
+   "name": "Advanced Nuclear Astrophysics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES612",
+   "name": "Computational Nuclear Physics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES621",
+   "name": "Advanced General Relativity",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES631",
+   "name": "Numerical Methods in Ordinary Differential Equations",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ES642",
+   "name": "Organic Electroluminescence",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME505",
+   "name": "Parameter Estimation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME506",
+   "name": "Continuum",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME511",
+   "name": "Advanced Dynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME512",
+   "name": "Advanced Solid Mechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME513",
+   "name": "Theory of Shells and Plates",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME514",
+   "name": "Advanced Stress Analysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME515",
+   "name": "Finite Element Method",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME516",
+   "name": "Applied Finite Element Analysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME517",
+   "name": "Theory of Vibration",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME518",
+   "name": "Mechanics of Composite Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME519",
+   "name": "Experimental Stress Analysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME521",
+   "name": "Intermediate Fluid Mechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME522",
+   "name": "Viscous Flow",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME523",
+   "name": "Mass, Momentum and Energy Transport",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME524",
+   "name": "Advanced Computational Fluid Dynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME525",
+   "name": "Fluid Mixing and Separation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME531",
+   "name": "Advanced Conduction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME532",
+   "name": "Advanced Convection Heat Transfer",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME533",
+   "name": "Advanced Thermodynamics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME534",
+   "name": "Boiling and Condensation Heat Transfer",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME535",
+   "name": "Industrial Air Conditioning and Refrigeration",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME536",
+   "name": "Internal Combustion Engine",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME537",
+   "name": "Fluidized Bed Combustion",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME538",
+   "name": "Thermal Power and Refrigeration Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME539",
+   "name": "Thermal Design of Heat Exchangers",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME540",
+   "name": "Analytical Methods for Partial Differential Equations",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME552",
+   "name": "Robotics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME553",
+   "name": "Design of Machine Tools",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME554",
+   "name": "AI in Design and Manufacturing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME555",
+   "name": "Joining of Advanced Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME556",
+   "name": "Quality Assurance",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME557",
+   "name": "Engineering Plasticity",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME562",
+   "name": "Advanced CAD/CAM",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME563",
+   "name": "Mechanism Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME564",
+   "name": "Automation and Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME565",
+   "name": "Tribology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME566",
+   "name": "Mechatronics System Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME567",
+   "name": "Applied System Dynamic and Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME568",
+   "name": "Elements of Vibration and Feedback Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME581",
+   "name": "Manufacturing Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME582",
+   "name": "Product Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME583",
+   "name": "Design Optimization and Analysis Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME585",
+   "name": "Materials Design and Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME586",
+   "name": "Advanced Heat Transfer",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME587",
+   "name": "Digital Manufacture and Rapid Manufacture",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME588",
+   "name": "Process Planning & Computer Aided Manufacturing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME589",
+   "name": "Modelling, Simulation, and Visualization",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME590",
+   "name": "Design Management and Prediction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME591",
+   "name": "Robotics and Manufacturing Automation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME592",
+   "name": "Advanced Laser Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME593",
+   "name": "CAD and Product Data Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME595",
+   "name": "Solar Energy Utilization",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME596",
+   "name": "Energy Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME597",
+   "name": "Industrial Safety",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME598",
+   "name": "MS Project",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME599",
+   "name": "MS Thesis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME611",
+   "name": "Fracture Mechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME612",
+   "name": "Finite Element Method in Manufacturing Processes",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME613",
+   "name": "Metal Forming Mechanics",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME621",
+   "name": "Boundary Layer Theory",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME622",
+   "name": "Hydrodynamic Stability",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME623",
+   "name": "Two Phase Flow",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME624",
+   "name": "Turbulence",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME625",
+   "name": "Aerosol Technology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME626",
+   "name": "Microfluidic Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "ME699",
+   "name": "PhD Dissertation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fme/fme-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "MM453",
+   "name": "CAD/CAM",
+   "credits": "3-0-3",
+   "credit_hours": 3,
+   "level": "undergraduate",
+   "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=162",
+   "data_source": "prospectus_2025"
+  },
+  {
+   "code": "MM511",
+   "name": "Thermodynamics of Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM521",
+   "name": "Mechanical Behaviour of Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "MM522",
+   "name": "Theory of Dislocations",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM523",
+   "name": "Materials Selection and Failure Analysis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM524",
+   "name": "Metal Forming",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM531",
+   "name": "Phase Transformations in Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM532",
+   "name": "Thermomechanical Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM533",
+   "name": "Microstructural Control",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM534",
+   "name": "Advanced Manufacturing Systems",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM535",
+   "name": "Advanced Joining Technology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM536",
+   "name": "Nanoengineering and Smart Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM537",
+   "name": "Synthesis and Design of Nanostructures and Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM541",
+   "name": "Process Metallurgy and Extraction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM542",
+   "name": "Mathematical Methods in Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM543",
+   "name": "Solidification Processing",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM544",
+   "name": "Modern Steels-and Processes",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM545",
+   "name": "Biomaterials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "MM551",
+   "name": "Corrosion Monitoring and Prevention",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM553",
+   "name": "Surface Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM554",
+   "name": "Advanced Coatings",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM555",
+   "name": "Tribology of Engineering Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM556",
+   "name": "Thin Films Technology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM561",
+   "name": "Carbon Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM562",
+   "name": "Carbon Nanomaterials and Fabrication",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM563",
+   "name": "Analytical Techniques",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "MM564",
+   "name": "Polymer Science and Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM565",
+   "name": "Ceramics Engineering",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM566",
+   "name": "Electronic and Magnetic Materials and Devices",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM567",
+   "name": "Composite Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM568",
+   "name": "Advanced and Nanostructured Materials",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM569",
+   "name": "Nanotechnology",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website"
+  },
+  {
+   "code": "MM571",
+   "name": "Computational Materials Science",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM572",
+   "name": "Engineering Design",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM573",
+   "name": "Nanomaterials and Computer Aided Nanodesign CAN",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM581",
+   "name": "Industrial Safety",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM582",
+   "name": "Industrial Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM583",
+   "name": "Technology Management",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM591",
+   "name": "Electron Microscopy",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM592",
+   "name": "Crystals and X-ray Diffraction",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM593",
+   "name": "Nanomaterials Characterization",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 3,
+   "credits": "3-0-3"
+  },
+  {
+   "code": "MM598",
+   "name": "MS Project",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 6,
+   "credits": "6-0-6"
+  },
+  {
+   "code": "MM599",
+   "name": "MS Thesis",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 9,
+   "credits": "9-0-9"
+  },
+  {
+   "code": "MM699",
+   "name": "PhD Dissertation",
+   "level": "graduate",
+   "credits_source": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "data_source": "giki_website",
+   "credit_hours": 12,
+   "credits": "12-0-12"
+  }
+ ],
+ "unit_updates": {
+  "fcse": {
+   "description": "The Faculty of Computer Science and Engineering (FCSE) is dedicated to nurturing skilled scientists and engineers who demonstrate excellence in both practical applications and research within the field of computing. We leverage cutting-edge technologies to enrich learning experiences and a conducive dynamic environment for our students. Our alumni have secured employment in renowned national and international organizations, including Microsoft, Google, IBM, and Amazon, among others.",
+   "description_source": "https://giki.edu.pk/fcse/",
+   "website": "https://giki.edu.pk/fcse/"
+  },
+  "fee": {
+   "description": "Faculty of Electrical Engineering has designed and updated curriculum and offers high quality courses aimed at individuals who can amicably meet these challenges. The program of studies enables them to read the team of future young engineers and to realize their innovative ideas. The Faculty also provides the students with the opportunity to learn how research carried out by the faculty members is transformed into education.",
+   "description_source": "https://giki.edu.pk/fee/fee-undergraduate/",
+   "website": "https://giki.edu.pk/fee/fee-undergraduate/",
+   "head": {
+    "name": "Dr. Arbab Abdur Rahim",
+    "title": "Dean, Faculty of Electrical Engineering"
+   },
+   "head_source": "https://giki.edu.pk/fee/"
+  },
+  "fme": {
+   "description": "Mechanical Engineering program at GIK Institute has been one of the leading programs since its inception, producing over 1000+ graduates in the last twenty years. These graduates have successfully contributed to society as lead engineers, researchers, and managers in both industry and academia. The program’s commitment to academic excellence has enabled students to gain the skills and knowledge necessary to succeed in their careers and make a positive impact on society.",
+   "description_source": "https://giki.edu.pk/fme/",
+   "head": {
+    "name": "Dr. Taqi Ahmad Cheema",
+    "title": "Dean FME"
+   },
+   "head_source": "https://giki.edu.pk/fme/",
+   "website": "https://giki.edu.pk/fme/"
+  },
+  "fbs": {
+   "description": "The future belongs to those who can innovate and possess the knowledge and tools to operate across disciplines. At the Faculty of Basic Sciences we offer a high-quality inter-disciplinary PEC accredited engineering program that puts the combined power of Mathematics, Physics, Computing, and Engineering in your hands, creating unique opportunities for innovative solutions to modern engineering problems.",
+   "description_source": "https://giki.edu.pk/fbs/",
+   "website": "https://giki.edu.pk/fbs/"
+  },
+  "fmce": {
+   "description": "At GIKI, Chemical Engineering goes beyond traditional process design. Our program combines core engineering principles with modern computational tools, advanced simulation platforms, and hands-on laboratory experience.",
+   "description_source": "https://giki.edu.pk/fmce/dche/",
+   "head": {
+    "name": "Dr Javaid Rabbani",
+    "title": "Dean, FMCE"
+   },
+   "head_source": "https://giki.edu.pk/fmce/dche/",
+   "website": "https://giki.edu.pk/fmce/dche/"
+  },
+  "dmse": {
+   "description": "The Department offers 4 year BS program in Materials Engineering which deals with a broad understanding of materials and the manufacturing of components. It offers following streams:",
+   "description_source": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/",
+   "website": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/"
+  },
+  "dche": {
+   "description": "Rapid commercialization across global process industries has created a high demand for skilled engineering professionals. At the heart of every process plant is the Chemical Engineer —the central strategist who integrates core engineering disciplines to design, optimize, and troubleshoot complex industrial operations.",
+   "description_source": "https://giki.edu.pk/fmce/dche/dche-undergraduate/",
+   "website": "https://giki.edu.pk/fmce/dche/dche-undergraduate/",
+   "head": {
+    "name": "Dr Javaid Rabbani",
+    "title": "Dean, FMCE"
+   },
+   "head_source": "https://giki.edu.pk/fmce/dche/"
+  },
+  "dcve": {
+   "description": "Civil engineers shape how the world lives, moves, and grows. From intelligent infrastructure to resilient cities, the profession offers an opportunity to turn ambition into a lasting impact. At GIK Institute, our BS, MS, and PhD programs in Civil Engineering combine strong engineering foundations with emerging technologies, practical learning, and purposeful research.",
+   "description_source": "https://giki.edu.pk/dce/",
+   "website": "https://giki.edu.pk/dce/"
+  },
+  "mgs": {
+   "description": "The GIKI School of Management Sciences offers an opportunity for aspiring individuals to engage in a transformative educational experience through our Bachelor of Science in Management Sciences program. This program is meticulously structured to impart the knowledge and skills necessary for success in the multifaceted realm of modern business.",
+   "description_source": "https://giki.edu.pk/mgs/",
+   "website": "https://giki.edu.pk/mgs/"
+  }
+ },
+ "program_updates": {
+  "bs-computer-science": {
+   "description": "The Computer Science program offers a broad understanding of the field through introducing concepts, theory, and techniques with intensive education in the core areas of Computer Science, e.g., databases, graphics, software engineering, computer systems development, etc. This program encourages students to develop and use abstract models in addition to applying respective technologies in practical settings.",
+   "description_source": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-cs/",
+   "level": "BS"
+  },
+  "bs-artificial-intelligence": {
+   "description": "The Artificial Intelligence program, partnered by Huawei, aims to give in-depth knowledge required to transform data (including Big Data) into intelligent decisions. The theme of the program and its curriculum is primarily based on inferring the machine-based decisions from the complex inputs, such as image, text, and databases. Upon completion of the coursework students will be able to select data driven technologies to mimic or enhance human capabilities. GIK Institute joins hands with Huawei (ranked 61st on Fortune Global 500 companies), to bring the cutting-edge technology along with the latest curriculum updates and equipment for the students in Artificial Intelligence program. Huawei Pakistan supports the program by providing student internships, certification opportunities in AI, faculty training and latest AI equipment for the students, which will enhance the skillset of the students and help secure better jobs in the market in future.",
+   "description_source": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-ai/",
+   "level": "BS"
+  },
+  "bs-computer-engineering": {
+   "description": "The Faculty of Computer Science and Engineering (FCSE) at GIK Institute has always strived for excellence in the field of computing and allied disciplines since its inception in 1993, and continues to pursue the latest trends in the computing industry. The graduates from FCSE have catered to the needs of the local software industry in Pakistan as well as for foreign industry – some alumni from earlier undergraduate batches are now in upper management posts in renowned software houses in Pakistan as well as abroad and continue to make the faculty and institute proud. Many of our alumni from Computer Engineering (Computer Systems Engineering from 1993 – 2010) are or have remained part of renowned Top 100 Forbes companies like Microsoft Inc., Facebook and Google Inc. The student body has indeed been a source of pride for the faculty considering an annual intake of only 40 students every year and relatively recent beginnings of the faculty (since 1993, 26 batches have graduated so far).",
+   "description_source": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-ce/",
+   "level": "BS"
+  },
+  "bs-management-sciences": {
+   "description": "The Bachelor’s in Management Sciences program at Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI) offers a transformative journey, exploring business models from societal and economic perspectives. The focus includes national, regional, and international Supply Chain Management systems, alongside innovative entrepreneurial models that aim to shape students into corporate leaders. A key feature of the program is the emphasis on sustainability within long-term business contexts, specifically in Pakistan and South Asia.",
+   "description_source": "https://giki.edu.pk/mgs/mgs-undergraduate/",
+   "level": "BS"
+  },
+  "bs-mechanical-engineering": {
+   "description": "Mechanical Engineering program at GIK Institute has been one of the leading programs since its inception, producing over 1000+ graduates in the last twenty years. These graduates have successfully contributed to society as lead engineers, researchers, and managers in both industry and academia. The program’s commitment to academic excellence has enabled students to gain the skills and knowledge necessary to succeed in their careers and make a positive impact on society.",
+   "description_source": "https://giki.edu.pk/fme/",
+   "level": "BS",
+   "total_credit_hours_reported": [
+    {
+     "credit_hours": 140,
+     "source": "https://giki.edu.pk/fme/fme-undergraduate/"
+    },
+    {
+     "credit_hours": 136,
+     "source": "https://giki.edu.pk/fme/fme-undergraduate/degree-requirements/"
+    }
+   ]
+  },
+  "bs-chemical-engineering": {
+   "description": "Rapid commercialization across global process industries has created a high demand for skilled engineering professionals. At the heart of every process plant is the Chemical Engineer —the central strategist who integrates core engineering disciplines to design, optimize, and troubleshoot complex industrial operations.",
+   "description_source": "https://giki.edu.pk/fmce/dche/dche-undergraduate/",
+   "level": "BS",
+   "total_credit_hours_reported": [
+    {
+     "credit_hours": 140,
+     "source": "https://giki.edu.pk/fmce/dche/dche-undergraduate/"
+    },
+    {
+     "credit_hours": 136,
+     "source": "https://giki.edu.pk/fmce/dche/dche-undergraduate/degree-requirement/"
+    }
+   ]
+  },
+  "bs-cyber-security": {
+   "level": "BS"
+  },
+  "bs-data-science": {
+   "level": "BS"
+  },
+  "bs-software-engineering": {
+   "level": "BS"
+  },
+  "bs-electrical-engineering-robotics-autonomous-systems": {
+   "level": "BS"
+  },
+  "bs-electrical-engineering-digital-design-embedded-systems": {
+   "level": "BS"
+  },
+  "bs-electrical-engineering-smart-communication-signal-processing": {
+   "level": "BS"
+  },
+  "bs-electrical-engineering-smart-grid": {
+   "level": "BS"
+  },
+  "bs-chemical-engineering-oil-and-gas-engineering": {
+   "level": "BS"
+  },
+  "bs-civil-engineering": {
+   "level": "BS"
+  }
+ },
+ "new_programs": [
+  {
+   "id": "bs-materials-engineering",
+   "name": "BS Materials Engineering",
+   "unit": "dmse",
+   "level": "BS",
+   "source_url": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/",
+   "evidence": "The Department offers 4 year BS program in Materials Engineering",
+   "specializations": [
+    "Specialization in Manufacturing",
+    "Specialization in Nanotechnology"
+   ],
+   "description": "The Department offers 4 year BS program in Materials Engineering which deals with a broad understanding of materials and the manufacturing of components. It offers following streams:",
+   "total_credit_hours": 135,
+   "total_credit_hours_source": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/",
+   "description_source": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/"
+  },
+  {
+   "id": "bs-engineering-sciences",
+   "name": "BS Engineering Sciences",
+   "unit": "fbs",
+   "level": "BS",
+   "source_url": "https://giki.edu.pk/fbs/fes-undergraduate/",
+   "evidence": "Bachelor of Science in Engineering Sciences is a unique multidisciplinary Engineering Program",
+   "description": "Bachelor of Science in Engineering Sciences is a unique multidisciplinary Engineering Program in Pakistan, duly recognized by the Pakistan Engineering Council. The 4-year engineering degree encompasses some of the most modern fields of engineering, split into two specializations, namely, (i) Photonics and Microelectronics, and (ii) Modeling, Simulation, and Machine Learning. Both areas of concentration require in-depth exposure to both science and engineering. The goal of this program is to develop each student’s ability to think analytically across disciplines and develop a knowledge base well-suited to tackle future technical challenges that will require a thorough understanding of a discipline in the physical sciences combined with engineering. Over the years, Engineering Sciences graduates have gone on to become successful engineers, managers, researchers, and academicians, working in fields such as medical imaging, optical communications, instrumentation, sensors, control, chip design, operations management, data science, artificial intelligence, and software solutions.",
+   "description_source": "https://giki.edu.pk/fbs/fes-undergraduate/"
+  },
+  {
+   "id": "ms-computer-science",
+   "name": "MS Computer Science",
+   "unit": "fcse",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "evidence": "leading to both Master’s (MS) and Doctor of Philosophy (PhD) degrees in Computer Science and Computer Engineering",
+   "description": "The faculty strives to produce competent professionals who have sound knowledge in the field of computing and information technology. Faculty is to produce graduates having enhanced creative thinking, problem solving skills and ability for lifelong learning in their professional careers and to develop research programs to address the evolving needs of industry, academia and society.",
+   "description_source": "https://giki.edu.pk/fcse/fcs-graduate/"
+  },
+  {
+   "id": "ms-computer-engineering",
+   "name": "MS Computer Engineering",
+   "unit": "fcse",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "evidence": "leading to both Master’s (MS) and Doctor of Philosophy (PhD) degrees in Computer Science and Computer Engineering",
+   "description": "The faculty strives to produce competent professionals who have sound knowledge in the field of computing and information technology. Faculty is to produce graduates having enhanced creative thinking, problem solving skills and ability for lifelong learning in their professional careers and to develop research programs to address the evolving needs of industry, academia and society.",
+   "description_source": "https://giki.edu.pk/fcse/fcs-graduate/"
+  },
+  {
+   "id": "phd-computer-science",
+   "name": "PhD Computer Science",
+   "unit": "fcse",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "evidence": "leading to both Master’s (MS) and Doctor of Philosophy (PhD) degrees in Computer Science and Computer Engineering",
+   "description": "The faculty strives to produce competent professionals who have sound knowledge in the field of computing and information technology. Faculty is to produce graduates having enhanced creative thinking, problem solving skills and ability for lifelong learning in their professional careers and to develop research programs to address the evolving needs of industry, academia and society.",
+   "description_source": "https://giki.edu.pk/fcse/fcs-graduate/"
+  },
+  {
+   "id": "phd-computer-engineering",
+   "name": "PhD Computer Engineering",
+   "unit": "fcse",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fcse/fcs-graduate/",
+   "evidence": "leading to both Master’s (MS) and Doctor of Philosophy (PhD) degrees in Computer Science and Computer Engineering",
+   "description": "The faculty strives to produce competent professionals who have sound knowledge in the field of computing and information technology. Faculty is to produce graduates having enhanced creative thinking, problem solving skills and ability for lifelong learning in their professional careers and to develop research programs to address the evolving needs of industry, academia and society.",
+   "description_source": "https://giki.edu.pk/fcse/fcs-graduate/"
+  },
+  {
+   "id": "ms-electrical-engineering",
+   "name": "MS Electrical Engineering",
+   "unit": "fee",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fee/fee-graduate/",
+   "evidence": "Graduate program can be pursued in FEE with specialization in one of the following three areas",
+   "specializations": [
+    "Microelectronics, MEMS and ASIC Design",
+    "Power and Control System",
+    "Communication and Digital Signal Processing"
+   ],
+   "description": "The explosive growth in the area of electrical engineering during the past two decades has impacted almost every facade of human life. Developments in Digital Electronics, Signal Processing and Communications have heralded the age of Information Technology. Sophisticated digital hardware combined with novel control and signal processing algorithms have directly contributed to the landing of probes on distant planets as well as efficient operation of massive industrial units. Advances in electrical engineering are allowing us on one hand, to monitor crop growth from satellites, predict weather disturbance worldwide and control nuclear power plants remotely, while on the other hand, are making advanced technology readily accessible to the common man through advances in bio-medical engineering and personal communication systems.",
+   "description_source": "https://giki.edu.pk/fee/fee-graduate/"
+  },
+  {
+   "id": "phd-electrical-engineering",
+   "name": "PhD Electrical Engineering",
+   "unit": "fee",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fee/fee-graduate/",
+   "evidence": "Graduate program can be pursued in FEE with specialization in one of the following three areas",
+   "specializations": [
+    "Microelectronics, MEMS and ASIC Design",
+    "Power and Control System",
+    "Communication and Digital Signal Processing"
+   ],
+   "description": "The explosive growth in the area of electrical engineering during the past two decades has impacted almost every facade of human life. Developments in Digital Electronics, Signal Processing and Communications have heralded the age of Information Technology. Sophisticated digital hardware combined with novel control and signal processing algorithms have directly contributed to the landing of probes on distant planets as well as efficient operation of massive industrial units. Advances in electrical engineering are allowing us on one hand, to monitor crop growth from satellites, predict weather disturbance worldwide and control nuclear power plants remotely, while on the other hand, are making advanced technology readily accessible to the common man through advances in bio-medical engineering and personal communication systems.",
+   "description_source": "https://giki.edu.pk/fee/fee-graduate/"
+  },
+  {
+   "id": "ms-mechanical-engineering",
+   "name": "MS Mechanical Engineering",
+   "unit": "fme",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fme/fme-graduate/",
+   "evidence": "Graduate program can be pursued in the Faculty of Mechanical Engineering (FME)",
+   "specializations": [
+    "Design and Manufacturing",
+    "Thermo-Fluids",
+    "Robotics & Intelligent Systems"
+   ],
+   "description": "The prime objective of the educational program at the GIK- Institute is to prepare students for professional practice in an area of rapidly advancing technology. It strives to develop independence, creative talent, and leadership as well as the capability for continuing professional growth. Mechanical engineering graduates need in-depth knowledge of the latest developments in their fields, and should be conversant with the current research and development activities in the advanced countries. They should also receive a good measure of exposure to the problems encountered by our developing industrial infrastructure and techniques and strategies to cope with them.",
+   "description_source": "https://giki.edu.pk/fme/fme-graduate/"
+  },
+  {
+   "id": "phd-mechanical-engineering",
+   "name": "PhD Mechanical Engineering",
+   "unit": "fme",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fme/fme-graduate/",
+   "evidence": "Graduate program can be pursued in the Faculty of Mechanical Engineering (FME)",
+   "specializations": [
+    "Design and Manufacturing",
+    "Thermo-Fluids",
+    "Robotics & Intelligent Systems"
+   ],
+   "description": "The prime objective of the educational program at the GIK- Institute is to prepare students for professional practice in an area of rapidly advancing technology. It strives to develop independence, creative talent, and leadership as well as the capability for continuing professional growth. Mechanical engineering graduates need in-depth knowledge of the latest developments in their fields, and should be conversant with the current research and development activities in the advanced countries. They should also receive a good measure of exposure to the problems encountered by our developing industrial infrastructure and techniques and strategies to cope with them.",
+   "description_source": "https://giki.edu.pk/fme/fme-graduate/"
+  },
+  {
+   "id": "ms-materials-engineering",
+   "name": "MS Materials Engineering",
+   "unit": "dmse",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "evidence": "Applicants for admission in MS and PhD program in Materials Engineering",
+   "description": null,
+   "description_source": null
+  },
+  {
+   "id": "phd-materials-engineering",
+   "name": "PhD Materials Engineering",
+   "unit": "dmse",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+   "evidence": "Applicants for admission in MS and PhD program in Materials Engineering",
+   "description": null,
+   "description_source": null
+  },
+  {
+   "id": "ms-chemical-engineering",
+   "name": "MS Chemical Engineering",
+   "unit": "dche",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "evidence": "MS Thesis",
+   "description_source": null
+  },
+  {
+   "id": "phd-chemical-engineering",
+   "name": "PhD Chemical Engineering",
+   "unit": "dche",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+   "evidence": "PhD Dissertation",
+   "description_source": null
+  },
+  {
+   "id": "ms-applied-mathematics",
+   "name": "MS Applied Mathematics",
+   "unit": "fbs",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fbs/fes-graduate/",
+   "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+   "description": "The Faculty of Basic Sciences (FBS) offers graduate courses and facilitates research leading to MS and Ph.D. degrees in the emerging fields of engineering science and technology in order to produce effective practicing engineers and researchers. The program is focused on coping with the urging demands of the new millennium industrial needs of the country. Alongside excellence in teaching, FBS aims to become a center of excellence in research and development in the various fields of engineering sciences and technology. The Graduate Program at GIK Institute is ensured to be of international standards. The faculty, equipment, laboratories, and library facilities provide easy access for the students to the latest corpus of knowledge in their fields of specialization.",
+   "description_source": "https://giki.edu.pk/fbs/fes-graduate/"
+  },
+  {
+   "id": "ms-applied-physics",
+   "name": "MS Applied Physics",
+   "unit": "fbs",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fbs/fes-graduate/",
+   "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+   "description": "The Faculty of Basic Sciences (FBS) offers graduate courses and facilitates research leading to MS and Ph.D. degrees in the emerging fields of engineering science and technology in order to produce effective practicing engineers and researchers. The program is focused on coping with the urging demands of the new millennium industrial needs of the country. Alongside excellence in teaching, FBS aims to become a center of excellence in research and development in the various fields of engineering sciences and technology. The Graduate Program at GIK Institute is ensured to be of international standards. The faculty, equipment, laboratories, and library facilities provide easy access for the students to the latest corpus of knowledge in their fields of specialization.",
+   "description_source": "https://giki.edu.pk/fbs/fes-graduate/"
+  },
+  {
+   "id": "ms-engineering-sciences",
+   "name": "MS Engineering Sciences",
+   "unit": "fbs",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/fbs/fes-graduate/",
+   "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+   "specializations": [
+    "Photonics",
+    "Digital Systems",
+    "Signal Processing"
+   ],
+   "description": "The Faculty of Basic Sciences (FBS) offers graduate courses and facilitates research leading to MS and Ph.D. degrees in the emerging fields of engineering science and technology in order to produce effective practicing engineers and researchers. The program is focused on coping with the urging demands of the new millennium industrial needs of the country. Alongside excellence in teaching, FBS aims to become a center of excellence in research and development in the various fields of engineering sciences and technology. The Graduate Program at GIK Institute is ensured to be of international standards. The faculty, equipment, laboratories, and library facilities provide easy access for the students to the latest corpus of knowledge in their fields of specialization.",
+   "description_source": "https://giki.edu.pk/fbs/fes-graduate/"
+  },
+  {
+   "id": "phd-applied-mathematics",
+   "name": "PhD Applied Mathematics",
+   "unit": "fbs",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fbs/fes-graduate/",
+   "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+   "description": "The Faculty of Basic Sciences (FBS) offers graduate courses and facilitates research leading to MS and Ph.D. degrees in the emerging fields of engineering science and technology in order to produce effective practicing engineers and researchers. The program is focused on coping with the urging demands of the new millennium industrial needs of the country. Alongside excellence in teaching, FBS aims to become a center of excellence in research and development in the various fields of engineering sciences and technology. The Graduate Program at GIK Institute is ensured to be of international standards. The faculty, equipment, laboratories, and library facilities provide easy access for the students to the latest corpus of knowledge in their fields of specialization.",
+   "description_source": "https://giki.edu.pk/fbs/fes-graduate/"
+  },
+  {
+   "id": "phd-applied-physics",
+   "name": "PhD Applied Physics",
+   "unit": "fbs",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fbs/fes-graduate/",
+   "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+   "description": "The Faculty of Basic Sciences (FBS) offers graduate courses and facilitates research leading to MS and Ph.D. degrees in the emerging fields of engineering science and technology in order to produce effective practicing engineers and researchers. The program is focused on coping with the urging demands of the new millennium industrial needs of the country. Alongside excellence in teaching, FBS aims to become a center of excellence in research and development in the various fields of engineering sciences and technology. The Graduate Program at GIK Institute is ensured to be of international standards. The faculty, equipment, laboratories, and library facilities provide easy access for the students to the latest corpus of knowledge in their fields of specialization.",
+   "description_source": "https://giki.edu.pk/fbs/fes-graduate/"
+  },
+  {
+   "id": "phd-engineering-sciences",
+   "name": "PhD Engineering Sciences",
+   "unit": "fbs",
+   "level": "PhD",
+   "source_url": "https://giki.edu.pk/fbs/fes-graduate/",
+   "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+   "specializations": [
+    "Photonics",
+    "Digital Systems",
+    "Signal Processing"
+   ],
+   "description": "The Faculty of Basic Sciences (FBS) offers graduate courses and facilitates research leading to MS and Ph.D. degrees in the emerging fields of engineering science and technology in order to produce effective practicing engineers and researchers. The program is focused on coping with the urging demands of the new millennium industrial needs of the country. Alongside excellence in teaching, FBS aims to become a center of excellence in research and development in the various fields of engineering sciences and technology. The Graduate Program at GIK Institute is ensured to be of international standards. The faculty, equipment, laboratories, and library facilities provide easy access for the students to the latest corpus of knowledge in their fields of specialization.",
+   "description_source": "https://giki.edu.pk/fbs/fes-graduate/"
+  },
+  {
+   "id": "ms-engineering-management",
+   "name": "MS Engineering Management",
+   "unit": "mgs",
+   "level": "MS",
+   "source_url": "https://giki.edu.pk/mgs/mgs-graduate/",
+   "evidence": "The MS degree in Interfaculty Engineering Management Program",
+   "description": "The ongoing process of globalization has significantly influenced sustainability, health, and environmental protection. As a result, capital structures are increasingly in need of a new breed of managers who can handle management risks and enable organizations to meet their objectives. In response to this need, the Ghulam Ishaq Khan Institute of Engineering Sciences & Technology (GIKI) offers a Master’s in Engineering Management (MEM) degree program. This program is designed to help engineers and technologists develop strong planning, decision-making, and managerial skills while enhancing their technical knowledge.",
+   "description_source": "https://giki.edu.pk/mgs/mgs-graduate/"
+  }
+ ],
+ "conflicts": [
+  {
+   "type": "course_name_mismatch",
+   "code": "CH451L",
+   "dataset_name": "Separation Process Lab",
+   "other_names": [
+    "Separation Processes and Mass Transfer Lab",
+    "Separation Processes and Mass Transfer Lab."
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=179",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=181"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS221",
+   "dataset_name": "Data Structures & Algorithms",
+   "other_names": [
+    "Digital Logic Design"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=48",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=57",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=61",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=69"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS221L",
+   "dataset_name": "Data Structures & Algorithms Lab",
+   "other_names": [
+    "Digital Logic Design Lab"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=48",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=57",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=61",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=69"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS272",
+   "dataset_name": "Human Computer Interface and Computer Graphics",
+   "other_names": [
+    "UI/UX"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=58"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS342",
+   "dataset_name": "Advance Database Management Systems",
+   "other_names": [
+    "Numerical Analysis"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=151",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=154",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=178",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=180"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS372",
+   "dataset_name": "Human Computer Interaction & UI Graphics",
+   "other_names": [
+    "UI/UX"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=71"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS392",
+   "dataset_name": "Professional Issues in IT",
+   "other_names": [
+    "Software Project Management"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=49",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=54",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=58",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=67"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS465",
+   "dataset_name": "Distributed Systems",
+   "other_names": [
+    "Data & Network Security",
+    "Data and Network Security"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=51",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=55",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=59",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=67",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=72"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CS494",
+   "dataset_name": "Software Project Management",
+   "other_names": [
+    "Professional Issues in IT"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=67"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "CY412",
+   "dataset_name": "Cryptography",
+   "other_names": [
+    "System and Unix Administration"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=63"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "EE314L",
+   "dataset_name": "Electrical Instrumentation & Measurement Lab",
+   "other_names": [
+    "Power System Analysis Lab"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=112"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "EE391",
+   "dataset_name": "Senior Design Project",
+   "other_names": [
+    "Capstone Project"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=107",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=109",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=111",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=112"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "EE411L",
+   "dataset_name": "Power System Analysis Lab",
+   "other_names": [
+    "High V oltage Engineering Lab"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=113"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "EE441L",
+   "dataset_name": "Digital Signal Processing Lab",
+   "other_names": [
+    "Electronic Circuit Design Lab"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=109"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "HM213",
+   "dataset_name": "Pakistan Studies",
+   "other_names": [
+    "Ideology and Constitution of Pakistan"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=105",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=150",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=177",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=206",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=231"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "ME243",
+   "dataset_name": "Electronics And Electric Achines Lab",
+   "other_names": [
+    "Electronics and Electrical Machines Lab"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=204"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "MS101",
+   "dataset_name": "Business Mathematics",
+   "other_names": [
+    "Entrepreneurship and Freelancing Essentials"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=105"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "MS130",
+   "dataset_name": "Entrepreneurship and Freelancing",
+   "other_names": [
+    "Entrepreneurship and Free-Lancing"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=176"
+   ]
+  },
+  {
+   "type": "course_name_mismatch",
+   "code": "MS291",
+   "dataset_name": "Engineering Economics",
+   "other_names": [
+    "Engineering Economy"
+   ],
+   "sources": [
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=150",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=177",
+    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=204"
+   ]
+  },
+  {
+   "type": "program_total_credit_mismatch",
+   "program": "bs-chemical-engineering",
+   "values": [
+    {
+     "credit_hours": 140,
+     "source": "https://giki.edu.pk/fmce/dche/dche-undergraduate/"
+    },
+    {
+     "credit_hours": 136,
+     "source": "https://giki.edu.pk/fmce/dche/dche-undergraduate/degree-requirement/"
+    }
+   ]
+  },
+  {
+   "type": "program_total_credit_mismatch",
+   "program": "bs-mechanical-engineering",
+   "values": [
+    {
+     "credit_hours": 140,
+     "source": "https://giki.edu.pk/fme/fme-undergraduate/"
+    },
+    {
+     "credit_hours": 136,
+     "source": "https://giki.edu.pk/fme/fme-undergraduate/degree-requirements/"
+    }
+   ]
+  }
+ ]
+}

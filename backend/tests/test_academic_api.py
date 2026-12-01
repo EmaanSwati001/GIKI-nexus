@@ -104,6 +104,7 @@ class DirectAPIClient:
                 return MockResponse(200, academic.list_courses(
                     unit=params.get("unit"),
                     program_id=params.get("program_id"),
+                    level=params.get("level"),
                     is_lab=is_lab,
                     search=params.get("search"),
                     skip=int(params.get("skip", 0)),
@@ -220,11 +221,11 @@ class TestAcademicAPI(unittest.TestCase):
         self.assertTrue(data["datasets_loaded"])
         self.assertTrue(data["graph_initialized"])
         self.assertEqual(data["entity_counts"]["units"], 9)
-        self.assertEqual(data["entity_counts"]["courses"], 647)
+        self.assertEqual(data["entity_counts"]["courses"], 994)  # 647 seed + 347 supplement
         self.assertEqual(data["entity_counts"]["faculty"], 181)
         self.assertEqual(data["entity_counts"]["publications"], 2796)
         self.assertEqual(data["entity_counts"]["research_areas"], 656)
-        self.assertEqual(data["entity_counts"]["programs"], 15)
+        self.assertEqual(data["entity_counts"]["programs"], 36)  # 15 seed + 21 supplement
 
     # ---------------------------------------------------------------------
     # Academic Units Endpoints
@@ -310,7 +311,7 @@ class TestAcademicAPI(unittest.TestCase):
         resp = self.client.get("/api/v1/courses?skip=0&limit=50")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertEqual(data["total"], 647)
+        self.assertEqual(data["total"], 994)
         self.assertEqual(len(data["items"]), 50)
 
         # Filter by unit
@@ -385,7 +386,7 @@ class TestAcademicAPI(unittest.TestCase):
         """Verify GET /api/v1/programs and curriculum roadmaps."""
         resp = self.client.get("/api/v1/programs")
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(len(resp.json()), 15)
+        self.assertEqual(len(resp.json()), 36)
 
         # Curriculum roadmap
         curriculum_resp = self.client.get("/api/v1/programs/bs-computer-science/curriculum")
@@ -412,8 +413,8 @@ class TestAcademicAPI(unittest.TestCase):
         stats_resp = self.client.get("/api/v1/graph/stats")
         self.assertEqual(stats_resp.status_code, 200)
         stats = stats_resp.json()
-        self.assertEqual(stats["total_nodes"], 5643)
-        self.assertEqual(stats["total_edges"], 6768)
+        self.assertEqual(stats["total_nodes"], 6011)
+        self.assertEqual(stats["total_edges"], 7136)
 
         # Subgraph
         sub_resp = self.client.get("/api/v1/graph/entity/course/CS101?depth=1")

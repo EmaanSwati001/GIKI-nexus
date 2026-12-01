@@ -33,3 +33,6 @@ data/processed/*
 # Playwright
 frontend/test-results/
 frontend/playwright-report/
+
+# Large source PDFs (text extracts are committed)
+GIKI_Nexus_dataset/raw/supplement/pdf/

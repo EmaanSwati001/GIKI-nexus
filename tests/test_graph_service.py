@@ -27,14 +27,14 @@ class TestAcademicGraphService(unittest.TestCase):
         node_counts = self.stats["node_counts"]
         self.assertEqual(node_counts["AcademicUnit"], 9)
         self.assertEqual(node_counts["FacultyMember"], 181)
-        self.assertEqual(node_counts["Course"], 647)
+        self.assertEqual(node_counts["Course"], 994)  # 647 seed + 347 from GIKI_Nexus_dataset/out/supplement.json
         self.assertEqual(node_counts["Publication"], 2796)
         self.assertEqual(node_counts["ResearchArea"], 656)
-        self.assertEqual(node_counts["Program"], 15)
+        self.assertEqual(node_counts["Program"], 36)  # 15 seed + 21 from supplement
         self.assertEqual(node_counts["CourseHubInstructorLink"], 190)
         self.assertEqual(node_counts["OtherPersonnel"], 20)
         self.assertEqual(node_counts["CourseHubResource"], 1129)
-        self.assertEqual(self.stats["total_nodes"], 5643)
+        self.assertEqual(self.stats["total_nodes"], 6011)
 
     def test_graph_relationship_counts(self):
         """Verify knowledge graph relationship counts."""
@@ -43,13 +43,13 @@ class TestAcademicGraphService(unittest.TestCase):
         self.assertEqual(rel_counts["MEMBER_BELONGS_TO_UNIT"], 181)
         self.assertEqual(rel_counts["MEMBER_HAS_RESEARCH_AREA"], 766)
         self.assertEqual(rel_counts["MEMBER_AUTHORED_PUBLICATION"], 2796)
-        self.assertEqual(rel_counts["PROGRAM_OFFERED_BY"], 15)
+        self.assertEqual(rel_counts["PROGRAM_OFFERED_BY"], 36)
         self.assertEqual(rel_counts["PROGRAM_CONTAINS_COURSE"], 869)
-        self.assertEqual(rel_counts["COURSE_BELONGS_TO_UNIT"], 647)
+        self.assertEqual(rel_counts["COURSE_BELONGS_TO_UNIT"], 994)
         self.assertEqual(rel_counts["COURSE_HAS_PREREQUISITE"], 306)
         self.assertEqual(rel_counts["INSTRUCTOR_MAPS_TO_FACULTY"], 124)
         self.assertEqual(rel_counts["COURSE_HAS_COURSEHUB_RESOURCE"], 1062)
-        self.assertEqual(self.stats["total_edges"], 6768)
+        self.assertEqual(self.stats["total_edges"], 7136)
 
     def test_coursehub_resources_connected_to_course(self):
         """Verify CourseHubResource nodes are linked to catalog courses (e.g. AI351 NLP)."""

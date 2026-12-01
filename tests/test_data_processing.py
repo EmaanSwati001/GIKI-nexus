@@ -278,7 +278,16 @@ class TestDataProcessing(unittest.TestCase):
         self.assertEqual(sorted(nisar["units"]), ["fbs", "fee"])
 
     def test_no_silent_record_discarding(self):
-        """Verify that no records were dropped between raw and processed datasets."""
+        """
+        No raw record is dropped: processed = raw + records added by the
+        website/prospectus supplement (which only ever adds).
+        """
+        supplement_path = self.project_root / "GIKI_Nexus_dataset" / "out" / "supplement.json"
+        supplement = json.loads(supplement_path.read_text()) if supplement_path.exists() else {}
+        added = {
+            "courses.json": len(supplement.get("new_courses", [])),
+            "programs.json": len(supplement.get("new_programs", [])),
+        }
         raw_counts = {
             "units.json": ("units", 9),
             "faculty.json": ("faculty", 181),
@@ -293,7 +302,7 @@ class TestDataProcessing(unittest.TestCase):
             with open(self.project_root / "data" / "processed" / fname, "r", encoding="utf-8") as pf:
                 p_len = len(json.load(pf)[key])
             self.assertEqual(r_len, expected_count)
-            self.assertEqual(p_len, expected_count)
+            self.assertEqual(p_len, expected_count + added.get(fname, 0))
 
     def test_pydantic_domain_model_validation(self):
         """Verify that processed data records validate against Pydantic domain models."""
@@ -345,7 +354,7 @@ class TestDataProcessing(unittest.TestCase):
         with open(self.project_root / "data" / "processed" / "courses.json", "r", encoding="utf-8") as f:
             courses = json.load(f)["courses"]
         
-        # Check all 647 courses have units and valid mapping source
+        # Check every course has a unit and a valid mapping source
         for c in courses:
             self.assertIsNotNone(c["unit"], f"Course {c['code']} has null unit")
             self.assertIn(c["unit_mapping_source"], ["prospectus_verified", "prefix_based_mapping"])
@@ -353,7 +362,8 @@ class TestDataProcessing(unittest.TestCase):
             self.assertIsInstance(c["offered_in"], list)
 
         prefix_mapped = [c for c in courses if c["unit_mapping_source"] == "prefix_based_mapping"]
-        self.assertEqual(len(prefix_mapped), 111)
+        # 111 seed courses + 347 supplement courses (all mapped by code prefix)
+        self.assertEqual(len(prefix_mapped), 458)
 
     def test_unresolved_prerequisites_tracking(self):
         """Verify tracking of the 5 missing prerequisite codes without inventing data."""
@@ -448,11 +458,13 @@ class TestDataProcessing(unittest.TestCase):
         with open(self.project_root / "data" / "processed" / "needs_review.json", "r", encoding="utf-8") as f:
             records = json.load(f)["records"]
 
-        self.assertEqual(len(records), 378)
+        # Supplement courses add prefix-mapping (resolved) and missing-metadata
+        # (informational) entries; the needs_review set is unchanged.
+        self.assertEqual(len(records), 1033)
         statuses = Counter(r["resolution_status"] for r in records)
-        self.assertEqual(statuses["resolved"], 142)
+        self.assertEqual(statuses["resolved"], 489)
         self.assertEqual(statuses["needs_review"], 63)
-        self.assertEqual(statuses["informational"], 173)
+        self.assertEqual(statuses["informational"], 481)
 
         # Validate every record conforms to CurationQueueItem schema
         for r in records:

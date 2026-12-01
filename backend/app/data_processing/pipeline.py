@@ -5,6 +5,7 @@ and saves standardized outputs to data/processed/.
 Leaves raw input files strictly untouched.
 """
 
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -20,6 +21,7 @@ from .validator import (
     validate_research_areas,
     validate_programs,
 )
+from .supplement import apply_supplement, load_supplement
 from .entities import (
     process_units,
     process_faculty,
@@ -34,6 +36,20 @@ from .entities import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def source_fingerprint(raw_dir: Path) -> str:
+    """Hash of the source JSON files (and the supplement) a build was made from."""
+    from backend.app.core.config import settings, REQUIRED_DATASET_FILES
+
+    digest = hashlib.sha256()
+    paths = [Path(raw_dir) / name for name in REQUIRED_DATASET_FILES]
+    paths += [Path(raw_dir) / "supplement.json", settings.SEED_DATASET_DIR / "supplement.json"]
+    for path in paths:
+        if path.is_file():
+            digest.update(path.name.encode())
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
 
 
 class DataPipeline:
@@ -78,6 +94,13 @@ class DataPipeline:
         raw_programs = raw_programs_data.get("programs", [])
         raw_other = raw_other_data.get("people", [])
         raw_ch_links = raw_ch_data.get("links", [])
+
+        # 1b. Fill gaps from the website/prospectus supplement (never overwrites)
+        from backend.app.core.config import settings
+        supplement = load_supplement(
+            self.raw_dir / "supplement.json", settings.SEED_DATASET_DIR / "supplement.json"
+        )
+        supplement_stats = apply_supplement(supplement, raw_units, raw_courses, raw_programs)
 
         # 2. Process Units
         units = process_units(raw_units)
@@ -146,6 +169,7 @@ class DataPipeline:
                 "GIKI Undergraduate Prospectus 2025",
                 "GIKI Course Hub Snapshot",
             ],
+            "source_fingerprint": source_fingerprint(self.raw_dir),
         }
 
         self.save_json("units.json", {"meta": meta, "count": len(units), "units": units})
@@ -227,6 +251,7 @@ class DataPipeline:
                 "review_queue_items": len(review_queue),
             },
             "statistics": {
+                "supplement": supplement_stats,
                 "faculty": faculty_stats,
                 "courses": courses_stats,
                 "publications": pub_stats,
@@ -257,10 +282,21 @@ def ensure_processed_datasets(
     from backend.app.core.config import settings, has_required_datasets
 
     target_dir = Path(processed_dir) if processed_dir else settings.PROCESSED_DATA_DIR
-    if has_required_datasets(target_dir):
-        return False
-
     resolved_source = Path(source_dir) if source_dir else settings.resolve_source_data_dir()
+    if has_required_datasets(target_dir):
+        # Rebuild when the source data (e.g. the supplement) changed since the last run
+        report_path = target_dir / "processing_report.json"
+        try:
+            with open(report_path, "r", encoding="utf-8") as f:
+                built_from = json.load(f).get("meta", {}).get("source_fingerprint")
+        except (OSError, ValueError):
+            built_from = None
+        if built_from and built_from == source_fingerprint(resolved_source):
+            return False
+        logger.info("Source datasets changed since last build — rebuilding %s", target_dir)
+        DataPipeline(raw_dir=resolved_source, processed_dir=target_dir).run()
+        return True
+
     if not has_required_datasets(resolved_source):
         raise FileNotFoundError(
             f"Cannot bootstrap processed datasets: neither {target_dir} nor {resolved_source} "

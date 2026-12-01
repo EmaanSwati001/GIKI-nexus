@@ -1,0 +1,588 @@
+"""
+Build out/supplement.json from the cached giki.edu.pk pages and the 2025
+Undergraduate Prospectus text, to fill gaps in the seed dataset.
+
+Rules (same zero-invention policy as the rest of the dataset):
+- Only text that appears in a source is used; every value records its source.
+- Existing values are never overwritten. A course field is filled only when the
+  source's course name matches the dataset's name for that code.
+- Disagreements (different names for one code, different credit totals for one
+  program) go to `conflicts` for review instead of being resolved silently.
+- Prospectus descriptions are used only when the whole block sits on one page
+  and ends at its own "Prerequisite(s)" line, because the PDF's two-column
+  layout can splice neighbouring text into blocks that cross pages or columns.
+
+Inputs:
+    raw/supplement/index.json + pages/   (fetch_supplement.py)
+    raw/supplement/prospectus_2025.txt   (fetch_supplement.py --prospectus)
+    out/courses.json, out/programs.json, out/units.json
+Usage:
+    python3 GIKI_Nexus_dataset/scripts/build_supplement.py
+"""
+
+import html
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "raw" / "supplement"
+OUT = ROOT / "out"
+SITE = "https://giki.edu.pk"
+PROSPECTUS_URL = f"{SITE}/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf"
+
+CODE_RE = r"[A-Z]{2,4}\s?\d{3}[A-Z]?"
+# Only used to decide which codes belong to GIKI units; the unit itself is assigned
+# (and labelled as prefix-mapped) by the backend pipeline's COURSE_PREFIX_TO_UNIT_MAP.
+UNIT_PREFIXES = {
+    "CYS": "fcse", "CSE": "fcse", "AI": "fcse", "CS": "fcse", "CE": "fcse", "DS": "fcse",
+    "CY": "fcse", "SE": "fcse", "ME": "fme", "MT": "fbs", "ES": "fbs", "HM": "fbs",
+    "PH": "fbs", "EE": "fee", "PE": "fee", "MM": "dmse", "CH": "dche", "CV": "dcve",
+    "MS": "mgs", "EM": "mgs",
+}
+
+
+# ---------------------------------------------------------------------------
+# Source loading
+# ---------------------------------------------------------------------------
+
+def load_pages() -> dict[str, list[str]]:
+    """url -> content lines, with site-wide navigation/footer lines removed."""
+    index = json.loads((RAW / "index.json").read_text())
+    raw: dict[str, list[str]] = {}
+    for url, meta in index.items():
+        if meta.get("status") != 200 or not meta.get("file"):
+            continue
+        s = (RAW / "pages" / meta["file"]).read_text(errors="ignore")
+        s = re.sub(r"<script.*?</script>|<style.*?</style>|<noscript.*?</noscript>", "", s, flags=re.S)
+        s = re.sub(r"<(br|/p|/li|/h\d|/tr|/td|/th|/div|/a)[^>]*>", "\n", s)
+        text = html.unescape(re.sub(r"<[^>]+>", " ", s))
+        raw[url] = [re.sub(r"\s+", " ", l).strip() for l in text.split("\n") if l.strip()]
+    freq = Counter(l for lines in raw.values() for l in set(lines))
+    boiler = {l for l, c in freq.items() if c > len(raw) * 0.3}
+    return {u: [l for l in lines if l not in boiler] for u, lines in raw.items()}
+
+
+def load_prospectus() -> list[tuple[int, str]]:
+    """(page number, line) pairs from the extracted prospectus text."""
+    path = RAW / "prospectus_2025.txt"
+    if not path.exists():
+        return []
+    out, page = [], 0
+    for line in path.read_text().split("\n"):
+        m = re.match(r"<<<PAGE (\d+)>>>", line)
+        if m:
+            page = int(m.group(1))
+        elif line.strip():
+            out.append((page, line.rstrip()))
+    return out
+
+
+def load_seed(name: str, key: str) -> list[dict]:
+    return json.loads((OUT / name).read_text())[key]
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def norm_code(code: str) -> str:
+    return re.sub(r"\s+", "", code.upper())
+
+
+def norm_name(name: str) -> str:
+    n = name.lower().replace("&", " and ")
+    n = re.sub(r"\blab(oratory)?\b", "lab", n)
+    n = re.sub(r"[^a-z0-9 ]+", " ", n)
+    return " ".join(n.split())
+
+
+def names_match(a: str, b: str) -> bool:
+    na, nb = norm_name(a), norm_name(b)
+    if not na or not nb:
+        return False
+    if na == nb or na.replace(" ", "") == nb.replace(" ", ""):
+        return True
+    ta, tb = set(na.split()), set(nb.split())
+    if ("lab" in ta) != ("lab" in tb):
+        return False
+    return len(ta & tb) / len(ta | tb) >= 0.6
+
+
+def unit_for(code: str) -> str | None:
+    for prefix in sorted(UNIT_PREFIXES, key=len, reverse=True):
+        if re.match(rf"^{prefix}(?=\d)", code):
+            return UNIT_PREFIXES[prefix]
+    return None
+
+
+def lpc(l: str, p: str, c: str) -> str:
+    return f"{l}-{p}-{c}"
+
+
+def as_lpc(nums) -> tuple[str, str, str] | None:
+    """
+    Interpret three numbers from a curriculum table as (lecture, lab, credits).
+    Tables use either Lec-Lab-Cr or Cr-Lec-Lab order; GIKI credits are
+    lecture hours + lab hours / 3, so only an order that adds up is accepted.
+    """
+    a, b, c = (int(x) for x in nums)
+    if c == a + round(b / 3) and c > 0:
+        return str(a), str(b), str(c)
+    if a == b + round(c / 3) and a > 0:
+        return str(b), str(c), str(a)
+    return None
+
+
+def clean_name(name: str) -> str:
+    return re.sub(r"[\s*/+†#-]+$", "", name).strip()
+
+
+ABBREVIATIONS = {"engg": "engineering", "ai": "artificial intelligence", "lab.": "lab", "mgmt": "management"}
+
+
+def strongly_different(a: str, b: str) -> bool:
+    """True only when two names clearly describe different courses."""
+    def tokens(n):
+        words = []
+        for w in norm_name(n).split():
+            w = ABBREVIATIONS.get(w, w)
+            words += [x[:-1] if len(x) > 4 and x.endswith("s") else x for x in w.split()]
+        return {w for w in words if w not in {"lab", "and", "of", "the", "in", "i", "ii", "iii", "to"}}
+    ta, tb = tokens(a), tokens(b)
+    if not ta or not tb or ta <= tb or tb <= ta:
+        return False
+    return len(ta & tb) / len(ta | tb) < 0.34
+
+
+def prospectus_source(page: int) -> str:
+    return f"{PROSPECTUS_URL}#page={page}"
+
+
+# ---------------------------------------------------------------------------
+# Parsers
+# ---------------------------------------------------------------------------
+
+def parse_prospectus_rows(lines):
+    """Curriculum table rows: 'CS351 Artificial Intelligence 3 0 3 CS222 ...'."""
+    row = re.compile(rf"^\s*({CODE_RE}(?:/{CODE_RE})*)\s+([A-Za-z][^0-9]{{2,90}}?)\s+(\d)\s+(\d)\s+(\d)(?:\s|$)")
+    found = defaultdict(list)
+    for page, line in lines:
+        m = row.match(line)
+        if m:
+            nums = as_lpc((m.group(3), m.group(4), m.group(5)))
+            if not nums:
+                continue
+            for code in m.group(1).split("/"):
+                found[norm_code(code)].append({"name": clean_name(m.group(2)), "lpc": nums, "page": page})
+    return found
+
+
+def parse_prospectus_descriptions(lines):
+    """Description blocks: 'AI464 Edge AI (3 0 3): text ... Prerequisite(s): ...'."""
+    header = re.compile(
+        rf"^\s*({CODE_RE}(?:\s*/\s*{CODE_RE})*)\s+(.{{3,120}}?)\s*\(\s*(\d)\s*[-–\s]\s*(\d)\s*[-–\s]\s*(\d)\s*\)\s*:?\s*(.*)$"
+    )
+    blocks, cur = [], None
+    for page, line in lines:
+        m = header.match(line)
+        if m:
+            cur = {
+                "codes": [norm_code(c) for c in m.group(1).split("/")],
+                "name": clean_name(m.group(2)),
+                "lpc": as_lpc((m.group(3), m.group(4), m.group(5))),
+                "text": [m.group(6).strip()],
+                "page": page,
+                "complete": False,
+            }
+            blocks.append(cur)
+            continue
+        if cur is None:
+            continue
+        if page != cur["page"]:
+            cur = None  # block runs onto another page: not trusted
+            continue
+        if re.match(r"^\s*Pre-?requisite", line, re.I):
+            cur["prerequisites_raw"] = line.split(":", 1)[-1].strip()
+            cur["complete"] = True
+            cur = None
+            continue
+        cur["text"].append(line.strip())
+    for b in blocks:
+        b["description"] = re.sub(r"\s+", " ", " ".join(b["text"])).strip()
+    return blocks
+
+
+def parse_web_inline_descriptions(pages):
+    """'MS151 Introduction to Accounting (3-0-3): description' on department pages."""
+    pat = re.compile(rf"^({CODE_RE})\s+(.{{3,120}}?)\s*(?:\((\d)\s*-\s*(\d)\s*-\s*(\d)\))?\s*:\s*(.{{60,}})$")
+    found = {}
+    for url, lines in pages.items():
+        for line in lines:
+            m = pat.match(line)
+            if m:
+                code = norm_code(m.group(1))
+                found.setdefault(code, {
+                    "name": m.group(2).strip(),
+                    "lpc": (m.group(3), m.group(4), m.group(5)) if m.group(3) else None,
+                    "description": m.group(6).strip(),
+                    "source": url,
+                })
+    return found
+
+
+def parse_web_tables(pages):
+    """
+    Table rows flattened to lines, in either order:
+      title / CODE / credits        (degree requirement tables)
+      CODE / name / [L / Lab] / credits   (graduate course tables)
+    """
+    code_line = re.compile(rf"^({CODE_RE})$")
+    is_num = re.compile(r"^\d{1,2}$")
+    header_words = {"course titles", "course code", "credit hour", "course name", "code", "name",
+                    "credit hours", "lecture hours", "lab hours", "pre-reqs", "co-reqs", "s.no.", "course title"}
+    found = defaultdict(list)
+    for url, lines in pages.items():
+        for i, line in enumerate(lines):
+            m = code_line.match(line)
+            if not m:
+                continue
+            code = norm_code(m.group(1))
+            prev = lines[i - 1] if i > 0 else ""
+            nxt = lines[i + 1] if i + 1 < len(lines) else ""
+            nums = []
+            j = i + 1
+            # Pattern A: title above, credit below
+            if prev and not is_num.match(prev) and prev.lower() not in header_words and is_num.match(nxt) \
+                    and not code_line.match(prev) and re.search(r"[a-z]", prev):
+                found[code].append({"name": prev, "credit_hours": int(nxt), "source": url})
+                continue
+            # Pattern B: name below, numbers after it
+            if nxt and re.search(r"[a-z]", nxt) and nxt.lower() not in header_words and not code_line.match(nxt):
+                j = i + 2
+                while j < len(lines) and is_num.match(lines[j]) and len(nums) < 3:
+                    nums.append(lines[j]); j += 1
+                entry = {"name": nxt, "source": url}
+                if len(nums) == 3 and as_lpc(nums):
+                    entry["lpc"] = as_lpc(nums); entry["credit_hours"] = int(entry["lpc"][2])
+                elif len(nums) == 1:
+                    entry["credit_hours"] = int(nums[0])
+                found[code].append(entry)
+    return found
+
+
+def first_paragraphs(lines, count=2, min_len=140):
+    """First long prose lines (not links, questions, or learning-outcome bullets)."""
+    skip = re.compile(r"^(an?\s+)?ability\b|^(PEO|PLO|CLO)\s*\d|^graduates? (will|should)\b|^upon completion|\bPLOs?\b", re.I)
+    paras = [l for l in lines if len(l) >= min_len and "http" not in l and not l.endswith("?") and not skip.search(l)]
+    return " ".join(paras[:count]) or None
+
+
+def find_dean(lines):
+    for i, line in enumerate(lines):
+        m = re.match(r"^Dean,?\s+(.+)$", line)
+        if m and i > 0 and re.match(r"^(Prof\.|Dr\.?|Engr\.|Mr\.|Ms\.)", lines[i - 1]):
+            return {"name": lines[i - 1], "title": line}
+        m = re.search(r"^((?:Prof\.?|Dr\.?)\s[A-Z][A-Za-z.\s]+?)\s*\(Dean\s+([A-Z]+)\)", line)
+        if m:
+            return {"name": m.group(1).strip(), "title": f"Dean, {m.group(2)}"}
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Hand-checked page selections (each quote must appear on the cached page)
+# ---------------------------------------------------------------------------
+
+UNIT_SOURCES = {
+    "fcse": [f"{SITE}/fcse/"],
+    "fee": [f"{SITE}/fee/fee-undergraduate/", f"{SITE}/fee/"],
+    "fme": [f"{SITE}/fme/"],
+    "fbs": [f"{SITE}/fbs/", f"{SITE}/fbs/fes-undergraduate/"],
+    "fmce": [f"{SITE}/fmce/dche/", f"{SITE}/fmce/"],
+    "dmse": [f"{SITE}/fmce/dmse/dmse-undergraduate/"],
+    "dche": [f"{SITE}/fmce/dche/dche-undergraduate/", f"{SITE}/fmce/dche/"],
+    "dcve": [f"{SITE}/dce/", f"{SITE}/dce/undergraduate/"],
+    "mgs": [f"{SITE}/mgs/"],
+}
+
+PROGRAM_PAGES = {  # existing undergraduate program id -> page with its own description
+    "bs-computer-science": f"{SITE}/fcse/fcs-undergraduate/bs-cs/",
+    "bs-artificial-intelligence": f"{SITE}/fcse/fcs-undergraduate/bs-ai/",
+    "bs-computer-engineering": f"{SITE}/fcse/fcs-undergraduate/bs-ce/",
+    "bs-data-science": f"{SITE}/fcse/fcs-undergraduate/bs-data-science/",
+    "bs-management-sciences": f"{SITE}/mgs/mgs-undergraduate/",
+    "bs-mechanical-engineering": f"{SITE}/fme/",
+    "bs-chemical-engineering": f"{SITE}/fmce/dche/dche-undergraduate/",
+    "bs-civil-engineering": f"{SITE}/dce/undergraduate/",
+}
+
+PROGRAM_TOTAL_PAGES = {  # program id -> pages stating its total credit requirement
+    "bs-chemical-engineering": [f"{SITE}/fmce/dche/dche-undergraduate/", f"{SITE}/fmce/dche/dche-undergraduate/degree-requirement/"],
+    "bs-mechanical-engineering": [f"{SITE}/fme/fme-undergraduate/", f"{SITE}/fme/fme-undergraduate/degree-requirements/"],
+    "bs-materials-engineering": [f"{SITE}/fmce/dmse/dmse-undergraduate/", f"{SITE}/fmce/dmse/dmse-undergraduate/degree-requiremnt/"],
+}
+
+NEW_PROGRAMS = [
+    {
+        "id": "bs-materials-engineering", "name": "BS Materials Engineering", "unit": "dmse", "level": "BS",
+        "source_url": f"{SITE}/fmce/dmse/dmse-undergraduate/",
+        "evidence": "The Department offers 4 year BS program in Materials Engineering",
+        "specializations": ["Specialization in Manufacturing", "Specialization in Nanotechnology"],
+    },
+    {
+        "id": "bs-engineering-sciences", "name": "BS Engineering Sciences", "unit": "fbs", "level": "BS",
+        "source_url": f"{SITE}/fbs/fes-undergraduate/",
+        "evidence": "Bachelor of Science in Engineering Sciences is a unique multidisciplinary Engineering Program",
+    },
+    # Graduate programs
+    *[
+        {"id": f"{lvl.lower()}-{slug}", "name": f"{lvl} {name}", "unit": "fcse", "level": lvl,
+         "source_url": f"{SITE}/fcse/fcs-graduate/",
+         "evidence": "leading to both Master’s (MS) and Doctor of Philosophy (PhD) degrees in Computer Science and Computer Engineering"}
+        for lvl in ("MS", "PhD") for slug, name in (("computer-science", "Computer Science"), ("computer-engineering", "Computer Engineering"))
+    ],
+    *[
+        {"id": f"{lvl.lower()}-electrical-engineering", "name": f"{lvl} Electrical Engineering", "unit": "fee", "level": lvl,
+         "source_url": f"{SITE}/fee/fee-graduate/",
+         "evidence": "Graduate program can be pursued in FEE with specialization in one of the following three areas",
+         "specializations": ["Microelectronics, MEMS and ASIC Design", "Power and Control System", "Communication and Digital Signal Processing"]}
+        for lvl in ("MS", "PhD")
+    ],
+    *[
+        {"id": f"{lvl.lower()}-mechanical-engineering", "name": f"{lvl} Mechanical Engineering", "unit": "fme", "level": lvl,
+         "source_url": f"{SITE}/fme/fme-graduate/",
+         "evidence": "Graduate program can be pursued in the Faculty of Mechanical Engineering (FME)",
+         "specializations": ["Design and Manufacturing", "Thermo-Fluids", "Robotics & Intelligent Systems"]}
+        for lvl in ("MS", "PhD")
+    ],
+    *[
+        {"id": f"{lvl.lower()}-materials-engineering", "name": f"{lvl} Materials Engineering", "unit": "dmse", "level": lvl,
+         "source_url": f"{SITE}/fmce/dmse/dmse-graduate/",
+         "evidence": "Applicants for admission in MS and PhD program in Materials Engineering",
+         "description": None}  # page intro is admissions guidance, not a program description
+        for lvl in ("MS", "PhD")
+    ],
+    *[
+        {"id": f"{lvl.lower()}-chemical-engineering", "name": f"{lvl} Chemical Engineering", "unit": "dche", "level": lvl,
+         "source_url": f"{SITE}/fmce/dche/dche-graduate/degree-requirement/",
+         "evidence": "MS Thesis" if lvl == "MS" else "PhD Dissertation"}
+        for lvl in ("MS", "PhD")
+    ],
+    *[
+        {"id": f"{lvl.lower()}-{slug}", "name": f"{lvl} {name}", "unit": "fbs", "level": lvl,
+         "source_url": f"{SITE}/fbs/fes-graduate/",
+         "evidence": "We offer MS and PhD degree programs in the following exciting fields",
+         **({"specializations": ["Photonics", "Digital Systems", "Signal Processing"]} if slug == "engineering-sciences" else {})}
+        for lvl in ("MS", "PhD")
+        for slug, name in (("applied-mathematics", "Applied Mathematics"), ("applied-physics", "Applied Physics"),
+                           ("engineering-sciences", "Engineering Sciences"))
+    ],
+    {
+        "id": "ms-engineering-management", "name": "MS Engineering Management", "unit": "mgs", "level": "MS",
+        "source_url": f"{SITE}/mgs/mgs-graduate/",
+        "evidence": "The MS degree in Interfaculty Engineering Management Program",
+    },
+]
+
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+
+def main() -> int:
+    pages = load_pages()
+    plines = load_prospectus()
+    courses = load_seed("courses.json", "courses")
+    programs = load_seed("programs.json", "programs")
+    units = load_seed("units.json", "units")
+    known = {c["code"]: c for c in courses}
+    conflicts: list[dict] = []
+
+    rows = parse_prospectus_rows(plines)
+    blocks = parse_prospectus_descriptions(plines)
+    inline = parse_web_inline_descriptions(pages)
+    tables = parse_web_tables(pages)
+
+    desc_by_code = defaultdict(list)
+    for b in blocks:
+        for code in b["codes"]:
+            desc_by_code[code].append(b)
+
+    # --- Course gap filling -------------------------------------------------
+    course_updates: dict[str, dict] = {}
+    for c in courses:
+        code, name = c["code"], c.get("name") or ""
+        upd: dict = {}
+        if not c.get("description"):
+            w = inline.get(code)
+            if w and names_match(w["name"], name):
+                upd["description"] = w["description"]; upd["description_source"] = w["source"]
+            else:
+                for b in desc_by_code.get(code, []):
+                    if b["complete"] and len(b["description"]) >= 80 and names_match(b["name"], name):
+                        upd["description"] = b["description"]
+                        upd["description_source"] = prospectus_source(b["page"])
+                        break
+        if not c.get("credits") and not c.get("credit_hours"):
+            for r in rows.get(code, []):
+                if names_match(r["name"], name):
+                    upd["credits"] = lpc(*r["lpc"]); upd["credit_hours"] = int(r["lpc"][2])
+                    upd["credits_source"] = prospectus_source(r["page"])
+                    break
+            else:
+                for t in tables.get(code, []):
+                    if t.get("credit_hours") is not None and names_match(t["name"], name):
+                        if t.get("lpc"):
+                            upd["credits"] = lpc(*t["lpc"])
+                        upd["credit_hours"] = t["credit_hours"]; upd["credits_source"] = t["source"]
+                        break
+        if upd:
+            course_updates[code] = upd
+
+        # Same code, different course name in the prospectus tables
+        other = {r["name"] for r in rows.get(code, []) if strongly_different(r["name"], name)}
+        if name and other:
+            conflicts.append({
+                "type": "course_name_mismatch", "code": code, "dataset_name": name,
+                "other_names": sorted(other)[:5],
+                "sources": sorted({prospectus_source(r["page"]) for r in rows.get(code, [])
+                                   if r["name"] in other})[:5],
+            })
+
+    # --- New courses --------------------------------------------------------
+    new_courses: dict[str, dict] = {}
+    for b in blocks:
+        for code in b["codes"]:
+            if code in known or code in new_courses or not unit_for(code):
+                continue
+            entry = {
+                "code": code, "name": b["name"],
+                **({"credits": lpc(*b["lpc"]), "credit_hours": int(b["lpc"][2])} if b["lpc"] else {}),
+                "level": "graduate" if int(re.search(r"\d{3}", code).group()[0]) >= 5 else "undergraduate",
+                "credits_source": prospectus_source(b["page"]), "data_source": "prospectus_2025",
+            }
+            if b["complete"] and len(b["description"]) >= 80:
+                entry["description"] = b["description"]; entry["description_source"] = prospectus_source(b["page"])
+                if b.get("prerequisites_raw"):
+                    entry["prerequisites_raw"] = b["prerequisites_raw"]
+            new_courses[code] = entry
+    for code, entries in tables.items():
+        if code in known or code in new_courses or not unit_for(code):
+            continue
+        level_digit = int(re.search(r"\d{3}", code).group()[0])
+        if level_digit < 5:
+            continue  # undergraduate table rows only fill gaps; unknown UG codes may be typos
+        e = next((x for x in entries if x.get("credit_hours") is not None), entries[0])
+        new = {"code": code, "name": clean_name(e["name"]), "level": "graduate",
+               "credits_source": e["source"], "data_source": "giki_website"}
+        if e.get("credit_hours") is not None:
+            new["credit_hours"] = e["credit_hours"]
+        if e.get("lpc"):
+            new["credits"] = lpc(*e["lpc"])
+        if code in inline:
+            new["description"] = inline[code]["description"]; new["description_source"] = inline[code]["source"]
+        new_courses[code] = new
+
+    # --- Units --------------------------------------------------------------
+    unit_updates: dict[str, dict] = {}
+    for u in units:
+        for url in UNIT_SOURCES.get(u["id"], []):
+            lines = pages.get(url)
+            if not lines:
+                continue
+            upd = unit_updates.setdefault(u["id"], {})
+            if "description" not in upd:
+                d = first_paragraphs(lines, count=1)
+                if d:
+                    upd["description"] = d; upd["description_source"] = url
+            if "head" not in upd:
+                dean = find_dean(lines)
+                if dean:
+                    upd["head"] = dean; upd["head_source"] = url
+            if "website" not in upd:
+                upd["website"] = url
+        if u["id"] in unit_updates and not unit_updates[u["id"]]:
+            del unit_updates[u["id"]]
+
+    # --- Programs -----------------------------------------------------------
+    program_updates: dict[str, dict] = {}
+    for pid, url in PROGRAM_PAGES.items():
+        lines = pages.get(url)
+        if lines and any(p["id"] == pid for p in programs):
+            d = first_paragraphs(lines, count=1, min_len=120)
+            if d:
+                program_updates.setdefault(pid, {}).update({"description": d, "description_source": url, "level": "BS"})
+    for p in programs:
+        program_updates.setdefault(p["id"], {}).setdefault("level", "BS")
+
+    totals: dict[str, list] = {}
+    for pid, urls in PROGRAM_TOTAL_PAGES.items():
+        for url in urls:
+            for line in pages.get(url, []):
+                m = re.search(r"Total Requirements?\s*\((\d{3}) Credit Hours\)", line)
+                if m:
+                    totals.setdefault(pid, []).append({"credit_hours": int(m.group(1)), "source": url})
+    for pid, vals in totals.items():
+        distinct = sorted({v["credit_hours"] for v in vals})
+        target = program_updates.setdefault(pid, {})
+        if len(distinct) == 1:
+            target["total_credit_hours"] = distinct[0]; target["total_credit_hours_source"] = vals[0]["source"]
+        else:
+            target["total_credit_hours_reported"] = vals
+            conflicts.append({"type": "program_total_credit_mismatch", "program": pid, "values": vals})
+
+    new_programs = []
+    for np_ in NEW_PROGRAMS:
+        lines = pages.get(np_["source_url"], [])
+        if not any(np_["evidence"] in l for l in lines):
+            print(f"  ! evidence not found, skipping {np_['id']}: {np_['evidence']!r}", file=sys.stderr)
+            continue
+        entry = {k: v for k, v in np_.items()}
+        if "description" not in entry and np_["level"] == "BS":
+            d = first_paragraphs(lines, count=1, min_len=120)
+            if d:
+                entry["description"] = d
+        if np_["id"] in program_updates:
+            entry.update({k: v for k, v in program_updates.pop(np_["id"]).items() if k not in entry})
+        new_programs.append(entry)
+    # Graduate program descriptions: the page's introduction, shared by MS and PhD
+    for entry in new_programs:
+        if entry["level"] != "BS" and "description" not in entry:  # explicit None = leave empty
+            d = first_paragraphs(pages.get(entry["source_url"], []), count=1, min_len=160)
+            if d:
+                entry["description"] = d
+        entry["description_source"] = entry["source_url"] if entry.get("description") else None
+
+    supplement = {
+        "meta": {
+            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "sources": ["giki.edu.pk department and program pages", PROSPECTUS_URL],
+            "policy": "Fills missing fields only; never overwrites. Conflicts are listed, not resolved.",
+            "counts": {
+                "course_updates": len(course_updates),
+                "course_descriptions_added": sum("description" in v for v in course_updates.values()),
+                "course_credits_added": sum("credit_hours" in v for v in course_updates.values()),
+                "new_courses": len(new_courses),
+                "unit_updates": len(unit_updates),
+                "program_updates": sum(1 for v in program_updates.values() if set(v) - {"level"}),
+                "new_programs": len(new_programs),
+                "conflicts": len(conflicts),
+            },
+        },
+        "course_updates": course_updates,
+        "new_courses": sorted(new_courses.values(), key=lambda c: c["code"]),
+        "unit_updates": unit_updates,
+        "program_updates": program_updates,
+        "new_programs": new_programs,
+        "conflicts": conflicts,
+    }
+    (OUT / "supplement.json").write_text(json.dumps(supplement, indent=1, ensure_ascii=False))
+    print(json.dumps(supplement["meta"]["counts"], indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

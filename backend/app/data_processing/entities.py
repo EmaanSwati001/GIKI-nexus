@@ -7,6 +7,7 @@ Research Areas, Programs, Other Personnel, and Curation Review Queue.
 import re
 from typing import Dict, List, Any, Set, Tuple, Optional
 from collections import Counter, defaultdict
+from .supplement import COURSE_EXTRA_FIELDS, PROGRAM_EXTRA_FIELDS, UNIT_EXTRA_FIELDS
 from .cleaner import (
     normalize_text,
     normalize_label,
@@ -34,6 +35,9 @@ def process_units(raw_units: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "listing": normalize_text(u.get("listing")),
             "source_url": normalize_text(u.get("source_url")),
         }
+        for key in UNIT_EXTRA_FIELDS:
+            if u.get(key) not in (None, ""):
+                item[key] = normalize_text(u[key]) if isinstance(u[key], str) else u[key]
         cleaned.append(item)
     return cleaned
 
@@ -214,6 +218,8 @@ def process_courses(
         code = clean_course_code(c.get("code"))
         name = normalize_text(c.get("name"))
         credits_str, credit_hours = parse_credits(c.get("credits"))
+        if credit_hours is None and isinstance(c.get("credit_hours"), int):
+            credit_hours = c["credit_hours"]  # total known, lecture/lab split not stated
 
         prereqs = [clean_course_code(p) for p in c.get("prerequisites", []) if clean_course_code(p)]
         prereqs = sorted(set(prereqs))
@@ -271,7 +277,7 @@ def process_courses(
 
         if description:
             stats["with_description"] += 1
-        if credits_str is not None:
+        if credits_str is not None or credit_hours is not None:
             stats["with_credits"] += 1
         if offered:
             stats["in_live_catalog"] += 1
@@ -292,6 +298,10 @@ def process_courses(
             "is_lab": is_lab,
             "provenance": c.get("provenance", {}),
         }
+        for key in COURSE_EXTRA_FIELDS:
+            if c.get(key) not in (None, ""):
+                item[key] = c[key]
+        item.setdefault("level", "graduate" if code and re.search(r"[5-9]\d\d", code) else "undergraduate")
         cleaned.append(item)
 
     cleaned.sort(key=lambda x: x["code"] or "")
@@ -426,12 +436,17 @@ def process_programs(raw_programs: List[Dict[str, Any]]) -> List[Dict[str, Any]]
     """Clean and standardize academic programs."""
     cleaned = []
     for p in raw_programs:
-        cleaned.append({
+        item = {
             "id": normalize_text(p.get("id")),
             "name": normalize_text(p.get("name")),
             "unit": normalize_text(p.get("unit")),
             "coursehub_program_id": p.get("coursehub_program_id"),
-        })
+            "level": normalize_text(p.get("level")) or "BS",
+        }
+        for key in PROGRAM_EXTRA_FIELDS:
+            if key != "level" and p.get(key) not in (None, "", []):
+                item[key] = normalize_text(p[key]) if isinstance(p[key], str) else p[key]
+        cleaned.append(item)
     return cleaned
 
 

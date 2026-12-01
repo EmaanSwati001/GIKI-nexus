@@ -1,0 +1,506 @@
+{
+ "https://giki.edu.pk/2026/01/06/undergraduate-prospectus-2025/": {
+  "fetched_at": "2026-12-01T10:44:05+00:00",
+  "file": "2026-01-06-undergraduate-prospectus-2025-63d2a22d.html",
+  "final_url": "https://giki.edu.pk/2026/01/06/undergraduate-prospectus-2025/",
+  "status": 200
+ },
+ "https://giki.edu.pk/admissions/": {
+  "fetched_at": "2026-12-01T10:44:09+00:00",
+  "file": "admissions-cc64ae69.html",
+  "final_url": "https://giki.edu.pk/admissions/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/": {
+  "fetched_at": "2026-12-01T10:54:17+00:00",
+  "file": "dce-d123130f.html",
+  "final_url": "https://giki.edu.pk/dce/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/ccetc/": {
+  "fetched_at": "2026-12-01T10:54:21+00:00",
+  "file": "dce-ccetc-fb696dea.html",
+  "final_url": "https://giki.edu.pk/dce/ccetc/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/curriculum-careers/": {
+  "fetched_at": "2026-12-01T10:54:24+00:00",
+  "file": "dce-curriculum-careers-940e6e7d.html",
+  "final_url": "https://giki.edu.pk/dce/curriculum-careers/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/dce-news/": {
+  "fetched_at": "2026-12-01T10:54:28+00:00",
+  "file": "dce-dce-news-d1a6ec92.html",
+  "final_url": "https://giki.edu.pk/dce/dce-news/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/dce-undergraduate__trashed/degree-requirements/": {
+  "fetched_at": "2026-12-01T10:54:32+00:00",
+  "file": "dce-dce-undergraduate-trashed-degree-requirements-a1810374.html",
+  "final_url": "https://giki.edu.pk/dce/dce-undergraduate__trashed/degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/degree-requirements/": {
+  "fetched_at": "2026-12-01T10:54:37+00:00",
+  "file": "dce-degree-requirements-9f05b73e.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-undergraduate/degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/employebility-modules/": {
+  "fetched_at": "2026-12-01T10:54:40+00:00",
+  "file": null,
+  "final_url": "https://giki.edu.pk/dce/employebility-modules/",
+  "status": 404
+ },
+ "https://giki.edu.pk/dce/graduate/": {
+  "fetched_at": "2026-12-01T10:54:45+00:00",
+  "file": "dce-graduate-b85ceeca.html",
+  "final_url": "https://giki.edu.pk/2022/01/05/graduate-admission-spring-2022-results/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/modules/": {
+  "fetched_at": "2026-12-01T10:54:48+00:00",
+  "file": "dce-modules-1cacfe39.html",
+  "final_url": "https://giki.edu.pk/dce/modules/",
+  "status": 200
+ },
+ "https://giki.edu.pk/dce/undergraduate/": {
+  "fetched_at": "2026-12-01T10:54:54+00:00",
+  "file": "dce-undergraduate-33929767.html",
+  "final_url": "https://giki.edu.pk/2022/08/04/undergraduate-admission-results-are-announced/",
+  "status": 200
+ },
+ "https://giki.edu.pk/department/ai/": {
+  "fetched_at": "2026-12-01T10:44:13+00:00",
+  "file": "department-ai-7504da5a.html",
+  "final_url": "https://giki.edu.pk/department/ai/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/": {
+  "fetched_at": "2026-12-01T10:44:16+00:00",
+  "file": "fbs-8916f60f.html",
+  "final_url": "https://giki.edu.pk/fbs/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/business-regulation/": {
+  "fetched_at": "2026-12-01T10:44:19+00:00",
+  "file": "fbs-business-regulation-7287c126.html",
+  "final_url": "https://giki.edu.pk/fbs/business-regulation/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/business-regulation/business-regulation-faculty/": {
+  "fetched_at": "2026-12-01T10:44:22+00:00",
+  "file": "fbs-business-regulation-business-regulation-faculty-6ca4749f.html",
+  "final_url": "https://giki.edu.pk/fbs/business-regulation/business-regulation-faculty/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/es-faculty-profile/": {
+  "fetched_at": "2026-12-01T10:44:27+00:00",
+  "file": "fbs-es-faculty-profile-7d282cfe.html",
+  "final_url": "https://giki.edu.pk/fbs/es-faculty-profile/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-graduate/": {
+  "fetched_at": "2026-12-01T10:44:31+00:00",
+  "file": "fbs-fes-graduate-fd9100a3.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-graduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/": {
+  "fetched_at": "2026-12-01T10:44:34+00:00",
+  "file": "fbs-fes-graduate-fes-graduate-degree-requirements-0793edc0.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-graduate/fes-graduate-degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-news/": {
+  "fetched_at": "2026-12-01T10:44:39+00:00",
+  "file": "fbs-fes-news-ba5ed313.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-news/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-undergraduate/": {
+  "fetched_at": "2026-12-01T10:44:42+00:00",
+  "file": "fbs-fes-undergraduate-ea40049b.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-undergraduate/fes-undergraduate-course-description/": {
+  "fetched_at": "2026-12-01T10:44:45+00:00",
+  "file": "fbs-fes-undergraduate-fes-undergraduate-course-description-7b5d74bb.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-undergraduate/fes-undergraduate-course-description/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-undergraduate/modeling-and-simulation/": {
+  "fetched_at": "2026-12-01T10:44:49+00:00",
+  "file": "fbs-fes-undergraduate-modeling-and-simulation-90469eb7.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-undergraduate/modeling-and-simulation/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-undergraduate/photonics/": {
+  "fetched_at": "2026-12-01T10:44:53+00:00",
+  "file": "fbs-fes-undergraduate-photonics-47c4294a.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-undergraduate/photonics/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/fes-undergraduate/semiconductors-and-microelectronics/": {
+  "fetched_at": "2026-12-01T10:44:57+00:00",
+  "file": "fbs-fes-undergraduate-semiconductors-and-microelectronics-e9653933.html",
+  "final_url": "https://giki.edu.pk/fbs/fes-undergraduate/semiconductors-and-microelectronics/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/frequently-asked-questions-es/": {
+  "fetched_at": "2026-12-01T10:54:58+00:00",
+  "file": null,
+  "final_url": "https://giki.edu.pk/fbs/frequently-asked-questions-es/",
+  "status": 404
+ },
+ "https://giki.edu.pk/fbs/international-taxation/": {
+  "fetched_at": "2026-12-01T10:45:04+00:00",
+  "file": "fbs-international-taxation-c6b4bec7.html",
+  "final_url": "https://giki.edu.pk/fbs/international-taxation/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/international-taxation/international-taxation-faculty/": {
+  "fetched_at": "2026-12-01T10:45:08+00:00",
+  "file": "fbs-international-taxation-international-taxation-faculty-e6f2b4cd.html",
+  "final_url": "https://giki.edu.pk/fbs/international-taxation/international-taxation-faculty/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fbs/research-fes/": {
+  "fetched_at": "2026-12-01T10:45:11+00:00",
+  "file": "fbs-research-fes-4bbfbcf8.html",
+  "final_url": "https://giki.edu.pk/fbs/research-fes/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/": {
+  "fetched_at": "2026-12-01T10:45:14+00:00",
+  "file": "fcse-f64c92c8.html",
+  "final_url": "https://giki.edu.pk/fcse/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/faculty-profiles/": {
+  "fetched_at": "2026-12-01T10:45:17+00:00",
+  "file": "fcse-faculty-profiles-fe2e790e.html",
+  "final_url": "https://giki.edu.pk/fcse/faculty-profiles/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-graduate/": {
+  "fetched_at": "2026-12-01T10:45:21+00:00",
+  "file": "fcse-fcs-graduate-ce71143f.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-graduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-labs-and-facilities/": {
+  "fetched_at": "2026-12-01T10:45:25+00:00",
+  "file": "fcse-fcs-labs-and-facilities-bf957e9f.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-labs-and-facilities/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-undergraduate/": {
+  "fetched_at": "2026-12-01T10:45:28+00:00",
+  "file": "fcse-fcs-undergraduate-693506fb.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-undergraduate/bs-ai/": {
+  "fetched_at": "2026-12-01T10:45:32+00:00",
+  "file": "fcse-fcs-undergraduate-bs-ai-889d399e.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-ai/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-undergraduate/bs-ce/": {
+  "fetched_at": "2026-12-01T10:45:35+00:00",
+  "file": "fcse-fcs-undergraduate-bs-ce-2c0b56eb.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-ce/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-undergraduate/bs-cs/": {
+  "fetched_at": "2026-12-01T10:45:40+00:00",
+  "file": "fcse-fcs-undergraduate-bs-cs-d14af826.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-cs/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fcse/fcs-undergraduate/bs-data-science/": {
+  "fetched_at": "2026-12-01T10:45:43+00:00",
+  "file": "fcse-fcs-undergraduate-bs-data-science-c6a0a530.html",
+  "final_url": "https://giki.edu.pk/fcse/fcs-undergraduate/bs-data-science/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/": {
+  "fetched_at": "2026-12-01T10:45:46+00:00",
+  "file": "fee-1f463adf.html",
+  "final_url": "https://giki.edu.pk/fee/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-faculty-profile/": {
+  "fetched_at": "2026-12-01T10:45:50+00:00",
+  "file": "fee-fee-faculty-profile-c6c15528.html",
+  "final_url": "https://giki.edu.pk/fee/fee-faculty-profile/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-graduate/": {
+  "fetched_at": "2026-12-01T10:45:54+00:00",
+  "file": "fee-fee-graduate-1e49f0ff.html",
+  "final_url": "https://giki.edu.pk/fee/fee-graduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-graduate/cybersecurity-faculty/": {
+  "fetched_at": "2026-12-01T10:45:58+00:00",
+  "file": "fee-fee-graduate-cybersecurity-faculty-676e5f5d.html",
+  "final_url": "https://giki.edu.pk/fee/fee-graduate/cybersecurity-faculty/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-labs-and-facilities/": {
+  "fetched_at": "2026-12-01T10:46:02+00:00",
+  "file": "fee-fee-labs-and-facilities-be8e0269.html",
+  "final_url": "https://giki.edu.pk/fee/fee-labs-and-facilities/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-news/": {
+  "fetched_at": "2026-12-01T10:46:05+00:00",
+  "file": "fee-fee-news-72e92eed.html",
+  "final_url": "https://giki.edu.pk/fee/fee-news/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-undergraduate/": {
+  "fetched_at": "2026-12-01T10:46:09+00:00",
+  "file": "fee-fee-undergraduate-349e3319.html",
+  "final_url": "https://giki.edu.pk/fee/fee-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-undergraduate/construction-management-faculty/": {
+  "fetched_at": "2026-12-01T10:46:12+00:00",
+  "file": "fee-fee-undergraduate-construction-management-faculty-73d753dd.html",
+  "final_url": "https://giki.edu.pk/fee/fee-undergraduate/construction-management-faculty/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-undergraduate/fee-degree-requirements/": {
+  "fetched_at": "2026-12-01T10:46:16+00:00",
+  "file": "fee-fee-undergraduate-fee-degree-requirements-1ba9cc0e.html",
+  "final_url": "https://giki.edu.pk/fee/fee-undergraduate/fee-degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fee/fee-undergraduate/fee-undergraduate-degree-requirements/": {
+  "fetched_at": "2026-12-01T10:46:19+00:00",
+  "file": "fee-fee-undergraduate-fee-undergraduate-degree-requirements-40ae2e74.html",
+  "final_url": "https://giki.edu.pk/fee/fee-undergraduate/fee-undergraduate-degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/": {
+  "fetched_at": "2026-12-01T10:46:23+00:00",
+  "file": "fmce-ea8e7ea1.html",
+  "final_url": "https://giki.edu.pk/fmce/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dche/": {
+  "fetched_at": "2026-12-01T10:46:27+00:00",
+  "file": "fmce-dche-0c62a2cf.html",
+  "final_url": "https://giki.edu.pk/fmce/dche/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/": {
+  "fetched_at": "2026-12-01T10:46:31+00:00",
+  "file": "fmce-dche-dche-graduate-degree-requirement-bfc63350.html",
+  "final_url": "https://giki.edu.pk/fmce/dche/dche-graduate/degree-requirement/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dche/dche-labs-facilities/": {
+  "fetched_at": "2026-12-01T10:46:34+00:00",
+  "file": "fmce-dche-dche-labs-facilities-ffeabd10.html",
+  "final_url": "https://giki.edu.pk/fmce/dche/dche-labs-facilities/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dche/dche-undergraduate/": {
+  "fetched_at": "2026-12-01T10:46:37+00:00",
+  "file": "fmce-dche-dche-undergraduate-545ccbfd.html",
+  "final_url": "https://giki.edu.pk/fmce/dche/dche-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dche/dche-undergraduate/degree-requirement/": {
+  "fetched_at": "2026-12-01T10:46:42+00:00",
+  "file": "fmce-dche-dche-undergraduate-degree-requirement-aad73243.html",
+  "final_url": "https://giki.edu.pk/fmce/dche/dche-undergraduate/degree-requirement/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/": {
+  "fetched_at": "2026-12-01T10:46:45+00:00",
+  "file": "fmce-dmse-339a271c.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/dmse-faculty-profile/": {
+  "fetched_at": "2026-12-01T10:46:49+00:00",
+  "file": "fmce-dmse-dmse-faculty-profile-8b012bda.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/dmse-faculty-profile/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/dmse-graduate/": {
+  "fetched_at": "2026-12-01T10:46:52+00:00",
+  "file": "fmce-dmse-dmse-graduate-fb0b570e.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/dmse-graduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/dmse-graduate/degree-requirements/": {
+  "fetched_at": "2026-12-01T10:46:56+00:00",
+  "file": "fmce-dmse-dmse-graduate-degree-requirements-55d2b798.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/dmse-graduate/degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/dmse-labs-and-facilities/": {
+  "fetched_at": "2026-12-01T10:46:59+00:00",
+  "file": "fmce-dmse-dmse-labs-and-facilities-00b84e64.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/dmse-labs-and-facilities/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/": {
+  "fetched_at": "2026-12-01T10:47:03+00:00",
+  "file": "fmce-dmse-dmse-undergraduate-14d04e76.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/degree-requiremnt/": {
+  "fetched_at": "2026-12-01T10:47:06+00:00",
+  "file": "fmce-dmse-dmse-undergraduate-degree-requiremnt-22b2b6b9.html",
+  "final_url": "https://giki.edu.pk/fmce/dmse/dmse-undergraduate/degree-requiremnt/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/": {
+  "fetched_at": "2026-12-01T10:47:09+00:00",
+  "file": "fme-cec8e74a.html",
+  "final_url": "https://giki.edu.pk/fme/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/career-opportunities-specializations/": {
+  "fetched_at": "2026-12-01T10:47:13+00:00",
+  "file": "fme-career-opportunities-specializations-ed10521a.html",
+  "final_url": "https://giki.edu.pk/fme/career-opportunities-specializations/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-faculty-profile/": {
+  "fetched_at": "2026-12-01T10:47:16+00:00",
+  "file": "fme-fme-faculty-profile-7fa74b0a.html",
+  "final_url": "https://giki.edu.pk/fme/fme-faculty-profile/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-graduate/": {
+  "fetched_at": "2026-12-01T10:47:19+00:00",
+  "file": "fme-fme-graduate-0a11e8b5.html",
+  "final_url": "https://giki.edu.pk/fme/fme-graduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-graduate/degree-requirements/": {
+  "fetched_at": "2026-12-01T10:47:24+00:00",
+  "file": "fme-fme-graduate-degree-requirements-223c7a72.html",
+  "final_url": "https://giki.edu.pk/fme/fme-graduate/degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-labs-and-facilities/": {
+  "fetched_at": "2026-12-01T10:47:27+00:00",
+  "file": "fme-fme-labs-and-facilities-391511c6.html",
+  "final_url": "https://giki.edu.pk/fme/fme-labs-and-facilities/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-news/": {
+  "fetched_at": "2026-12-01T10:47:31+00:00",
+  "file": "fme-fme-news-8abbf76e.html",
+  "final_url": "https://giki.edu.pk/fme/fme-news/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-undergraduate/": {
+  "fetched_at": "2026-12-01T10:47:36+00:00",
+  "file": "fme-fme-undergraduate-95e4e9ce.html",
+  "final_url": "https://giki.edu.pk/fme/fme-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/fme/fme-undergraduate/degree-requirements/": {
+  "fetched_at": "2026-12-01T10:47:39+00:00",
+  "file": "fme-fme-undergraduate-degree-requirements-ac557fe6.html",
+  "final_url": "https://giki.edu.pk/fme/fme-undergraduate/degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/graduate-admissions/": {
+  "fetched_at": "2026-12-01T10:47:45+00:00",
+  "file": "graduate-admissions-90d7ca25.html",
+  "final_url": "https://giki.edu.pk/2024/11/08/graduate-admissions-spring-2025/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/": {
+  "fetched_at": "2026-12-01T10:47:48+00:00",
+  "file": "mgs-93efec9a.html",
+  "final_url": "https://giki.edu.pk/mgs/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/description-of-courses-smgs/": {
+  "fetched_at": "2026-12-01T10:47:51+00:00",
+  "file": "mgs-description-of-courses-smgs-be7b9843.html",
+  "final_url": "https://giki.edu.pk/mgs/description-of-courses-smgs/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/industry-collaborations-mous/": {
+  "fetched_at": "2026-12-01T10:55:01+00:00",
+  "file": null,
+  "final_url": "https://giki.edu.pk/mgs/industry-collaborations-mous/",
+  "status": 404
+ },
+ "https://giki.edu.pk/mgs/mgs-engineers-and-staff/": {
+  "fetched_at": "2026-12-01T10:47:57+00:00",
+  "file": "mgs-mgs-engineers-and-staff-2e857164.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-engineers-and-staff/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/mgs-faculty-profile/": {
+  "fetched_at": "2026-12-01T10:48:01+00:00",
+  "file": "mgs-mgs-faculty-profile-b4fded92.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-faculty-profile/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/mgs-graduate/": {
+  "fetched_at": "2026-12-01T10:48:05+00:00",
+  "file": "mgs-mgs-graduate-231297e6.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-graduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/mgs-graduate/degree-requirement/": {
+  "fetched_at": "2026-12-01T10:48:08+00:00",
+  "file": "mgs-mgs-graduate-degree-requirement-9ac2d496.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-graduate/degree-requirement/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/mgs-news/": {
+  "fetched_at": "2026-12-01T10:48:11+00:00",
+  "file": "mgs-mgs-news-8470c061.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-news/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/mgs-undergraduate/": {
+  "fetched_at": "2026-12-01T10:48:15+00:00",
+  "file": "mgs-mgs-undergraduate-f5bdb4b5.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-undergraduate/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/mgs-undergraduate/degree-requirements/": {
+  "fetched_at": "2026-12-01T10:48:19+00:00",
+  "file": "mgs-mgs-undergraduate-degree-requirements-9c5a10e0.html",
+  "final_url": "https://giki.edu.pk/mgs/mgs-undergraduate/degree-requirements/",
+  "status": 200
+ },
+ "https://giki.edu.pk/mgs/research-projects-and-grants/": {
+  "fetched_at": "2026-12-01T10:55:04+00:00",
+  "file": null,
+  "final_url": "https://giki.edu.pk/mgs/research-projects-and-grants/",
+  "status": 404
+ },
+ "https://giki.edu.pk/mgs/vision-mission-and-scope/": {
+  "fetched_at": "2026-12-01T10:55:07+00:00",
+  "file": null,
+  "final_url": "https://giki.edu.pk/mgs/vision-mission-and-scope/",
+  "status": 404
+ },
+ "https://giki.edu.pk/services-by-department-of-civil-engineering/": {
+  "fetched_at": "2026-12-01T10:55:11+00:00",
+  "file": "services-by-department-of-civil-engineering-ebbde415.html",
+  "final_url": "https://giki.edu.pk/services-by-department-of-civil-engineering/",
+  "status": 200
+ }
+}

@@ -25,10 +25,10 @@ class TestAcademicRepository(unittest.TestCase):
         self.assertTrue(self.repo.is_loaded)
         self.assertEqual(len(self.repo.units), 9)
         self.assertEqual(len(self.repo.faculty), 181)
-        self.assertEqual(len(self.repo.courses), 647)
+        self.assertEqual(len(self.repo.courses), 994)  # 647 seed + 347 from GIKI_Nexus_dataset/out/supplement.json
         self.assertEqual(len(self.repo.publications), 2796)
         self.assertEqual(len(self.repo.research_areas), 656)
-        self.assertEqual(len(self.repo.programs), 15)
+        self.assertEqual(len(self.repo.programs), 36)  # 15 seed + 21 from supplement
         self.assertEqual(len(self.repo.other_personnel), 20)
         self.assertEqual(len(self.repo.coursehub_links), 190)
 

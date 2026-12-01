@@ -136,6 +136,7 @@ class AcademicService:
         search: Optional[str] = None,
         skip: int = 0,
         limit: int = 50,
+        level: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Return paginated course catalog with filters."""
         all_courses = self.repo.get_all_courses(
@@ -143,6 +144,8 @@ class AcademicService:
             program_id=program_id,
             is_lab=is_lab,
         )
+        if level:
+            all_courses = [c for c in all_courses if (c.get("level") or "undergraduate") == level]
 
         if search and search.strip():
             q = search.strip().lower()
@@ -268,6 +271,15 @@ class AcademicService:
     # ---------------------------------------------------------------------
     # Programs & Curriculum
     # ---------------------------------------------------------------------
+    @staticmethod
+    def _program_level_fields(p: Dict[str, Any]) -> Dict[str, Any]:
+        """Degree level from the data; duration only where the sources state it (BS = 4 years)."""
+        level = p.get("level") or p.get("degree_level") or "BS"
+        return {
+            "degree_level": level,
+            "duration_years": p.get("duration_years") or (4 if level == "BS" else None),
+        }
+
     def get_programs(self, unit: Optional[str] = None) -> List[Dict[str, Any]]:
         """Return all degree programs with course counts, unit details, and duration."""
         programs = self.repo.get_all_programs(unit=unit)
@@ -281,9 +293,8 @@ class AcademicService:
                 **p,
                 "unit_id": unit_id,
                 "unit_name": unit_obj.get("name") if unit_obj else (p.get("faculty") or unit_id),
-                "code": p.get("code") or p.get("id", "").replace("bs-", "BS ").replace("-", " ").upper(),
-                "duration_years": p.get("duration_years", 4),
-                "degree_level": p.get("degree_level", "BS"),
+                "code": p.get("code") or p.get("name", p.get("id", "")).upper(),
+                **self._program_level_fields(p),
                 "course_count": len(curriculum),
             })
         return result
@@ -300,9 +311,8 @@ class AcademicService:
             **p,
             "unit_id": unit_id,
             "unit_name": unit_obj.get("name") if unit_obj else (p.get("faculty") or unit_id),
-            "code": p.get("code") or p.get("id", "").replace("bs-", "BS ").replace("-", " ").upper(),
-            "duration_years": p.get("duration_years", 4),
-            "degree_level": p.get("degree_level", "BS"),
+            "code": p.get("code") or p.get("name", p.get("id", "")).upper(),
+            **self._program_level_fields(p),
             "course_count": len(curriculum),
         }
 
