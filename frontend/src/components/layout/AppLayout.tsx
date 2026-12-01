@@ -1,53 +1,52 @@
-import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import Sidebar from './Sidebar';
-import MobileHeader from './MobileHeader';
+import React, { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import TopNav from './TopNav';
+import CommandPalette from '../search/CommandPalette';
 
 export const AppLayout: React.FC = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // ⌘K / Ctrl+K opens search; "/" too when not typing in a field
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = /input|textarea|select/i.test((e.target as HTMLElement)?.tagName || '');
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col">
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <MobileHeader onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
+    <div className="min-h-screen flex flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn-secondary">
+        Skip to content
+      </a>
+      <TopNav onSearch={() => setSearchOpen(true)} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
 
-      {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col">
-        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <Outlet />
-        </main>
+      <main id="main" className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <Outlet />
+      </main>
 
-        {/* Global Institutional Footer */}
-        <footer className="w-full border-t border-slate-200/80 bg-white py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-700">GIKI Nexus</span>
-              <span>— Ghulam Ishaq Khan Institute of Engineering Sciences and Technology</span>
-            </div>
-            <div className="flex items-center gap-4 text-slate-400">
-              <a
-                href="https://www.gikicoursehub.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-slate-600 transition-colors"
-              >
-                GIKI CourseHub
-              </a>
-              <span>•</span>
-              <a
-                href="/docs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-slate-600 transition-colors"
-              >
-                API Docs
-              </a>
-              <span>•</span>
-              <span>Prototype Platform</span>
-            </div>
-          </div>
-        </footer>
-      </div>
+      <footer className="border-t border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row gap-3 sm:items-center justify-between text-sm text-slate-500">
+          <span>GIKI Nexus · Ghulam Ishaq Khan Institute</span>
+          <nav className="flex flex-wrap gap-x-5 gap-y-1" aria-label="Footer">
+            <Link to="/coursehub" className="hover:text-slate-800">CourseHub resources</Link>
+            <Link to="/graph" className="hover:text-slate-800">Knowledge graph</Link>
+            <a href="https://giki.edu.pk" target="_blank" rel="noopener noreferrer" className="hover:text-slate-800">giki.edu.pk</a>
+            <a href="/docs" target="_blank" rel="noopener noreferrer" className="hover:text-slate-800">API</a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 };

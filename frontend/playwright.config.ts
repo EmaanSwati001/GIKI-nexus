@@ -23,7 +23,7 @@ export default defineConfig({
     // Run from the repo root; start from a fresh database every time
     command:
       `cd .. && mkdir -p frontend/test-results && rm -f ${DB} && ` +
-      `DATABASE_URL=sqlite:///${DB} RATE_LIMIT_ENABLED=false GOOGLE_CLIENT_ID= ` +
+      `DATABASE_URL=sqlite:///${DB} RATE_LIMIT_ENABLED=false GOOGLE_CLIENT_ID= GEMINI_API_KEY= GROQ_API_KEY= ` +
       `${process.env.PYTHON || 'python3'} -m uvicorn backend.app.main:app --host 127.0.0.1 --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/health`,
     timeout: 120_000,
