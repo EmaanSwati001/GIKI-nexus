@@ -6,27 +6,12 @@ interface LoadingSpinnerProps {
   className?: string;
 }
 
-export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
-  size = 'md',
-  message,
-  className = '',
-}) => {
-  const sizeMap = {
-    sm: 'w-4 h-4 border-2',
-    md: 'w-7 h-7 border-2',
-    lg: 'w-10 h-10 border-3',
-  };
-
+export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ size = 'md', message, className = '' }) => {
+  const dims = { sm: 'w-4 h-4', md: 'w-6 h-6', lg: 'w-8 h-8' }[size];
   return (
-    <div className={`flex flex-col items-center justify-center py-12 px-4 ${className}`}>
-      <div
-        className={`${sizeMap[size]} border-slate-200 border-t-slate-800 rounded-full animate-spin`}
-      />
-      {message && (
-        <p className="mt-3 text-xs font-medium text-slate-500 animate-pulse">
-          {message}
-        </p>
-      )}
+    <div className={`flex items-center justify-center gap-3 py-12 text-sm text-slate-500 ${className}`} role="status">
+      <span className={`${dims} border-2 border-slate-300 border-t-accent-700 rounded-full animate-spin`} />
+      <span>{message || 'Loading…'}</span>
     </div>
   );
 };
