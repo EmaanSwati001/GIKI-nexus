@@ -10,7 +10,10 @@ export interface Unit {
   faculty_count?: number;
   sub_departments?: string[];
   programs?: string[];
-  head?: string;
+  head?: { name: string; title: string } | string;
+  website?: string;
+  description_source?: string;
+  parent?: string | null;
 }
 
 export interface Course {
@@ -29,6 +32,9 @@ export interface Course {
   prerequisite_statuses?: Record<string, string>;
   offered_in: any[];
   is_lab?: boolean;
+  level?: 'undergraduate' | 'graduate';
+  description_source?: string;
+  credits_source?: string;
 }
 
 export interface Faculty {
@@ -45,6 +51,13 @@ export interface Faculty {
   verified: boolean;
   citation_count?: number;
   publications_count?: number;
+  publication_count_on_profile?: number;
+  photo_url?: string;
+  status?: string;
+  research_summary?: string;
+  office?: string;
+  phone_or_ext?: string;
+  preferred_designation?: string;
 }
 
 export interface Publication {
@@ -80,6 +93,13 @@ export interface Program {
   duration_years?: number;
   course_count?: number;
   curriculum?: Record<string, any>;
+  level?: 'BS' | 'MS' | 'PhD';
+  description?: string;
+  description_source?: string;
+  source_url?: string;
+  specializations?: string[];
+  total_credit_hours?: number;
+  total_credit_hours_reported?: { credit_hours: number; source: string }[];
 }
 
 export interface GraphStats {

@@ -1,124 +1,102 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Building2, BookOpen, Users, GraduationCap, ChevronRight } from 'lucide-react';
-import { getUnits, getPrograms } from '../services/api';
-import { Unit, Program } from '../types';
-import Badge from '../components/ui/Badge';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
+import { getPrograms, getUnits } from '../services/api';
+import { PageHeader } from '../components/ui/Page';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
+import type { Program, Unit } from '../types';
+
+function headName(head: Unit['head']): string | null {
+  if (!head) return null;
+  return typeof head === 'string' ? head : `${head.name} (${head.title})`;
+}
 
 export const UnitsPage: React.FC = () => {
+  const [params] = useSearchParams();
+  const focus = params.get('unit');
   const [units, setUnits] = useState<Unit[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    Promise.all([getUnits(), getPrograms()])
+      .then(([u, p]) => {
+        setUnits(u);
+        setPrograms(p);
+      })
+      .catch((e) => setError(e.message || 'Could not load departments.'))
+      .finally(() => setLoading(false));
+  };
+  useEffect(load, []);
+
   useEffect(() => {
-    Promise.all([getUnits(), getPrograms().catch(() => [])])
-      .then(([uList, pList]) => {
-        setUnits(uList);
-        setPrograms(pList);
-      })
-      .catch((err) => {
-        setError(err.message || 'Failed to load academic units');
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+    if (!loading && focus) document.getElementById(`unit-${focus}`)?.scrollIntoView({ block: 'start' });
+  }, [loading, focus]);
+
+  // Faculties first, each followed by its departments
+  const ordered = [
+    ...units.filter((u) => !u.parent).flatMap((u) => [u, ...units.filter((d) => d.parent === u.id)]),
+    ...units.filter((u) => u.parent && !units.some((p) => p.id === u.parent)),
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="border-b border-slate-200/80 pb-5">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          <Building2 className="w-3.5 h-3.5 text-indigo-600" />
-          <span>Institutional Architecture</span>
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 mt-1">
-          Academic Faculties & Departments
-        </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          The 9 founding faculties, schools, and teaching departments comprising GIKI
-        </p>
-      </div>
-
+    <div>
+      <PageHeader
+        title="Departments"
+        description="GIKI's faculties and departments, with their programs, courses and people."
+      />
+      {error && <ErrorMessage message={error} onRetry={load} />}
       {loading ? (
-        <LoadingSpinner message="Loading faculties & departments..." />
-      ) : error ? (
-        <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+        <LoadingSpinner message="Loading departments…" />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {units.map((unit) => {
-            const unitPrograms = programs.filter(
-              (p) => p.unit_id === unit.id || p.unit_id === unit.code
-            );
-
+        <div className="space-y-4">
+          {ordered.map((u) => {
+            const unitPrograms = programs.filter((p) => (p.unit_id || (p as any).unit) === u.id);
+            const head = headName(u.head);
             return (
-              <div
-                key={unit.id}
-                className="card card-hover p-6 flex flex-col justify-between group"
+              <article
+                key={u.id}
+                id={`unit-${u.id}`}
+                className={`panel scroll-mt-20 ${u.parent ? 'sm:ml-8' : ''} ${focus === u.id ? 'ring-2 ring-accent-500' : ''}`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-xs font-extrabold uppercase text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-200/80">
-                      {unit.code || unit.short || unit.id}
-                    </span>
-                    <Badge variant="default" size="sm">
-                      {unit.type || 'Faculty'}
-                    </Badge>
-                  </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2 className="section-title">{u.name}</h2>
+                  <span className="text-sm text-slate-500">
+                    {u.short}
+                    {u.faculty_count ? ` · ${u.faculty_count} faculty` : ''}
+                  </span>
+                </div>
+                {head && <p className="mt-1 text-sm text-slate-600">{head}</p>}
+                {u.description && <p className="mt-3 text-slate-700 line-clamp-3">{u.description}</p>}
 
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-800 transition-colors">
-                    {unit.name}
-                  </h3>
+                {unitPrograms.length > 0 && (
+                  <p className="mt-3 text-sm text-slate-600">
+                    <span className="text-slate-500">Programs: </span>
+                    {unitPrograms.map((p, i) => (
+                      <React.Fragment key={p.id}>
+                        {i > 0 && ', '}
+                        <Link to={`/programs/${encodeURIComponent(p.id)}`} className="link">
+                          {p.name}
+                        </Link>
+                      </React.Fragment>
+                    ))}
+                  </p>
+                )}
 
-                  {unit.description && (
-                    <p className="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-3">
-                      {unit.description}
-                    </p>
-                  )}
-
-                  {/* Degree Programs under this unit */}
-                  {unitPrograms.length > 0 && (
-                    <div className="mt-4 pt-3 border-t border-slate-100">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                        Degree Programs ({unitPrograms.length})
-                      </span>
-                      <div className="flex flex-wrap gap-1">
-                        {unitPrograms.map((p) => (
-                          <Link
-                            key={p.id}
-                            to={`/programs/${p.id}`}
-                            className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/60"
-                          >
-                            {p.code}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
+                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  <Link to={`/courses?unit=${encodeURIComponent(u.id)}`} className="link">Courses</Link>
+                  <Link to={`/faculty?unit=${encodeURIComponent(u.id)}`} className="link">Faculty</Link>
+                  {u.website && (
+                    <a href={u.website} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
+                      giki.edu.pk <ExternalLink className="w-3 h-3" />
+                    </a>
                   )}
                 </div>
-
-                {/* Bottom Quick Links */}
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <Link
-                    to={`/courses?unit=${encodeURIComponent(unit.id)}`}
-                    className="font-medium text-slate-700 hover:text-indigo-700 flex items-center gap-1"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Courses</span>
-                  </Link>
-
-                  <Link
-                    to={`/faculty?unit=${encodeURIComponent(unit.id)}`}
-                    className="font-medium text-slate-700 hover:text-indigo-700 flex items-center gap-1"
-                  >
-                    <Users className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Faculty</span>
-                  </Link>
-                </div>
-              </div>
+              </article>
             );
           })}
         </div>

@@ -112,12 +112,14 @@ export async function getCourses(params?: {
   unit?: string;
   program_id?: string;
   is_lab?: boolean;
+  level?: 'undergraduate' | 'graduate';
   search?: string;
   skip?: number;
   limit?: number;
 }): Promise<{ items: Course[]; total: number; skip: number; limit: number }> {
   const query = new URLSearchParams();
   if (params?.unit) query.set('unit', params.unit);
+  if (params?.level) query.set('level', params.level);
   if (params?.program_id) query.set('program_id', params.program_id);
   if (params?.is_lab !== undefined) query.set('is_lab', params.is_lab.toString());
   if (params?.search) query.set('search', params.search);

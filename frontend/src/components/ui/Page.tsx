@@ -96,7 +96,7 @@ export const ShowMore: React.FC<{ shown: number; total: number; onMore: () => vo
 
 /** Plain select styled like the inputs. */
 export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ className = '', children, ...rest }) => (
-  <select {...rest} className={`input-field sm:w-auto pr-8 ${className}`}>
+  <select {...rest} className={`input-field sm:w-auto sm:max-w-[15rem] pr-8 truncate ${className}`}>
     {children}
   </select>
 );
