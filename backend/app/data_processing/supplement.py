@@ -50,11 +50,22 @@ def apply_supplement(
     raw_units: List[Dict[str, Any]],
     raw_courses: List[Dict[str, Any]],
     raw_programs: List[Dict[str, Any]],
+    raw_publications: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, int]:
     """Fill gaps and append new records in place. Returns merge statistics."""
-    stats = {"courses_filled": 0, "courses_added": 0, "units_filled": 0, "programs_filled": 0, "programs_added": 0}
+    stats = {"courses_filled": 0, "courses_added": 0, "units_filled": 0, "programs_filled": 0,
+             "programs_added": 0, "publications_added": 0}
     if not supplement:
         return stats
+
+    if raw_publications is not None:
+        existing = {(p.get("faculty_id"), (p.get("citation") or "").strip().lower()) for p in raw_publications}
+        for pub in supplement.get("new_publications") or []:
+            key = (pub.get("faculty_id"), (pub.get("citation") or "").strip().lower())
+            if pub.get("faculty_id") and pub.get("citation") and key not in existing:
+                raw_publications.append(dict(pub))
+                existing.add(key)
+                stats["publications_added"] += 1
 
     courses_by_code = {c.get("code"): c for c in raw_courses}
     for code, updates in (supplement.get("course_updates") or {}).items():

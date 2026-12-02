@@ -293,6 +293,87 @@ def find_dean(lines):
 
 
 # ---------------------------------------------------------------------------
+# Publications missed by the original profile parser
+# ---------------------------------------------------------------------------
+
+PUB_HEADING = re.compile(r"\bpublications?\b|\bjournal papers?\b|\bconference papers?\b|\bresearch papers?\b", re.I)
+YEAR = re.compile(r"\b(19[6-9]\d|20[0-3]\d)\b")
+DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>,;]+[^\s\"<>,;.)\]])")
+# A new heading: short, no year, not a citation
+NEXT_HEADING = re.compile(
+    r"^(courses?|teaching|projects?|patents?|awards?|honou?rs?|supervis|students?|professional|experience|"
+    r"memberships?|grants?|funding|contact|education|qualifications?|research interests?|biography|skills|"
+    r"administrative|services?|talks|invited|workshops?|editorial|reviewer)",
+    re.I,
+)
+
+
+def looks_like_citation(line: str) -> bool:
+    words = line.split()
+    if len(words) < 8 or not YEAR.search(line):
+        return False
+    signals = ("“" in line or '"' in line, " et al" in line.lower(), bool(DOI.search(line)),
+               bool(re.search(r"\b(journal|conference|proceedings|transactions|ieee|elsevier|springer|vol\.?|pp\.?|issn|isbn)\b", line, re.I)),
+               line.count(",") >= 3)
+    return sum(signals) >= 2
+
+
+def pub_type(heading: str, citation: str) -> str:
+    text = f"{heading} {citation}".lower()
+    if "conference" in heading.lower() or "proceedings" in text:
+        return "conference"
+    if "patent" in text:
+        return "patent"
+    if "book" in heading.lower() or "isbn" in text:
+        return "book_or_chapter"
+    if "journal" in text or "transactions" in text:
+        return "journal"
+    return "unspecified"
+
+
+def recover_publications(faculty_ids_without_pubs: set[str]) -> list[dict]:
+    """Citations listed under a publications heading on profile pages the original parser skipped."""
+    raw_path = ROOT / "raw" / "giki_scrape_raw.json"
+    if not raw_path.exists():
+        return []
+    raw = json.loads(raw_path.read_text())
+    found: list[dict] = []
+    for prof in raw.get("profiles", []):
+        fid = prof.get("slug")
+        if fid not in faculty_ids_without_pubs:
+            continue
+        lines = [l.strip() for l in (prof.get("body") or "").split("\n")]
+        heading, collecting, seen = "", False, set()
+        for line in lines:
+            if not line:
+                continue
+            if len(line) < 90 and PUB_HEADING.search(line) and not YEAR.search(line):
+                heading, collecting = line, True
+                continue
+            if not collecting:
+                continue
+            if len(line) < 60 and NEXT_HEADING.match(line):
+                collecting = False
+                continue
+            # Drop list markers: "1.", "•", "[12]", "[Y1][J31]", "[C13 ]"
+            text = re.sub(r"^\s*((\[[^\]]{1,8}\]\s*)+|\d+[.)]|[•●▪\-–*])\s*", "", line).strip()
+            if looks_like_citation(text) and text.lower() not in seen:
+                seen.add(text.lower())
+                years = [int(y) for y in YEAR.findall(text)]
+                doi = DOI.search(text)
+                found.append({
+                    "faculty_id": fid,
+                    "citation": text,
+                    "type": pub_type(heading, text),
+                    "section_heading": heading,
+                    "year": max(y for y in years if y <= 2027) if years else None,
+                    "doi": doi.group(1) if doi else None,
+                    "source": prof.get("url"),
+                })
+    return found
+
+
+# ---------------------------------------------------------------------------
 # Hand-checked page selections (each quote must appear on the cached page)
 # ---------------------------------------------------------------------------
 
@@ -556,6 +637,11 @@ def main() -> int:
                 entry["description"] = d
         entry["description_source"] = entry["source_url"] if entry.get("description") else None
 
+    seed_pubs = load_seed("publications.json", "publications")
+    faculty_seed = load_seed("faculty.json", "faculty")
+    with_pubs = {p["faculty_id"] for p in seed_pubs}
+    new_publications = recover_publications({f["id"] for f in faculty_seed if f["id"] not in with_pubs})
+
     supplement = {
         "meta": {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -569,6 +655,8 @@ def main() -> int:
                 "unit_updates": len(unit_updates),
                 "program_updates": sum(1 for v in program_updates.values() if set(v) - {"level"}),
                 "new_programs": len(new_programs),
+                "new_publications": len(new_publications),
+                "faculty_with_new_publications": len({p["faculty_id"] for p in new_publications}),
                 "conflicts": len(conflicts),
             },
         },
@@ -577,6 +665,7 @@ def main() -> int:
         "unit_updates": unit_updates,
         "program_updates": program_updates,
         "new_programs": new_programs,
+        "new_publications": new_publications,
         "conflicts": conflicts,
     }
     (OUT / "supplement.json").write_text(json.dumps(supplement, indent=1, ensure_ascii=False))

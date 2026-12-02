@@ -223,7 +223,7 @@ class TestAcademicAPI(unittest.TestCase):
         self.assertEqual(data["entity_counts"]["units"], 9)
         self.assertEqual(data["entity_counts"]["courses"], 994)  # 647 seed + 347 supplement
         self.assertEqual(data["entity_counts"]["faculty"], 181)
-        self.assertEqual(data["entity_counts"]["publications"], 2796)
+        self.assertEqual(data["entity_counts"]["publications"], 3017)
         self.assertEqual(data["entity_counts"]["research_areas"], 656)
         self.assertEqual(data["entity_counts"]["programs"], 36)  # 15 seed + 21 supplement
 
@@ -370,7 +370,7 @@ class TestAcademicAPI(unittest.TestCase):
         resp = self.client.get("/api/v1/publications?skip=0&limit=25")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertEqual(data["total"], 2796)
+        self.assertEqual(data["total"], 3017)
         self.assertEqual(len(data["items"]), 25)
 
         # Single lookup
@@ -413,8 +413,8 @@ class TestAcademicAPI(unittest.TestCase):
         stats_resp = self.client.get("/api/v1/graph/stats")
         self.assertEqual(stats_resp.status_code, 200)
         stats = stats_resp.json()
-        self.assertEqual(stats["total_nodes"], 6011)
-        self.assertEqual(stats["total_edges"], 7136)
+        self.assertEqual(stats["total_nodes"], 6232)
+        self.assertEqual(stats["total_edges"], 7357)
 
         # Subgraph
         sub_resp = self.client.get("/api/v1/graph/entity/course/CS101?depth=1")

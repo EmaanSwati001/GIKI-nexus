@@ -100,7 +100,7 @@ class DataPipeline:
         supplement = load_supplement(
             self.raw_dir / "supplement.json", settings.SEED_DATASET_DIR / "supplement.json"
         )
-        supplement_stats = apply_supplement(supplement, raw_units, raw_courses, raw_programs)
+        supplement_stats = apply_supplement(supplement, raw_units, raw_courses, raw_programs, raw_pubs)
 
         # 2. Process Units
         units = process_units(raw_units)

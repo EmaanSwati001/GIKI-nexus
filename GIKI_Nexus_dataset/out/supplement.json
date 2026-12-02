@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-01T11:04:40+00:00",
+  "generated_at": "2026-12-02T04:47:05+00:00",
   "sources": [
    "giki.edu.pk department and program pages",
    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf"
@@ -14,6 +14,8 @@
    "unit_updates": 9,
    "program_updates": 6,
    "new_programs": 21,
+   "new_publications": 221,
+   "faculty_with_new_publications": 11,
    "conflicts": 21
   }
  },
@@ -3658,6 +3660,1997 @@
    "evidence": "The MS degree in Interfaculty Engineering Management Program",
    "description": "The ongoing process of globalization has significantly influenced sustainability, health, and environmental protection. As a result, capital structures are increasingly in need of a new breed of managers who can handle management risks and enable organizations to meet their objectives. In response to this need, the Ghulam Ishaq Khan Institute of Engineering Sciences & Technology (GIKI) offers a Master’s in Engineering Management (MEM) degree program. This program is designed to help engineers and technologists develop strong planning, decision-making, and managerial skills while enhancing their technical knowledge.",
    "description_source": "https://giki.edu.pk/mgs/mgs-graduate/"
+  }
+ ],
+ "new_publications": [
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "Syeda Sana Bukhari, Aleena Khan, Khansa, Hammas Ullah, Shahab U. Ansari, Ali Turab Jafry, Automated blood group classification using a digital microfluidics chip and vision transformer-based image analysis, Biomedical Microdevices (2026) 28:41. https://doi.org/10.1007/s10544-026-00825-x",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2026,
+   "doi": "10.1007/s10544-026-00825-x",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "Syeda Sana Bukhari, Shahab U. Ansari, Khurram Khan Jadoon, Raja Hashim Ali, Artificial Intelligence-based phonocardiogram signal classification using segment-specific multi-domain features for cardiovascular and arterial disease, Engineering Applications of Artificial Intelligence, Volume 161, Part C, 2025, 112280, ISSN 0952-1976. https://doi.org/10.1016/j.engappai.2025.112280",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2025,
+   "doi": "10.1016/j.engappai.2025.112280",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "R. Saeed, S. U. Ansari et al., “Multi-Pathway 3D CNN With Conditional Random Field for Automated Segmentation of Multiple Sclerosis Lesions in MRI,” in IEEE Access, vol. 13, pp. 62154-62164, 2025, doi: 10.1109/ACCESS.2025.3556885.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2025,
+   "doi": "10.1109/ACCESS.2025.3556885",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "Ahmad, S., Ansari, S.U., Haider, U. et al. Confusion matrix-based modularity induction into pretrained CNN. Multimed Tools Appl (2022). https://doi.org/10.1007/s11042-022-12331-2",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2022,
+   "doi": "10.1007/s11042-022-12331-2",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "Waqas Ahmed, Shahab Ansari, Muhammad Hanif, and Akhtar Khalil. PCA driven mixed filter pruning for efficient convNets. Plos One, 2022. https://doi.org/10.1371/journal.pone.0262386",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2022,
+   "doi": "10.1371/journal.pone.0262386",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "Ullah, Faizad, Shahab U. Ansari, Muhammad Hanif, Mohamed A. Ayari, Muhammad E.H. Chowdhury, Amith A. Khandakar, and Muhammad S. Khan 2021. “Brain MR Image Enhancement for Tumor Segmentation Using 3D U-Net” Sensors21, no. 22: 7528. https://doi.org/10.3390/s21227528",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2021,
+   "doi": "10.3390/s21227528",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "Fatima Ali, Babar Hassan, Huzaifa Ahmad, Zahra Hoodbhoy, Zainab Bhuriwala, Muhammad Hanif, S. U Ansari, Devyani Chodhury, “Detection of Subclinical Rheumatic Heart Disease in Children using a Deep Learning Algorithm on Digital Stethoscope: A Study Protocol,” BMJ 2021.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, Kamran Javed, Saeed Mian Qiasar, Rashid Jilani and Usman Haider, “Multiple Sclerosis Lesion Segmentation in Brain MRI using Inception Modules Embedded in Convolutional Neural Networks,” Journal of Healthcare Engineering, 2021",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "N. Ali, S. U. Ansari, Z. Halim, R. H. Ali, M. F. Khan and M. Khan, “Breast Cancer Classification and Proof of Key Aritificial Neural Network Terminologies”, 2019 13th International Conference on Mathematics, Actuarial Science, Computer Science and Statistics (MACS), 2019.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "M. Hussain, S. U. Ansari, T. Manzoor, A. Ahmad, K. I. Khan, “Performance Analysis of Parallel Stabilized Mixed Galerkin Method for Three-Dimensional Transient Darcy Flow using Mesh Reordering Techniques,” Journal of Petroleum Science and Engineering, 2019",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, A. Rashid, S. Mazhar, S. M. Ahmad, “Numerical Solution and Analysis of Three-Dimensional Transient Darcy Flow,” Transport in Porous Media, 20-March, 2018. DOI:10.1007/s11242-018-1041-2.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2018,
+   "doi": "10.1007/s11242-018-1041-2",
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, A. Rashid, S. M. Ahmad, S. Mazhar, and K. J. Siddiqui, “Validating Numerical Solution of Transient Darcy Flow using Stabilized Mixed Finite Element Method,” Simulation: Transactions of the Society for Modeling and Simulation International, 2017.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, S. Mazhar, T. Manzoor, K. J. Siddiqui, M. Abid and H. Jamal, “Mesh Partitioning and Efficient Equation Solving Techniques by Distributed Finite Element Methods: A Survey,” Archives of Computational Methods in Engineering, 2017.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, S. M. Ahmad, A. Rashid and S. Mazhar, “Stabilized Mixed Finite Element Method for Transient Darcy Flow,” Transactions of the Canadian Society for Mechanical Engineering, 41(1):85-97, 2017.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, S. Mazhar, A. Rashid and S. M. Ahmad, “Parallel Stabilized Mixed Galerkin Method for Three-Dimensional Darcy Flow,” NSEC, Islamabad, 2015.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, S. Mazhar, A. Rashid and S. M. Ahmad, “Three-Dimensional Stabilized Mixed Galerkin Method for Darcy Flow,” FIT, Islamabad, July, 2015.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, M. Hussain, S. Mazhar, A. Rashid and S. M. Ahmad, “Stabilized Mixed Galerkin Method for Transient Analysis of Darcy Flow,” ICMSAO, Istanbul, Turkey, May, 2015.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "F. Waqar, H. Qureshi, M. Hussain, S. U. Ansari, “Texture Classification using Discriminant Wavelet Packet Sub-bands and Support Vector Machines”, WEC, 2013.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "M. Abid, A. Khan, S. U. Ansari. Selection of optimum girders (rolled section) for overhead cranes using finite element analysis. 9th International Conference on Fracture & Strength of Solids, Jeju, Korea. Pp. 1-5, 2013.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "N. Harte, S. U. Ansari and I. Bruce, “Exploiting voicing cues for contrast enhanced frequency shaping of speech for impaired listeners,” in Proceedings of 31st IEEE ICASSP, 2006.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2006,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, N. Harte and I. Bruce, “Efficiently combining improved contrast-enhancing frequency shaping and multiband compression to enhance speech intelligibility in hearing aids,” LOAN Meeting, 2005.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2005,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "S. U. Ansari, H. Bajaj, K. Mustafa and I. Bruce, “Time efficient contrast-enhancing frequency shaping and multiband compression in hearing aids,” Abstracts of the IHCON, 2004.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2004,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "engr-dr-shahabuddin-ansari",
+   "citation": "I. Bruce, S. U. Ansari, H. Bajaj and K. Mustafa, “Multiband compression and contrast-enhancing frequency shaping in hearing aids,” in Proceedings of the 2004 Annual Conference of the Canadian Acoustical Association, 2004.",
+   "type": "conference",
+   "section_heading": "Journal Publications & Conferences",
+   "year": 2004,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-shahabuddin-ansari/"
+  },
+  {
+   "faculty_id": "qaiser-abbas",
+   "citation": "Q. Abbas, B. Golman, and P. Skrzypacz, “Modeling and numerical analysis for cylindrical flow-through catalytic membrane reactor with power-law reaction kinetics: Revealing dead-core phenomena,” Chem. Eng. Sci., vol. 297, p. 120283, Sep. 2024, doi: 10.1016/j.ces.2024.120283.",
+   "type": "unspecified",
+   "section_heading": "List of Publications",
+   "year": 2024,
+   "doi": "10.1016/j.ces.2024.120283",
+   "source": "https://giki.edu.pk/personnel/qaiser-abbas/"
+  },
+  {
+   "faculty_id": "qaiser-abbas",
+   "citation": "Skrzypacz, Q. Abbas, S. Szafert, V. Andreev, A. Amirali, and B. Golman, “Avoidance of Dead-Zone Formation in Flow-through Catalytic Membrane Reactor,” Eng. Sci., vol. 36, p. 1646, Jul. 2025, doi: 10.30919/es1646.",
+   "type": "unspecified",
+   "section_heading": "List of Publications",
+   "year": 2025,
+   "doi": "10.30919/es1646",
+   "source": "https://giki.edu.pk/personnel/qaiser-abbas/"
+  },
+  {
+   "faculty_id": "dr-muhammad-waqas",
+   "citation": "M. Waqas, A. Marin, and L. Maccari, “Finite capacity multi-server job systems: A simulation study,” in Proc. 38th European Conference on Modelling and Simulation (ECMS), Krakow, Poland, June 2024.",
+   "type": "unspecified",
+   "section_heading": "Research and Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-waqas/"
+  },
+  {
+   "faculty_id": "dr-muhammad-waqas",
+   "citation": "S. Akbar, R. Li, M. Waqas, and A. Jan, “Server temperature prediction using deep neural networks to assist thermal-aware scheduling,” Sustainable Computing: Informatics and Systems, Elsevier, vol. 36, 2022, doi: https://doi.org/10.1016/j.suscom.2022.100809.",
+   "type": "unspecified",
+   "section_heading": "Research and Publications",
+   "year": 2022,
+   "doi": "10.1016/j.suscom.2022.100809",
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-waqas/"
+  },
+  {
+   "faculty_id": "dr-muhammad-waqas",
+   "citation": "M. Waqas, S. UrRehman, and S. Akbar, “Convergence time analysis of OSPF routing protocol using social network metrics,” Future Generation Computer Systems, Elsevier, vol. 94, pp. 62–71, 2019, https://doi.org/10.1016/j.future.2018.11.003",
+   "type": "unspecified",
+   "section_heading": "Research and Publications",
+   "year": 2019,
+   "doi": "10.1016/j.future.2018.11.003",
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-waqas/"
+  },
+  {
+   "faculty_id": "dr-muhammad-salman",
+   "citation": "M. Salman, N. Dao, U. Lee, and Y. Noh. CSI:DeSpy: Enabling Effortless Spy Camera Detection via Passive Sensing of User Activities and Bitrate Variations. Published in proceedings of the ACM on Interactive, Mobile, Wearable andUbiquitous Technologies (2022).",
+   "type": "conference",
+   "section_heading": "Journal Publications (First Author: 5, *Corresponding Author: 3, Co-author: 4)",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-salman/"
+  },
+  {
+   "faculty_id": "dr-muhammad-salman",
+   "citation": "M. Salman, J. Son, D. Choi, U. Lee and Y. Noh. DARCAS: Dynamic Association Regulator Considering Airtime over SDN-enabled Framework. Published in IEEE Internet of Things Journal (2022).",
+   "type": "journal",
+   "section_heading": "Journal Publications (First Author: 5, *Corresponding Author: 3, Co-author: 4)",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-salman/"
+  },
+  {
+   "faculty_id": "dr-muhammad-salman",
+   "citation": "L.A. Caceres-Najarro, I. Song, S. Tomic, M. Salman, Y. Noh and K. Kim. Evolutionary Tracking Algorithm based on Combined Received Signal Strength and Angle of Arrival Measurements in Wireless Sensor Networks. Published in IEEE Sensors (2023).",
+   "type": "journal",
+   "section_heading": "Journal Publications (First Author: 5, *Corresponding Author: 3, Co-author: 4)",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-salman/"
+  },
+  {
+   "faculty_id": "dr-muhammad-salman",
+   "citation": "M. Salman, T. Lee, A. Hassan, M. Yasin, K. Khurshid, Y. Noh. JamBIT: RL-Based Framework for Disrupting Adversarial Information in Battlefields. Published in Elsevier Ad Hoc Networks (2025).",
+   "type": "journal",
+   "section_heading": "Journal Publications (First Author: 5, *Corresponding Author: 3, Co-author: 4)",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-salman/"
+  },
+  {
+   "faculty_id": "dr-muhammad-salman",
+   "citation": "LAC Najarro, J. Jung, Y. Lee, S. Yoo, Salman*, J. Kim, G. Lee, and Y. Noh. Towards Energy Independence at KENTECH: A Comprehensive Microgrid Implementation Roadmap. Published in Elsevier Heliyon Journal (2024).",
+   "type": "journal",
+   "section_heading": "Journal Publications (First Author: 5, *Corresponding Author: 3, Co-author: 4)",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-salman/"
+  },
+  {
+   "faculty_id": "dr-muhammad-salman",
+   "citation": "LAC Najarro, I. Song, Salman*, Multi-Population Differential Evolution for RSS based Cooperative Localization in Wireless Sensor Networks with Limited Communication Range. Published in IEEE Sensors (2026).",
+   "type": "journal",
+   "section_heading": "Journal Publications (First Author: 5, *Corresponding Author: 3, Co-author: 4)",
+   "year": 2026,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-muhammad-salman/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "M. Akbar, R. Ullah and S. Alam, “Aging of Silicone Rubber-based Composite Insulators under Multi-Stressed Conditions: An overview”, Materials Research Express (MRX), Vol. 6, No. 10, 102003, IOP Publishing, 2019. https://doi.org/10.1088/2053-1591/ab3f0d",
+   "type": "unspecified",
+   "section_heading": "List Of Publications",
+   "year": 2019,
+   "doi": "10.1088/2053-1591/ab3f0d",
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Alam, Y. V. Serdyuk and S. M. Gubanski, “Field-dependent electric conductivities of silicone rubbers deduced from measured currents and surface potential decay characteristics”, Published (Vol. 24, No. 1, pp. 54-62, 2019) Open Access in International Journal of Polymer Analysis and Characterization (IJPAC), Taylor and Francis Group, 2019. The library of Chalmers University of Technology approved & provided the Gold Open Access funding for this journal paper. https://doi.org/10.1080/1023666X.2018.1516369",
+   "type": "journal",
+   "section_heading": "List Of Publications",
+   "year": 2019,
+   "doi": "10.1080/1023666X.2018.1516369",
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Alam, Y. V. Serdyuk and S. M. Gubanski, “Effect of interfaces on surface potential decay on double layered HTV silicone rubber samples”, IEEE International Conference on Dielectrics (IEEE ICD), July 3-7, 2016, Montpellier, France, paper 85828. https://ieeexplore.ieee.org/document/7547606",
+   "type": "unspecified",
+   "section_heading": "List Of Publications",
+   "year": 2016,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Alam, Y. V. Serdyuk and S. M. Gubanski, “Potential decay on silicone rubber surfaces affected by bulk and surface conductivities”, IEEE, Transactions on Dielectrics and Electrical Insulation., Vol. 22, No. 2, pp. 970-978, 2015. https://ieeexplore.ieee.org/document/7076798",
+   "type": "journal",
+   "section_heading": "List Of Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Alam, Y. V. Serdyuk and S. M. Gubanski, “Contribution of gas neutralization to the potential decay on silicon rubber surfaces at different ambient pressures”, IEEE International Conference on High Voltage Engineering and Applications (IEEE ICHVE 2014), September 8-11, 2014, Poznan, Poland, paper B-2-4, pp. 1-4, 2014. https://ieeexplore.ieee.org/document/7035427",
+   "type": "unspecified",
+   "section_heading": "List Of Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Alam, Y. V. Serdyuk and S. M. Gubanski, “Surface potential decay on silicon rubber samples at reduced gas pressure”, Proceedings of 23rd Nordic Insulation Symposium, Trondheim, Norway, pp. 19-22, 2013. https://doi.org/10.5324/nordis.v0i23.2448",
+   "type": "conference",
+   "section_heading": "List Of Publications",
+   "year": 2013,
+   "doi": "10.5324/nordis.v0i23.2448",
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Kumara, I. R. Hoque, S. Alam, Y. V. Serdyuk and S. M. Gubanski, “Surface charges on cylindrical polymeric insulators”, IEEE Transactions on Dielectrics and Electrical Insulation, Vol. 19, No. 3, pp. 1076-1083, 2012. https://ieeexplore.ieee.org/document/6215115",
+   "type": "journal",
+   "section_heading": "List Of Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-shahid-alam",
+   "citation": "S. Kumara, S. Alam, I. R. Hoque, Y. V. Serdyuk and S. M. Gubanski, “DC flashover characteristics of a polymeric insulator in presence of surface charges”, IEEE Transactions on Dielectrics and Electrical Insulation, Vol. 19, No. 3, pp. 1084-1090, 2012. https://ieeexplore.ieee.org/document/6215116",
+   "type": "journal",
+   "section_heading": "List Of Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-shahid-alam/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Sher, Hadeed Ahmed, Syed Arslan Abbas Rizvi, Ali Faisal Murtaza, Taqi Ahmad Cheema, and Talal Alharbi. “From Design to Decommissioning: Life Cycle Fault Identification, Classification, and Mitigation Framework for Solar Photovoltaic Power Plants.” IET Renewable Power Generation 20, no. 1 (2026)",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2026,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahmad, Hilal, Taqi Ahmad Cheema, Hadeed Ahmed Sher, Shoukat Khan, and Cheol Woo Park. “Integrated systems approach for green hydrogen production: Electrolysis of thermo-electrically condensed atmospheric water.” International Journal of Hydrogen Energy 244 (2026)",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2026,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Arif, Amna, Ali Faisal Murtaza, Hadeed Ahmed Sher, Abdullrehman Al-Shamma’a, and Hassan M. Hussein Farh. “Fault Detection in Photovoltaic System Through Machine Learning Methods.” IEEE Access (2026).",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2026,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hussain, Afaq, Ali Faisal Murtaza, Hadeed Ahmed Sher, and Talal Alharbi. “A Fault-Tolerant Power Processing Architecture for Resilient LVDC Networks with Integrated Photovoltaics.” IEEE Transactions on Sustainable Energy (2026).",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2026,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Murtaza, Ali Faisal, Hadeed Ahmed Sher, Abdulhakeem Alsaleem, and Abdulrahman Alduraibi. “Design and analysis of series LC network based high gain boost converter.” Energy Reports 13 (2025): 3700-3711.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Murtaza, Ali Faisal, Afaq Hussain, Hadeed Ahmed Sher, Abdulhakeem Alsaleem, and Filippo Spertino. “A simple integration architecture of photovoltaic plant for consumer electronics in lvdc systems.” IEEE Transactions on Consumer Electronics 71, no. 2 (2025): 2689-2701.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Murtaza, Ali Faisal, Muhammad Hanan Azam, Abdulrahman Alsafrani, and Hadeed Ahmed Sher. “A unique architecture of photovoltaic system for flexible power control of LVDC homes.” Energy Reports 13 (2025): 2531-2544.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahmad, Hilal, Taqi Ahmad Cheema, Hadeed Ahmed Sher, and Cheol Woo Park. “Green hydrogen production from thermoelectric condensation of ambient moist air.” International Journal of Hydrogen Energy (2024), Impact Factor 8.1 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Chauhdary, Sohaib Tahir, Faisal Mumtaz, Hadeed Ahmed Sher, Sulaiman Z. Almutairi, Ali S. Aljumah, Ali Faisal Muratza, and Mohammed H. Alqahtani. “Particle Filter-based Passive Islanding Detection Scheme for Renewable Energy Penetrated Distribution Systems.” IEEE Access (2024), Impact Factor 3.4 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Khan, Hamid, Hadeed Ahmed Sher, Afaq Hussain, Abdullah M. Noman, Ali Faisal Murtaza, and Kareem M. AboRas. “Improved RCC-Based MPPT Strategy for Enhanced Solar Energy Harvesting in Shaded Environments.” IEEE Access (2024), Impact Factor 3.4 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Murtaza, Ali Faisal, Hadeed Ahmed Sher, Talal Alharbi, and Filippo Spertino. “A Single Sensor based Detection Mechanism for LL/LG faults of PV array.” IEEE Transactions on Instrumentation and Measurement (2024), Impact Factor 5.6 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Gull, Muhammad Naveed, Taqi Ahmad Cheema, Abid Imran, Naeem Uz Zaman, Hadeed Ahmed Sher, and Cheol Woo Park. “Multiphysics performance evaluation of thermoelectric generator arrays.” Applied Thermal Engineering 249 (2024): 123348.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Chauhdary, Sohaib Tahir, Mazhar Hussain Baloch, Mohammed Alqahtani, Hadeed Ahmed Sher, Sulaiman Z. Almutairi, Ali Faisal Muratza, and Ali Aljumah. “Fast Passive Anti-Islanding Strategy for AC Microgrids using Cubature Kalman Filtering Algorithm.” IEEE Access (2024), Impact Factor 3.4 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Mumtaz, Faisal, Taha Saeed Khan, Mohammed Alqahtani, Hadeed Ahmed Sher, Ali S. Aljumah, and Sulaiman Z. Almutairi. “Ultra High-Speed Fault Diagnosis Scheme for DC Distribution Systems based on Discrete Median filter and Mathematical Morphology.” IEEE Access (2024), Impact Factor 3.4 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Khan, M. Usman, Ali Faisal Murtaza, Abdullah M. Noman, Hadeed Ahmed Sher, and Maria Zafar. “State-Space Modeling, Design, and Analysis of the DC-DC Converters for PV Application: A Review.” Sustainability 16, no. 1 (2023), Impact Factor 3.3 and ISI Indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Nadeem, A, Ahmed Sher, H, Faisal Murtaza, A, Ahmed, N. An improved 0.8 Voc model-based global maximum power point tracking algorithm for photovoltaic system. Int. J Circuit Theory and Applications. 2023; 1-21. Impact Factor 2.3 and ISI indexed doi:10.1002/cta.3869",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": "10.1002/cta.3869",
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Noman, Abdullah M., Hamed Khan, Hadeed Ahmed Sher, Sulaiman Z. Almutairi, Mohammed H. Alqahtani, and Ali S. Aljumah. “Scaled Conjugate Gradient Artificial Neural Network-Based Ripple Current Correlation MPPT Algorithms for PV System.” Int. J Photoenergy (2023), Impact Factor 3.2 and ISI indexed.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Murtaza, Ali Faisal, and Hadeed Ahmed Sher. “A Reconfiguration Circuit to Boost the Output Power of a Partially Shaded PV String.” Energies 16, no. 2 (2023) Impact Factor 3.2 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Nadeem, Ahsan, Hadeed Ahmed Sher, Ali Faisal Murtaza, Nisar Ahmed, and Ahmed Al-Durra. “An improved sliding mode control–based GMPPT algorithm for photovoltaic system.” Transactions of the Institute of Measurement and Control (2023) Impact Factor 2.146 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Muhammad Zakir, Ammar Arshad, Hadeed Ahmed Sher, Ahmad Al-Durra “Design and Implementation of A Fault Detection Method for a PV-Fed DC-Microgrid with Power Control Mechanism” IET Electric Power Applications, 2022, Impact Factor 2.568 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali Faisal Murtaza, Hadeed A. Sher, Usman Fahad, Ali Nasir, Filippo Spertino “Efficient MPP Tracking of Photovoltaic (PV) Array through Modified Boost Converter with Simple SMC Voltage Regulator” IEEE Transactions on Sustainable Energy, Volume13, Issue 3. July 2022. Impact Factor 8.31 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Rehman, H., Murtaza, A.F., Sher, H.A., Noman, A.M., Al-Shamma’a, A.A., Alkuhayli, A. and Spertino, F., “Neighboring-Pixel-Based Maximum Power Point Tracking Algorithm for Partially Shaded Photovoltaic (PV) Systems” Electronics, 11(3), p.359. January 2022, Impact Factor 2.397 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Khan, M. U., Hasan, K. M., Murtaza, A. F., Usman, H. M., Sher, H. A. “A Robust MPPT Control Based on Double Ended Forward Converter Architecture” CMC-Computers, Materials & Continua, Volume 70 No.1, January 2022, Impact Factor 3.772 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Muhammad Zakir, Hadeed A. Sher, Ammar Arshad, Matti Lehtonen “A Fault Detection,Localization, and Categorization Method for PV Fed DC-Microgrid with Power-Sharing Management among the Nano-Grids” International Journal of Electrical Power and Energy Systems Volume137, May. 2022. Impact Factor 4.63 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali Faisal Murtaza, Hadeed A. Sher, Filippo Spertino, et.al.,“A Novel MPPT Technique Based on Mutual Coordination between Two PV Modules/Arrays ” Energies, Vol. 14, Issue 21, 2021. Impact Factor 3.004 and ISI indexed and Energy Systems, 2021. Impact Factor 4.630 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Usman Rafiq,Ali Faisal Murtaza, Hadeed A. Sher, Dario Gandini “Design and Analysis of a Novel High-Gain DC-DC Boost Converter with Low Component Count” Electronics, Vol. 10, Issue 15, 2021. Impact Factor 2.397 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahsan Mehmood, Hadeed A. Sher, Ali F Murtaza, Kamal Al-Haddad “A Diode Based Fault Detection, Classification and Localization Method for Photovoltaic Array” IEEE Transactions on Instrumentation and Measurement, Vol 70, 2021. Impact Factor 3.658 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Muhammad Adeel, Ahmad Kamal Hassan, Hadeed A. Sher, Ali Faisal Murtaza “A Grade Point Average Assessment of Analytical and Numerical Methods for Parameter Extraction of a Practical PV Device” Renewable and Sustainable Energy Reviews, Vol 142, May 2021. Impact Factor 12.11 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahsan Mehmood, Hadeed A. Sher, Ali F Murtaza, Kamal Al-Haddad “Fault Detection, Classification and Localization Algorithm for Photovoltaic Array” IEEE Transactions on Energy Conversion, Vol 36, Issue 4, 2021. Impact Factor 4.614 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali F Murtaza, Hadeed A. Sher, Kamal Al-Haddad, Flippo Spertino “Module Level Electronic Circuit based PV array for Identification and Reconfiguration of Bypass Modules” IEEE Transactions on Energy Conversion, Vol 36,Issue 1, March 2021. Impact Factor 4.501 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Daud Sibtain,Ali F. Murtaza,Naveed Ahmed, Hadeed A. Sher, Muhammad Majid Gulzar “ Multi Control Adaptive Fractional Order PID Control Approach for PV/Wind Connected Grid system” International Transactions on Electrical Energy Systems Accepted for Publication, 2021 Impact Factor 1.692 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahsan Nadeem, Hadeed A. Sher, Ali F Murtaza, Nisar Ahmed “Online sensorless estimator for PV open circuit voltage and short circuit current” Solar Energy Vol 213, January 2021 Impact Factor 4.608 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Fahad Khan, Ali F Murtaza, Hadeed A. Sher, Kamal Al-Haddad, Faisal Mustafa “Cabling Constraints in PV Array Architecture: Design, Mathematical Model and Cost Analysis” IEEE Access, 2020 Impact Factor 4.728 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Afaq Hussain, Hadeed A. Sher, Ali F Murtaza, Alireza Javedi, Kamal Al-Haddad “Transformerless three Phase Variable Output Voltage DC/AC Standalone Power Converter Using Modified Restrictive Control Set Model Predictive Control” IEEE Journal on Emerging and Selected Topics in Power Electronics, Vol.8 Issue 4, December 2020. Impact Factor 4.728 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Afaq Hussain, Hadeed A. Sher, Ali F Murtaza, Kamal Al-Haddad “A Novel Sensor-Less Current Technique for Photovoltaic System Using DC Transformer Model based Model Predictive Control” International Journal of Electrical Power and Energy Systems, Volume 122, Nov. 2020. Impact Factor 4.418 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali F Murtaza, Mohsin Bilal, R Ahmad, Hadeed A. Sher “A Circuit Analysis based Fault Finding Algorithm for Photovoltaic Array under L-L/L-G Faults” IEEE Journal on Emerging and Selected Topics in Power Electronics, Vol. 8, Issue 3, September 2020. Impact Factor 4.728 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahsan Nadeem, Hadeed A. Sher, Ali F Murtaza “An online fractional open circuit voltage maximum output power algorithm for photovoltaic modules” IET Renewable Power Generation, Vol.14, Issue 2, February 2020 Impact Factor 3.605 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Afaq Hussain, Hadeed A. Sher, Ali F Murtaza, Kamal Al-Haddad “Improved Restricted Control Set Model Predictive Control (iRCS-MPC) based Maximum Power Point Tracking Of Photovoltaic Module” IEEE Access, Volume 7, October 2019. Impact Factor 4.098 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "R Ahmad, Ali F Murtaza, Hadeed A. Sher, “Power tracking techniques for efficient operation of photovoltaic array in solar applications – A review” Renewable and Sustainable Energy Reviews, Volume 101, March 2019. Impact Factor 12.11 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh, and Kamal Al-Haddad “An Efficient and Cost Effective Hybrid MPPT Method for a Photovoltaic Flyback Micro-Inverter” IEEE Trans. on Sustainable Energy, Vol.9, Issue 3, July 2018. Impact Factor 6.235 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Arslan Abbas Rizvi, Khaled E Addoweesh, Kamal Al-Haddad “A Single Stage Stand-Alone Photovoltaic Energy System (SAPES) with High Tracking Efficiency” IEEE Trans. on Sustainable Energy, Vol.8, Issue 2, April 2017. Impact Factor 4.909 and ISI indexed https://bit.ly/2OvOGfh",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh, Zorays Khalid and Yasin Khan “Theoretical and Experimental Analysis of Inverter Fed Induction Motor system under DC link Capacitor Failure” Journal of King Saud University: Engineering Sciences, Vol. 29, Issue 2, April 2017.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "R Ahmad, Ali F Murtaza, Hadeed A. Sher, Umar Tabrez Shami, Saheed Olalekan “An analytical approach to study partial shading effects on PV array supported by literature” Renewable and Sustainable Energy Reviews, Volume 74, March 2017. Impact Factor 8.050 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh, Yasin Khan “Effect of short circuited DC link capacitor of an AC-DC-AC inverter on the performance of induction motor” Journal of King Saud University: Engineering Sciences, Vol. 28, Issue 2, July 2016.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2016,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F Murtaza, Abdullah Noman, Khaled E Addoweesh, Kamal Al-Haddad and Chiaberge M. “A new Sensorless hybrid MPPT algorithm based on Fractional Short Circuit Current Measurement and P&O MPPT ” IEEE Trans. on Sustainable Energy, Vol.6, Issue 4, October 2015.Impact Factor 4.909 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F Murtaza,Khaled E Addoweesh, Chiaberge M. “Pakistan’s progress in solar PV based energy generation” Renewable and Sustainable Energy Reviews, Vol. 47, July 2015. Impact Factor 8.050 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F Murtaza, Abdullah Noman, Khaled E Addoweesh, Chiaberge M. “An intelligent control strategy of fractional short circuit current MPPT technique for PV applications” Journal of Renewable and Sustainable Energy, Vol.7 Issue 1, January, 2015 Impact Factor 1.135 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh “Micro-Inverters – A promising solutions in solar photovoltaic” Energy for Sustainable Development, Vol. 16 Issue 4, December, 2012 ISSN 0973-0826 Impact Factor 2.36 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh “Power storage options for hybrid electric vehicles – A survey” Journal of Renewable and Sustainable Energy, Vol. 4 Issue 5, September, 2012 Online ISSN 1941-7012 Impact Factor 2.790 and ISI indexed",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahmed, Fayaz, Hadeed Ahmed Sher “Modeling and Control of Boost Converter: Switched, Averaged, and State-Space Comparison.” In 2024 International Conference on Engineering & Computing Technologies (ICECT), pp. 1-6. IEEE, 2024.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Bhatti, Abdur Rafay, Hasnain Lakhair, Hadeed Ahmed Sher, and Taqi Ahmed Cheema. “Portable Solar-Station with Integrated Battery Management and Load Monitoring System.” In MATEC Web of Conferences, vol. 398, p. 01025. EDP Sciences, 2024.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Muhammad Adeel, Hadeed A. Sher, A. K. Hassan “A MATLAB Toolbox for the Extraction of PV Module Parameters Using Optimization Algorithms” In 25th International Multi Topic Conference (INMIC-2023), November 17-18, 2023, Lahore, Pakistan.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Murtaza, Ali Faisal, and Hadeed Ahmed Sher. “A Series Resonant Network based Boost Converter” In 2023 International Conference on Emerging Power Technologies (ICEPT), May 6-7. 2023 Topi, Pakistan.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Muhammad Adeel, Hadeed A. Sher, A. K. Hassan and K. Al-Haddad, “Comparative Analysis of PV Parameter Extraction Algorithms,” IECON 2022 – 48th Annual Conference of the IEEE Industrial Electronics Society, Brussels, Belgium, Oct 17-20, 2022",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Muhammad Zakir, Ammar Arshad, Hadeed A. Sher and Matti Lehtonen “An Optimal Power Management System Based on Load Demand and Resources Availability for PV Fed DC-Microgrid with Power-Sharing among Multiple Nanogrids” IEEE PES Innovative Smart Grid Technologies Conference Europe (ISGT Europe), Helsinki, Finland, Oct 18-21, 2021",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ahsan Nadeem, Hadeed A. Sher, Ali Faisal Murtaza, Nisar Ahmed “An online fractional open-circuit voltage maximum power point tracking (MPPT) algorithm based on sliding mode control” IEEE Symposium on Recent Advances in Electrical Engineering and Computer Science (RAEE&CS 2020), Islamabad, Pakistan, 20-22 October, 2020",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Waseem, M., Feng, Y., Qiu, Y., Sun, C. and Hadeed A. Sher “Improved vector current control for grid side converter in PMSG wind turbine with fault tolerance capability” 8th Renewable Power Generation Conference,RPG 2019, Shanghai, China, Oct.24-25, 2019",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Afaq Hussain, Hadeed A. Sher, Ali F Murtaza, and Kamal Al-Haddad “Revised Perturb and Observe Approach for Maximum Power Point Tracking of Photovoltaic Module Using Finite Control Set Model Predictive Control” The 28th IEEE International Symposium on Industrial Electronics, ISIE 2019, Vancouver, BC, Canada June 12-14, 2019",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Afaq Hussain, Hadeed A. Sher, Ali F Murtaza, and Kamal Al-Haddad “Improved Voltage Controlled Three Phase Voltage Source Inverter Using Model Predictive Control for Standalone System” The 44th Annual Conference of the IEEE Industrial Electronics Society, IECON 2018, Washington DC, USA October.21-23 2018",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Arslan Abbas Rizvi, Hadeed Ahmed Sher, Khaled E Addoweesh, Abderrehman Al-Leithy, Hany Al-Ansari, Kamal Al-Haddad “Simulation of sun tracking system for point focus fresnel collector” Industrial Electronics (ISIE), 2017 IEEE 26th International Symposium on, Edinburgh, UK, June 19-21, 2017",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F. Murtaza and Kamal Al-Haddad “A Hybrid Maximum Power Point Tracking Method for Photovoltaic Applications with Reduced Offline Measurements” 18th Annual International Conference on Industrial Technology, ICIT 2017, Toronto, Canada, March 22-25, 2017",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh, and Kamal Al-Haddad “Performance Enhancement of a Flyback Photovoltaic Inverter using Hybrid Maximum Power Point Tracking” The 41st Annual Conference of the IEEE Industrial Electronics Society, IECON 2015 IEEE,pp.5369- 5373, Yokohama, Japan November 09-11 2015",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F. Murtaza, Khaled E Addoweesh, Kamal Al-Haddad and Chiaberge M. “A New Irradiance Sensorless Hybrid MPPT Technique for Photovoltaic Power Plants” The 40th Annual Conference of the IEEE Industrial Electronics Society, IECON 2014 IEEE, pp.1-5, Dallas, USA October 29-Nov 01, 2014",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F. Murtaza, Khaled E Addoweesh and Chiaberge M. “A two-stage Hybrid Maximum Power Point Tracking Technique for Photovoltaic Applications” PES General Meeting — Conference and Exposition, 2014 IEEE,pp.1-5, Washington DC, USA July 27-31 2014",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali F. Murtaza, Hadeed A. Sher, Chiaberge M. and Khaled E Addoweesh “Comparative Analysis of Maximum Power Point Tracking Techniques for PV applications” Proc. of the 16th International Multitopic conference, (INMIC, 2013), UET, Lahore, Pakistan, 19-20 December 2013",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali F. Murtaza, Hadeed A. Sher, Chiaberge M. and Khaled E Addoweesh “Optimization of P&O MPPT for Distributed PV System” Proc. of the 16th International Multitopic conference, (INMIC, 2013), UET, Lahore, Pakistan, 19-20 December 2013",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Ali F. Murtaza, Khaled E Addoweesh and Chiaberge M.“An Intelligent Offline MPPT Technique for PV Applications” Proc. of the 2013 IEEE conference on Systems, Process, and Control, (ICSPC, 2013), Kuala Lumpur, Malaysia, 13-15 December 2013",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali F. Murtaza, Hadeed A. Sher, Chiaberge M. and Khaled E Addoweesh “An improved P&O for distributed PV applications” Proc. of the International Conference on Modeling & Simulation, (ICOMS, 2013), Air University, Islamabad, Pakistan, 25-27 November 2013",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh, Yasin Khan and Ali F. Murtaza “Harmonic Analysis of Inverter fed Induction Motor under faulted DC link Capacitor” Proc. of The 15th Saudi Technical Exchange Meeting, (STEM, 2012), King Fahad University of Petroleum and Minerals, Dhahran, Saudi Arabia, 17-19 December 2012",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Ali F. Murtaza, Hadeed A. Sher, Chiaberge M., Boero D., De Giuseppe M. and Khaled E Addoweesh “A Novel Hybrid MPPT Technique for Solar PV Applications using Perturb & Observe and Fractional Open Circuit Voltage Techniques” Proc. 15th Int. Conference on Mechatronics, (Mechatronika, 2012), Czech Technical University in Prague, Czech Republic, 05-07 December 2012",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh, Yasin Khan and Abdul Rahman Kashif “Performance of Inverter Fed Induction Motor under Open Circuit DC link Capacitor” Proc. The 38th Annual Conference of the IEEE Industrial Electronics Society, (IECON, 2012), Montreal, Quebec, Canada, 25-28 October 2012",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-hadeed-ahmed-sher",
+   "citation": "Hadeed A. Sher, Khaled E Addoweesh and Yasin Khan “Effect of DC link capacitor failure on freewheeling diodes of inverter feeding an induction motor” Proc. of IEEE Workshop on Power Electronics in Industrial Applications and Renewable Energy, (PEIA, 2011), Doha, Qatar, 03-04 November 2011",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2011,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-hadeed-ahmed-sher/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "F. Ahmed, A. Arshad, A. U. Rehman, M. H. Alqahtani, & K. Mahmoud,” Effective Incentive-Based Demand Response with Voltage Support Capability Via Reinforcement Learning Based Multi-Agent Framework”, Energy Reports, Vol. 12, pp 568-578, 2024",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "S. A. Khan, A. U. Rehman, A. Arshad, M. H. Alqahtani, K. Mahmoud and M. Lehtonen, “Effective Voting-based Ensemble Learning for Segregated Load Forecasting with Low Sampling Data,” IEEE Access, https://doi: 10.1109/ACCESS.2024.3413679.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2024,
+   "doi": "10.1109/ACCESS.2024.3413679",
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "N. Qamar, A. Arshad, R.J. Millar, K. Mahmoud, & M. Lehtonen, “Probabilistic Hosting Capacity Assessment Towards Efficient PV-Rich Low -Voltage Distribution Networks”, Electric Power System Research (EPSR), https://doi.org/10.1016/j.epsr.2023.109940.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": "10.1016/j.epsr.2023.109940",
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "N. Qamar, A. Arshad, K. Mahmoud, & M. Lehtonen, “Hosting capacity in distribution grids: A review of definitions, performance indices, determination methodologies, and enhancement techniques”, Energy Science & Engineering, 11(4), 1536-1559, 2023.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "D. A. Khan, A. Arshad, M. Lehtonen, and K. Mahmoud, “Combined DR Pricing and Voltage Control Using Reinforcement Learning Based Multi-Agents and Load Forecasting,” in IEEE Access, vol. 10, pp. 130839-130849, 2022.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "M. Zakir, A. Arshad, H. A. Sher, A. Al-Durra,” Design and implementation of a fault detection method for a PV-fed DC-microgrid with power control mechanism,” IET Electric Power Applications, vol. 16, no. 9, p. 1057-1071, Sept. 2022",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "Muhammad Zakir, Hadeed Ahmed Sher, Ammar Arshad, Matti Lehtonen, “A fault detection, localization, and categorization method for PV-fed DC-microgrid with power-sharing management among the nano-grids”, International Journal of Electrical Power & Energy Systems, Volume 137, 2022, 107858, ISSN 0142-0615, https://doi.org/10.1016/j.ijepes.2021.107858.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2022,
+   "doi": "10.1016/j.ijepes.2021.107858",
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "Fatima, Samar, Verner Püvi, Ammar Arshad, Mahdi Pourakbari-Kasmaei, and Matti Lehtonen. 2021. “Comparison of Economical and Technical Photovoltaic Hosting Capacity Limits in Distribution Networks” Energies 14, no. 9: 2405.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad and M. Lehtonen, “A comprehensive voltage control strategy with voltage flicker compensation for highly PV penetrated distribution networks,” Electric Power System Research, vol. 172, pp. 105-113, 2019.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad and M. Lehtonen, “A stochastic assessment of PV hosting capacity enhancement in distribution network utilizing voltage support techniques,” IEEE Access, vol. 7, pp. 46461-46471, 2019.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad, J. Ekstrom, and M. Lehtonen, “Multi-agent based distributed voltage regulation scheme with grid-tied inverters in active distribution networks,” Electric Power System Research, vol. 160, pp. 180-190, 2018.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad, V. Püvi and M. Lehtonen, “Monte Carlo based comprehensive assessment of PV hosting capacity and energy storage impact in realistic Finnish low voltage networks,” Energies, vol. 11, issue 6, 1467, 2017.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad, M. Lindner, and M. Lehtonen, “An analysis of photo-voltaic hosting capacity in Finnish low voltage distribution networks,” Energies, vol. 10, issue 11, 1702, 2017.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "G. Murtaza, A. Arshad, and G. A. Hussain, “Bi-Level Stackelberg-Based Demand Response with Incentivized Participation: A Modified Framework for Supply-Demand Balancing” Presented at the IEEE 22nd International Conference in Smart Communities, 2025.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Haseeb, A. Arshad, A. U. Rehman, M. M. Ashraf, and G. A. Hussain, “Bayesian-Optimized Hybrid Deep Learning and Machine Learning Frameworks for Wind Power Forecasting,” Presented at IEEE PES ISGT Middle East 2025.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "Zeb, W. Ahmed, A. Arshad, H. A. Sher and A. U. Rehman,” MPPT-Enhanced DC Nano Grids for Rural Energy Solutions”, in 3rd IEEE ICEPT, 2025.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "N. Qamar, A. Arshad, and A. U. Rehman,” A Machine Learning Approach to Assess Low Voltage Grid Photovoltaic Hosting Capacity”, in 3rd IEEE ICEPT, 2025.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2025,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "F. Ahmed, A. Arshad, & A. U. Rehman, “Comparative Analysis of Time Series Forecasting of a Household Load Consumption with LSTM Neural Networks and XG-Boost Model” 3rd International Conference on Engineering & Computing Technologies, ICECT 2024.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2024,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "Waleed, M. M. Ashraf, A. Arshad “Artificial hummingbird algorithm based dynamic generation expansion planning considering renewable energy sources,” International Conference on Emerging Power Technologies (ICEPT), Topi, Pakistan, 2023.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "Haseeb, M. M. Ashraf, A. Arshad “Emission constrained generation expansion planning considering site dependent renewable energy sources of Pakistan,” International Conference on Emerging Power Technologies (ICEPT), Topi, Pakistan, 2023.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "D. A. Khan, A. Arshad, and Z. Ali, “Performance Analysis of Machine Learning Techniques for Load Forecasting,” 2021 16th International Conference on Emerging Technologies (ICET), 2021, pp. 1-6, DOI: 10.1109/ICET54505.2021.9689903.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2021,
+   "doi": "10.1109/ICET54505.2021.9689903",
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "M. Zakir, A. Arshad, H. Sher, and M. Lehtonen, “An Optimal Power Management System Based on Load Demand and Resources Availability for PV Fed DC-Microgrid with Power-Sharing among Multiple Nanogrids” IEEE PES ISGT Conference Europe, Helsinki, 18-21 Oct. 2021.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "S. O. Shah, A. Arshad, and S. Alam, “Reactive Power Compensation Utilizing FACTS Devices,” 2021 International Conference on Emerging Power Technologies (ICEPT), 2021, pp. 1-6.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad and M. Lehtonen, “Instantaneous Flicker Control Strategy with OLTC-Fitted Distribution Transformers in LV Networks,” 2020 IEEE PES Innovative Smart Grid Technologies Europe (ISGT-Europe), 2020, pp. 544-548,",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad and M. Lehtonen, “Probabilistic Assessment of Photovoltaic Hosting Capacity in Finnish LV Network,” IEEE PES ISGT Conference Europe, Bucharest, 29th Sept. 2nd Oct. 2019.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad and M. Lehtonen, “Instantaneous Active/Reactive Power Control Strategy for Flicker Mitigation under High PV Penetration,” IEEE PES ISGT Conference Europe, Sarajevo, 21st-25th Oct. 2018.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "dr-ammar-arshad",
+   "citation": "A. Arshad and M. Lehtonen, “Multi-agent system based distributed voltage control in medium voltage distribution systems,” 17th International Scientific Conference on Electric Power Engineering (EPE), Prague, 16th-18th May 2016.",
+   "type": "conference",
+   "section_heading": "Selected Conference Publications",
+   "year": 2016,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/dr-ammar-arshad/"
+  },
+  {
+   "faculty_id": "engr-ramesha-tariq",
+   "citation": "Sajjad Hussain, Hammad Khan, Javaid Rabbani Khan, Ramesha Tariq. (2023). “Stoichiometry Calculations with Chemical Formulas and Equations.” In Y. Junejo (Ed.), Chemistry for the Life (pp. 39-65). ISRES Publishing.",
+   "type": "journal",
+   "section_heading": "Journal Publication",
+   "year": 2023,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-ramesha-tariq/"
+  },
+  {
+   "faculty_id": "engr-ramesha-tariq",
+   "citation": "Ramesha Tariq, S.Z. Abbas. Small Scale Production of H2 via Autothermal – Reforming in an Adiabatic Packed Bed Reactor at UET Peshawar. Oral Presentation at 4th International Conference on Sustainability in Process Industry (SPI 2018), UET Peshawar, Pakistan (24 – 25 October 2018).",
+   "type": "journal",
+   "section_heading": "Journal Publication",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-ramesha-tariq/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "A. Naveed, R.M.H. Bilal, Arbab A. Rahim, M.A. Baqir, M.M. Ali; “Polarization-insensitive dual-wideband fractal meta-absorber for terahertz applications”, Applied Optics, vol. 60, issue 29, pp. 9160-9166, 2021.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "A. Naveed, R.M.H. Bilal, M.A. Baqir, M.M. Bashir and M.M. Ali, Arbab A. Rahim; “Ultrawideband fractal metamaterial absorber made of Nickel operating in UV to IR spectrum” Optics Express, vol. 29, issue 26, pp 42911-42923, 2021.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H.Bilal, M.A.Baqir, A.Iftikhar, M.M.Ali, Arbab A. Rahim, M.N.Akhtar, M.J.Mughal, S.A.Naqvi, “A novel omega shaped microwave absorber with wideband negative refractive index for C-band applications”, Optik, vol. 242, 2021, 167278.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M.A. Baqir, P.K. Choudhury, M. Karaaslan, M.M. Ali, O. Altintas, Arbab. A. Rahim, E. Unal, C. Sabah, “Wideband Microwave Absorber Comprising Metallic Split-Ring Resonators Surrounded With E-Shaped Fractal Metamaterial”, IEEE Access, volume 09, 2021, pp. 5670-5677.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Ahmed, Arbab A. Rahim, M.M. Ali, H. Maab; “Symmetric accelerating beam generation via all-dielectric metasurfaces”, RSC Advances, 2020, 10, 30282.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Ahmed Arbab A. Rahim, H. Maab, M.M. Ali, S. Naureen; “Polarization Insensitive All-Dielectric Metasurfaces for Ultravoilet Domain”, Optical Materials Express, vol. 10, issue 4, 2020, pp. 1083-1091.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Ahmed, Arbab A. Rahim, H. Maab, M.M. Ali, N. Mahmood, S. Naureen; “Phase engineering with all-dielectric metasurfaces for focused-optical-vortex (FOV) beams with high cross-polarization efficiency”, Optical Materials Express, vol. 10, issue 2, pp. 434-448 (2020).",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M.A. Naveed, M.A. Baqir, M.M.Ali, Arbab. A. Rahim; “Design of a wideband terahertz metamaterial absorber based on Pythagorean-tree fractal geometry”, Optical Materials Express, vol. 10, issue 12, pp. 3007-3020 (2020).",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M.A. Baqir, M.A. Naveed, P.K. Choudhury, M.M.Ali, Arbab. A. Rahim; “Ultrathin Broadband Metasurface-Based Absorber Comprised of Tungsten Nanowires”, Results in Physics, 19 (2020) 103471.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M.A. Baqir, P.K. Choudhury, M.M. Ali, Arbab A. Rahim “On the specially designed fractal metasurface-based dual polarization converter in the terahertz regime”, Results in Physics, 19 (2020) 103358.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M.A. Saeed, P.K. Choudhury, M.A. Baqir, W. Kamal, M.M. Ali and Arbab. A. Rahim; “Elliptical Metallic Rings-Shaped Fractal Metamaterial Absorber in the Visible Regime”, Scientific Reports 10, 14035 (2020).",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M.A. Baqir, P. K. Choudhury, M.M. Ali, Arbab. A. Rahim; “Tunable and Multiple Plasmon-Induced Transparency in a Metasurface comprised of Silver S-Shaped Resonator and Rectangular Strip”, IEEE Photonics Journal, vol. 12, issue 3, 2020, pp. 1-13.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "M.H. Bilal, M. A. Baqir, P. K. Choudhury, M.M. Ali, Arbab A. Rahim, W. Kamal; “Polarization-insensitive multi-band metamaterial absorber operating in the 5G spectrum”, Optik, vol. 216, 2020.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Hammad Ahmed, Muhammad M. Ali, Arif Ullah, Arbab A. Rahim, Husnul Maab, Mahmood Khan; “An Ultra-Thin Beam Splitter Design Using a-Si:H Based on Phase Gradient Metasurfaces” Journal of Nanoelectronics and Optoelectronics, vol. 14, no. 9, September 2019, pp. 1339-1343(5).",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Danyal, H. Maab, Arbab A. Rahim, M. Ali; “Multiple compound Tamm waves with Uller-Zenneck wave characteristics guided by dissipative dielectric defect in periodic multilayered isotropic dielectric material” Journal of Optics, vol. 21, no. 5, 2019.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Celegato, M. Coisson, O. Khan, M. Kuepferling, A. Magni, C. Ragusa, Arbab A. Rahim, C. Portesi, W. Wang; “Comprehensive Theoretical and Experimental Analysis of Spin Waves in Magnetic Thin Film”, IEEE Transactions on Magnetics, vol. 51, no. 1, pp. 1-4, 2015.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Arbab A. Rahim, C. Ragusa, B. Jan, O.U. Khan; “A mixed mid-point Runge-Kutta like scheme for the integration of Landau-Lifshitz equation” Journal of Applied Physics. 115, no.17, 2014.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Arbab A. Rahim, J. Mughal, Q.A. Naqvi; “Fractional Rectangular Waveguide Internally Coated with Chiral Nihility Metamaterial.” Progress In Electromagnetics Research M, vol. 17, 197-211, 2011.",
+   "type": "journal",
+   "section_heading": "Refereed Journal Publications",
+   "year": 2011,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Ahmad, Arbab A. Rahim, R.M.H. Bilal, A. Noor, H. Maab; “Highly Efficient, Ultra-broadband and Wide-angle Cross Polarization Converter based on Anisotropic Metasurface”, 1st International Conference on Microwave Antennas & Circuits (ICMAC), December 21-22, 2021, Islamabad, Pakistan.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Ahmed, S. Noureen, N. Mahmood, Arbab A. Rahim, M. M. Ali, H. Maab, M. Q. Mehmood, “Highly Efficient All-dielectric Metasurfaces for Airy Beam Generation in Visible Domain”, 17th IBCAST, January 14-18, 2020, Islamabad, Pakistan.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2020,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Danyal, Arbab A. Rahim, H. Maab, and M. M. Ali, “Surface electromagnetic waves propagation guided by dissipative dielectric material sandwich between two periodic multilayered isotropic materials in prism coupled configuration”, 40th Progress In Electromagnetic Research Symposium (PIERS), August 1-4, 2018, Toyama, Japan.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "H. Bilal, Arbab A. Rahim, H. Maab, and M. M. Ali, “Modified Wang Shaped Ultra-Wideband (UWB) Fractal Patch Antenna for millimeter Wave Applications”, 40th Progress In Electromagnetic Research Symposium (PIERS), August 1-4, 2018, Toyama, Japan.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Arbab A. Rahim, C. Ragusa, O. Khan,“Numerical Solution for Spin Wave Excitation in thin-films under Uniform and non-Uniform Ground States”, 11th European Conference on Magnetic Sensors and Actuators, July 12-15, 2016, Torino, Italy.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2016,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Caprile, F. Celegato, M. Coisson, G. Conta, O.U. Khan, M. Kuepferling, A. Magni, A. Manzin, C. Ragusa and Arbab A. Rahim, “Propagation properties of Spin Waves in Self-assembled Antidot Arrays”, Joint MMM-Intermag Conference, January 11-16, 2016, San Diego, California.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2016,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Amato, A. Caprile, F. Celegato, M. Coisson, G. Conta, M. Kuepferling, A. Magni, A. Manzin, C. Ragusa, Arbab A. Rahim, P. Tiberto, “Spin wave modeling and observation in an antidot array in presence of disorder”, Soft Magnetic Materials Conference, SMM-22, September 13-16, 2015, Sao Paulo, Brazil.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Khan, B. Jan, C. Ragusa, Arbab A. Rahim, F. Khan, B. Montrucchio, “Optimization of a Multi-Dimensional FFT Library for Accelerating Magnetostatic Field Computations”, 10th European Conference on Magnetic Sensors and Actuators, July 6-9, 2014, Vienna, Austria.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Celegato, M. Coisson, O. Khan, M. Kuepferling, A. Magni, C. Ragusa, Arbab A. Rahim, C. Portesi, W. Wang, “Theoretical and Experimental Analysis of Spin Waves in Laterally Confined Magnetic Thin Film”, 10th European Conference on Magnetic Sensors and Actuators, July 6-9, 2014, Vienna, Austria.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "Mughal, M. Ali and Arbab A. Rahim, “Analytical solution for electromagnetic resonance in strong chiral filled spherical cavity”, IEEE Symposium on Wireless Technology and Applications (ISWTA), September 23-26, 2012, Bandung, Indonesia.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "1st International Conference on Microwave Antennas & Circuits (ICMAC), December 21-22, 2021, Islamabad, Pakistan",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2021,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "“ISNET/SUPARCO International Workshop on Student Satellites”, November 02, 2015, Lahore, Pakistan",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "arbab-abdur-rahim",
+   "citation": "58th Conference on Magnetism and Magnetic Materials, November 4-8, 2013, Denver, Colorado, USA.",
+   "type": "conference",
+   "section_heading": "Refereed Conference Publications",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/arbab-abdur-rahim/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Sania.A,Hanif, M., Rashid, A., Aurengzeb, K. An Optimized Data and Model Centric Approach for Multi-Class Automated Urine Sediment Classification. IEEE Access, Vol. 12, 2024 DOI: 10.1109/ACCESS.2024.3385864 (IF. 3.9)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2024,
+   "doi": "10.1109/ACCESS.2024.3385864",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Usman.H, Hanif, M., Rashid, A., Aurengzeb, K. Discriminative Dictionary Learning using Penalized Rank-1 Approximation for Breast Cancer Classification with Imbalanced Dataset. IEEE Access, vol. 12, pp. 5837-5850, 2024, doi: 10.1109/ACCESS.2023.3347339. (IF. 3.9)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2024,
+   "doi": "10.1109/ACCESS.2023.3347339",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Usman.H, Hanif, M., Rashid, A. Ajmal, S. EEG-based Schizophrenia Classification using Penalized Sequential Dictionary Learning in the Context of Mobile Healthcare. Biomedical Signal Processing & Control, Vol. 90, 2024. https://doi.org/10.1016/j.bspc.2023.105856. (IF. 5.06)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2024,
+   "doi": "10.1016/j.bspc.2023.105856",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Usman.H, Hanif, M., Rashid, A. Dictionary-enabled efficient training of ConvNets for image classification. Image and Vision Computing, Volume 135, 2023 https://doi.org/10.1016/j.imavis.2023.104 (IF. 4.7)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2023,
+   "doi": "10.1016/j.imavis.2023.104",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Hanif,M., Tonazzini, A., Hussain, S.F., Khalil, A., Habib,U. Restoration and Content Analysis of Ancient Manuscripts via Color Space based Segmentation. PLoS ONE 18(3), 2023 doi.org/10.1371/journal.pone.0282142 (IF. 3.75)",
+   "type": "journal",
+   "section_heading": "Selected Research Publications",
+   "year": 2023,
+   "doi": "10.1371/journal.pone.0282142",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Hanif, M., Tonazzini, A., Hussain, S.F. et al. Blind bleed-through removal in color ancient manuscripts. Multimed Tools Appl 2022. https://doi.org/10.1007/s11042-022-13755-6 (IF. 3.6)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2022,
+   "doi": "10.1007/s11042-022-13755-6",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Usman, H, Waqas, M.,Hanif, M. Network load prediction and anomaly detection using ensemble learning in 5G cellular Network. Computer Communications,2023. https://doi.org/10.1016/j.comcom.2022.10.017 (IF. 6.0)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2023,
+   "doi": "10.1016/j.comcom.2022.10.017",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Ahmad, W., Ansari, S., Hanif, M. – PCA drivenmixed filter pruning for efficient convNets. PLoS ONE Vol. 17(1) 2022: https://doi.org/10.1371/journal.pone.0262386.(IF. 3.75)",
+   "type": "journal",
+   "section_heading": "Selected Research Publications",
+   "year": 2022,
+   "doi": "10.1371/journal.pone.0262386.(IF",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Khan, S.U.,Nazir, B. Hanif, M., et al – Adaptive Runtime Monitoring of Service Level Agreement Violations in Cloud Computing. Computers, Materials Continua 2022, 71(3). https://doi.org/10.32604/cmc.2022.020852.(IF. 3.86)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2022,
+   "doi": "10.32604/cmc.2022.020852.(IF",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Ullah, F., Ansari, S., Hanif, M., et al – Brain MR Image Enhancement for Tumor Segmentation Using 3D U-Net. Sensors 2021, 21(22), 7528; https://doi.org/10.3390/s21227528 (IF. 3.9).",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2021,
+   "doi": "10.3390/s21227528",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Rashid, S.N., Hanif, M., et al – Early-Stage Segmentation and Characterization of Brain Tumor. Computers, Materials / Continua 2022, 73(1), https://doi.org/10.32604/cmc.2022.023135(IF. 3.86)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2022,
+   "doi": "10.32604/cmc.2022.023135(IF",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Khan, S.U., Islam, N., Hanif, M., et al – A machine learning-based approach for the segmentation and classification of malignant cells in breast cytology images using gray level co-occurrence matrix (GLCM) and support vector machine (SVM). Neural Comput / Applic 34, (2022). https://doi.org/10.1007/s00521-021-05697-1. (IF. 6.00)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2022,
+   "doi": "10.1007/s00521-021-05697-1",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "F. Ali, H. Ahmad, S. Ansari, Hanif, M., et al – Detection of subclinical rheumatic heart disease in children using a deep learning algorithm on digital stethoscope.. BMJ Open 2021. doi: 10.1136/bmjopen-2020-044070. (IF. 3.09)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2021,
+   "doi": "10.1136/bmjopen-2020-044070",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "S. Tu, M. Waqas, Q. Lin, Hanif, M., et al – Tracking area list allocation scheme based on overlapping community algorithm. Computer Networks, https://doi.org/10.1016/j.comnet.2020.107182.(IF. 5.6)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2020,
+   "doi": "10.1016/j.comnet.2020.107182.(IF",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "S. Tu, M. Waqas, Y. Meng, Hanif, M., et al- Mobile fog computing security: A user-oriented smart attack defense strategy based on DQL. Computer Communications, 160, https://doi.org/10.1016/j.comcom.2020.06.019.(IF. 6.0)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2020,
+   "doi": "10.1016/j.comcom.2020.06.019.(IF",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "J. Wan, M. Waqas, S. Tu, S. M. Hussain, Hanif, M., et. al. An Efficient Impersonation Attack Detection Method in Fog Computing Computers, Materials / Continua 2021, 68(1), https://doi.org/10.32604/cmc.2021.016260.(IF. 3.86)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2021,
+   "doi": "10.32604/cmc.2021.016260.(IF",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "J.Larkomaa, M.Honkanen, Hanif, M., J.Niinimaki, P.Saarenrinne- (2009) Effect of Fibre Properties on Flocculation and Fractionation of Cellulosic Fibres in Dry State. Journal of Engineered Fibers and Fabrics, Vol.4 (IF. 2.9).",
+   "type": "journal",
+   "section_heading": "Selected Research Publications",
+   "year": 2009,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Hanif, M., Anna Tonazzini, Pasquale Savino, and Emanuele Salerno Blind Bleedthrough Removal in Color Ancient Manuscripts Using GMM Based Segmentation. Int. Journal on Document Analysis and Recognition (IJDAR), -2019 (IF. 2.4).",
+   "type": "journal",
+   "section_heading": "Selected Research Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Franca Debole, Hanif, M., Anna Tonazzini- A First Step towards NLP from Digitized Manuscripts: Virtual Restoration. IEEE Machine Learning and Natural Language Processing, 2018. (Best Paper Award)",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "Hanif, M. and A. K. Seghouane- An EM Based Hybrid Fourier Wavelet Image Deconvolution Algorithm. IEEE Int. Conference on Image Processing (ICIP-2013) pp. 591-595. doi:10.1109/ICIP.2013.6738122.",
+   "type": "unspecified",
+   "section_heading": "Selected Research Publications",
+   "year": 2013,
+   "doi": "10.1109/ICIP.2013.6738122",
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "engr-dr-muhammad-hanif",
+   "citation": "J.Larkomaa, M.Honkanen, Hanif, M., J.Niinimaki, P.Saarenrinne- E?ect of Fibre Properties on Flocculation and Fractionation of Cellulosic Fibres in Dry State. Journal of Engineered Fibers and Fabrics (JEFF-2009) Vol.4 Issue 4. Pages 1-10.",
+   "type": "journal",
+   "section_heading": "Selected Research Publications",
+   "year": 2009,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/engr-dr-muhammad-hanif/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., and Edmonds, D.V., “Observations Concerning Transformation Interfaces in Steels”, J. Acta Met. & Mat., vol. 41, (1993), pp.3421-3434.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 1993,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., and Edmonds, D.V., “Effect of Vanadium on the Grain Boundary Carbide Nucleation of Pearlite in High- Carbon Steels”, J. Scripta Met. et Mat. vol. 30, (1994), pp.1251-1255.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 1994,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., Goldthorpe, B.D. and Edmonds, D.V., “Deformation Substructure of Explosively Shocked Polycrystalline Iron”, J. Mat. Eng. and Performance, vol. 5, (1996), pp.23-26.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 1996,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., Hussain, N., and Shahid, K.A., “Microstructural Characteristics of High Temperature Oxidation in Nickel Base Superalloy”, J. Mat. Eng. and Performance ASM, vol. 6, (1997), pp.219-222.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 1997,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., and Bhatti, M.R., “Microstructure and Properties of Sintered Tungsten Heavy Alloys”, J. Mat. Eng. and Performance ASM, vol. 8, (1999), pp.46-50.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 1999,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., Hussain, N. and Shahid, K.A., “Microstructure and Morphology of High Temperature Oxidation in Superalloys”, J. Mat. Sci. and Eng. A, vol. A265, (1999), pp.87-94.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 1999,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A. and Benjamin, S.E., “Role of Deformation Substructure on High Temperature Oxidation Behaviour of Inconel 625”, J. Oxidation of Metals, vol. 54, (2000), pp.63-71.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2000,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., “Copper Precipitation in Grain Boundary M23C6 Carbides in Alloy Steel”, J. Scripta Mat., vol. 44, (2001), pp797-801.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2001,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., “Comparison of Microstructure and Coating Characteristics of Hard metal Inserts”, J. Materials Processing Technology, vol. 122, (2002), pp.381-385.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2002,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A.., Beffort, O., Klotz, U., Keller, B.,Gasser, P, and Voucher, S., Study of Microstructure and Interfaces in an Aluminium-C60 Composite Material, J. Acta Materialia, vol. 51 (2003), pp.4575-4582.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2003,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid, F.A., Beffort, O., Klotz, U., Keller, B and Gasser, P, Microstructural and Interfacial Characteristics of Aluminium Diamond Composite Materials, J. Diamond and Related Materials, vol. 13, (2004), pp.393-400.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2004,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Kleiner S, Bertocco F, Khalid F.A and Beffort O, Decomposition of Process Control Agent During Mechanical Milling and its Influence on Displacement Reactions in an Al-TiO2 System, J. Materials Chemistry and Physics, vol. 89, 2005, 362-366.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2005,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Klotz, U.E, Khalid, F.A and Elsener, H.R, Nanocrystalline Phases and Epitaxial Interface Reactions during Brazing of Diamond Grit with Silver Based Incusil-ABA Alloy, J. Diamond and Related Materials, vol. 15, 2006, pp.1520-1524.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2006,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Shakoor RA and Khalid FA, Comparison of Shape Memory Behaviour and Properties of Iron Based Shape Memory Alloys Containing Samarium Addition, J. Mat. Sci. & Eng. A, vol. 457, 2007, pp.169-172.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2007,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Khalid FA, Bashir M, and Arshad SN, Synthesis and Characterization of Carbon Nanotube Reinforced Copper Matrix Nanocomposites, J. Nanoparticles, vol. 1, 2008, pp.164-173.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2008,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Shakoor RA and Khalid FA, Thermomechanical Behavior of Fe-Mn-Si-Cr-Ni Shape Memory Alloys Modified with Samarium, J. Mat. Sci. & Eng. A, vol. 499, 2009, pp.411-414.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2009,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Zaghaim, H and Khalid, FA, Characterization of Sm-Co-Sn Alloys, J. Mat. Characterization, vol. 61, 2010, pp.1274-1280.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2010,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Mateen A, Saha GC, Khan TI and Khalid FA, Tribological Behavior of HVOF Sprayed duplex Nanocrystalline and Microcrystaliline WC-17-Co Coatings, J. Surf. Coatings & Tech. vol. 206, 2011, pp.1077-1084.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2011,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Bhatty MB; Khalid FA and Khan AN, Behavior of Calcia-Stabilized Zirconia Coating at High Temperature, Deposited by Air Plsma Spraying System, J. Thermal Spray Technology, vol. 2012, pp.121-131.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2012,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Chani M T S, Karimov K S, Khalid FA and Moiz SA, Polyaniline Based Impendence Humidity Sensors, Solid Sate Sci., vol. 18, 2013, pp.78-82.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2013,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Farooq U, Khalid FA, Zaigham H, and Abidi IH, Superelastic Behavior of Ti-Nb-Al Ternary Shape Memory Alloys for Biomedical Applications, Mat. Lett., vol. 121, 2014, pp.58-61.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2014,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Muhammad Zain-ul-abdein, Kabeer Raza Fazal A. Khalid, Tarek Mabrouki, Numerical investigation of the effect of interfacial thermal resistance upon the thermal conductivity of copper/diamond composites, Mat. and Design, vol. 86, 2015, pp.248–258.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2015,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Z. Abbas S, F. Ahmad Khalid and H. Zaigham, Indentation and deformation behavior of FeCo-based bulk metallic glass alloys, Mat. Sci. & Eng. A, vol. 654, 2016, pp.426–435.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2016,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "S. Zameer Abbas, F. Ahmad Khalid and H. Zaigham, Indentation Fracture Toughness Behavior of FeCo-Based Bulk Metallic Glass Materials, Noncrystalline Solids, vol. 457, 2017, pp.86 – 92.",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2017,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "Adnan Maqbool, Rizwan Ahmed Malik, Ali Hussain, Fazli Akram, Muhammad Asif Rafiq, Mohsin Saleem, Fazal Ahmad Khalid, Tae-Kwon Song, Won-Jeong Kim and Myong-Ho Kim, Evolution of ferroelectric and piezoelectric response by heat treatment in pseudocubic BiFeO3–BaTiO3 ceramics, Journal of Electroceramics 2018, vol. 41, pp.99–104",
+   "type": "journal",
+   "section_heading": "Representative Publications",
+   "year": 2018,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
+  },
+  {
+   "faculty_id": "prof-dr-f-ahmad-khalid-sitara-i-imtiaz",
+   "citation": "S. Zameer Abbas, R. Ali, F. Ahmad Khalid, K.A. Khan and M.A. Rehman, Effect of Au addition on crystallization kinetics and thermal stability of (Fe0.5Co0.5)71Nb4Si5B20 bulk metallic glass, Mat. Sci. Tech., 2019, vol.35, pp.376-382",
+   "type": "unspecified",
+   "section_heading": "Representative Publications",
+   "year": 2019,
+   "doi": null,
+   "source": "https://giki.edu.pk/personnel/prof-dr-f-ahmad-khalid-sitara-i-imtiaz/"
   }
  ],
  "conflicts": [

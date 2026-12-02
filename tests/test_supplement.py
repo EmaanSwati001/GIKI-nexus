@@ -103,6 +103,17 @@ class TestSupplementedDataset(unittest.TestCase):
         for p in self.supplement["new_programs"]:
             text = "\n".join(pages[p["source_url"]])
             self.assertIn(p["evidence"], text, p["id"])
+    def test_recovered_publications_are_verbatim_from_profiles(self):
+        raw = json.loads((SEED.parent / "raw" / "giki_scrape_raw.json").read_text())
+        bodies = {p["slug"]: " ".join((p.get("body") or "").split()) for p in raw["profiles"]}
+        seed_authors = {p["faculty_id"] for p in json.loads((SEED / "publications.json").read_text())["publications"]}
+        recovered = self.supplement.get("new_publications", [])
+        self.assertTrue(recovered)
+        for pub in recovered:
+            self.assertNotIn(pub["faculty_id"], seed_authors, "only fills people with no publications")
+            self.assertIn(" ".join(pub["citation"].split()), bodies[pub["faculty_id"]])
+            self.assertTrue(pub["source"].startswith("https://giki.edu.pk/personnel/"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -363,6 +363,8 @@ def process_publications(
             "year": year,
             "doi": doi,
         }
+        if p.get("source"):  # recovered by the supplement: profile page it came from
+            item["source"] = normalize_text(p["source"])
         cleaned.append(item)
 
     stats["unique_publications"] = len(cleaned)

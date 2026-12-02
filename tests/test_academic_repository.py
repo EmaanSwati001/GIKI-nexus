@@ -26,7 +26,7 @@ class TestAcademicRepository(unittest.TestCase):
         self.assertEqual(len(self.repo.units), 9)
         self.assertEqual(len(self.repo.faculty), 181)
         self.assertEqual(len(self.repo.courses), 994)  # 647 seed + 347 from GIKI_Nexus_dataset/out/supplement.json
-        self.assertEqual(len(self.repo.publications), 2796)
+        self.assertEqual(len(self.repo.publications), 3017)  # 2796 seed + 221 recovered by the supplement
         self.assertEqual(len(self.repo.research_areas), 656)
         self.assertEqual(len(self.repo.programs), 36)  # 15 seed + 21 from supplement
         self.assertEqual(len(self.repo.other_personnel), 20)
@@ -121,7 +121,7 @@ class TestAcademicRepository(unittest.TestCase):
     def test_publications_retrieval(self):
         """Verify publication citations indexing and faculty association."""
         pubs = self.repo.get_all_publications()
-        self.assertEqual(len(pubs), 2796)
+        self.assertEqual(len(pubs), 3017)
 
         # First pub has generated ID
         first_pub = pubs[0]
