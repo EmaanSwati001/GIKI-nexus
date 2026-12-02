@@ -12,6 +12,7 @@ from .cleaner import (
     normalize_text,
     normalize_label,
     clean_string_list,
+    merge_qualification_fragments,
     sanitize_email,
     clean_phone,
     clean_course_code,
@@ -88,7 +89,7 @@ def process_faculty(
         bio = normalize_text(f.get("bio"))
 
         quals_raw = normalize_text(f.get("qualifications_raw"))
-        quals = clean_string_list(f.get("qualifications"))
+        quals = merge_qualification_fragments(f.get("qualifications"))
         quals_summary = normalize_text(f.get("qualifications_summary"))
 
         ri_raw = normalize_text(f.get("research_interests_raw"))

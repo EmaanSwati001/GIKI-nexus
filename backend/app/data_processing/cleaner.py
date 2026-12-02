@@ -63,6 +63,48 @@ def normalize_label(label: Optional[str]) -> Optional[str]:
     return clean if clean else None
 
 
+# A qualification entry starts with a degree or professional credential.
+_DEGREE_START = re.compile(
+    r"^((International|Executive)\s+)?(Ph\.?\s?D|PhD|D\.?\s?Phil|DPhil|D\.?\s?Eng|DEng|Doctor|Doctorate|D\.?Sc|Post[- ]?Doc|"
+    r"M\.?\s?S\b|MS\b|M\.?\s?Sc|MSc|M\.?\s?Phil|MPhil|M\.?\s?E\b|M\.?\s?Eng|MBA|M\.?\s?A\b|MCS|MIT|M\.?\s?Tech|"
+    r"B\.?\s?S\b|BS\b|B\.?\s?Sc|BSc|B\.?\s?E\b|B\.?\s?Eng|BBA|B\.?\s?A\b|BCS|BIT|B\.?\s?Tech|"
+    r"LL\.?\s?[BM]|J\.?\s?D\b|Juris|Master|Bachelor|Diploma|PGD|Post[- ]?Graduate|"
+    r"C\.?\s?Eng|P\.?\s?Eng|F\.?\s?IEEE|S?M\.?\s?IEEE|Chartered|Professional Engineer|Certified)",
+    re.I,
+)
+# Profile section headings that sometimes get scraped into the qualifications list
+_SECTION_HEADING = re.compile(
+    r"^(current research focus|research (interests|focus|areas)|academic and professional profile summary|"
+    r"professional experience|experience|awards|publications|teaching|skills)\b",
+    re.I,
+)
+
+
+def merge_qualification_fragments(items: Optional[List[Any]]) -> List[str]:
+    """
+    Rebuild qualification entries that the scrape split across lines, e.g.
+    ["Ph.D. Software Engineering, Xi'an Jiaotong University (XJTU)", "China (2023)"]
+    -> ["Ph.D. Software Engineering, Xi'an Jiaotong University (XJTU), China (2023)"].
+    A line that doesn't start with a degree or credential continues the entry
+    above it. Section headings (and everything after them) are dropped, since
+    they belong to other parts of the profile.
+    """
+    merged: List[str] = []
+    for raw in items or []:
+        text = normalize_text(raw) if isinstance(raw, str) else None
+        if not text:
+            continue
+        if _SECTION_HEADING.match(text):
+            break
+        # Only continue an entry that is itself a degree line (not prose sentences)
+        if merged and not _DEGREE_START.match(text) and _DEGREE_START.match(merged[-1]):
+            joiner = " " if text.startswith("(") else ", "
+            merged[-1] = f"{merged[-1].rstrip(',;')}{joiner}{text}"
+        else:
+            merged.append(text)
+    return clean_string_list(merged)
+
+
 def clean_string_list(items: Optional[List[Any]]) -> List[str]:
     """
     Normalize a list of strings, removing duplicates while preserving order,

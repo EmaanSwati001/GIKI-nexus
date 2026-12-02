@@ -460,11 +460,13 @@ class TestDataProcessing(unittest.TestCase):
 
         # Supplement courses add prefix-mapping (resolved) and missing-metadata
         # (informational) entries; the needs_review set is unchanged.
-        self.assertEqual(len(records), 1033)
+        # Merging split qualification lines leaves one fewer "unstructured
+        # qualifications" item (a scraped section heading is no longer counted).
+        self.assertEqual(len(records), 1032)
         statuses = Counter(r["resolution_status"] for r in records)
         self.assertEqual(statuses["resolved"], 489)
         self.assertEqual(statuses["needs_review"], 63)
-        self.assertEqual(statuses["informational"], 481)
+        self.assertEqual(statuses["informational"], 480)
 
         # Validate every record conforms to CurationQueueItem schema
         for r in records:
