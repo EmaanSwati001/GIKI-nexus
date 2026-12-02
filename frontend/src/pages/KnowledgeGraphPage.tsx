@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { PageHeader } from '../components/ui/Page';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   Share2,
@@ -292,47 +293,28 @@ export const KnowledgeGraphPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Header & Graph Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200/80 pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <Share2 className="w-3.5 h-3.5 text-sky-600" />
-            <span>Interactive Subgraph Traversal</span>
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">
-            Academic Knowledge Graph
-          </h1>
-        </div>
-
-        {stats && (
-          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">
-              {(stats.total_nodes ?? stats.node_count ?? 0).toLocaleString()} Nodes
-            </span>
-            <span>•</span>
-            <span className="font-semibold text-slate-700">
-              {(stats.total_edges ?? stats.edge_count ?? 0).toLocaleString()} Relationships
-            </span>
-            <span>•</span>
-            <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
-              In-Memory NetworkX
-            </span>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title="Knowledge graph"
+        back={{ to: '/research', label: 'Research' }}
+        description={
+          stats
+            ? `How courses, prerequisites, programs, departments, faculty and research topics connect: ${(stats.total_nodes ?? stats.node_count ?? 0).toLocaleString()} items and ${(stats.total_edges ?? stats.edge_count ?? 0).toLocaleString()} links. Pick an item to see its neighbourhood.`
+            : 'How courses, prerequisites, programs, departments, faculty and research topics connect. Pick an item to see its neighbourhood.'
+        }
+      />
 
       {/* Main Workspace Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
         {/* Left Column: Explorer Controls */}
         <div className="card p-4 space-y-4">
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label className="eyebrow block mb-1">
               Entity Type
             </label>
             <select
               value={entityType}
               onChange={(e) => setEntityType(e.target.value)}
-              className="input-field text-xs py-1.5 cursor-pointer"
+              className="input-field text-sm py-1.5 cursor-pointer"
             >
               <option value="course">Course (e.g. CS102)</option>
               <option value="faculty">Faculty Member</option>
@@ -343,7 +325,7 @@ export const KnowledgeGraphPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label className="eyebrow block mb-1">
               Entity Identifier / Code
             </label>
             <div className="flex gap-2">
@@ -352,14 +334,14 @@ export const KnowledgeGraphPage: React.FC = () => {
                 value={entityId}
                 onChange={(e) => setEntityId(e.target.value)}
                 placeholder="e.g. CS102 or faculty ID"
-                className="input-field text-xs py-1.5"
+                className="input-field text-sm py-1.5"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') loadSubgraph(entityType, entityId, depth);
                 }}
               />
               <button
                 onClick={() => loadSubgraph(entityType, entityId, depth)}
-                className="btn-primary text-xs py-1.5 px-3 flex-shrink-0"
+                className="btn-primary text-sm py-1.5 px-3 flex-shrink-0"
               >
                 Go
               </button>
@@ -367,14 +349,14 @@ export const KnowledgeGraphPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <label className="eyebrow block mb-1">
               Traversal Depth
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setDepth(1)}
-                className={`py-1 text-xs font-semibold rounded-lg border transition-all ${
+                className={`py-1 text-sm font-semibold rounded-lg border transition-all ${
                   depth === 1
                     ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -385,7 +367,7 @@ export const KnowledgeGraphPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setDepth(2)}
-                className={`py-1 text-xs font-semibold rounded-lg border transition-all ${
+                className={`py-1 text-sm font-semibold rounded-lg border transition-all ${
                   depth === 2
                     ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -398,7 +380,7 @@ export const KnowledgeGraphPage: React.FC = () => {
 
           {/* Quick Sample Explore Buttons */}
           <div className="pt-3 border-t border-slate-100">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+            <span className="eyebrow block mb-2">
               Sample Entities
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -415,7 +397,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                     setEntityType(s.type);
                     setEntityId(s.id);
                   }}
-                  className="px-2 py-1 rounded text-[11px] font-mono bg-slate-50 text-slate-700 border border-slate-200 hover:border-sky-300 hover:bg-sky-50 transition-colors"
+                  className="px-2 py-1 rounded text-xs font-mono bg-slate-50 text-slate-700 border border-slate-200 hover:border-sky-300 hover:bg-sky-50 transition-colors"
                 >
                   {s.label}
                 </button>
@@ -425,11 +407,11 @@ export const KnowledgeGraphPage: React.FC = () => {
 
           {/* Legend */}
           <div className="pt-3 border-t border-slate-100 space-y-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <span className="eyebrow block mb-1">
               Node Type Legend
             </span>
             {Object.entries(NODE_COLORS).map(([type, c]) => (
-              <div key={type} className="flex items-center gap-2 text-xs text-slate-600">
+              <div key={type} className="flex items-center gap-2 text-sm text-slate-600">
                 <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: c.bg }} />
                 <span className="capitalize">{type.replace('_', ' ')}</span>
               </div>
@@ -480,7 +462,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                   <p className="text-sm font-semibold text-rose-700">{error}</p>
                   <button
                     onClick={() => loadSubgraph(entityType, entityId, depth)}
-                    className="btn-secondary text-xs mt-3 py-1 px-3"
+                    className="btn-secondary text-sm mt-3 py-1 px-3"
                   >
                     Retry
                   </button>
@@ -512,17 +494,17 @@ export const KnowledgeGraphPage: React.FC = () => {
                       <Badge variant="default" size="sm">
                         {nodeKind}
                       </Badge>
-                      <span className="font-mono text-xs font-bold text-slate-700">
+                      <span className="font-mono text-sm font-semibold text-slate-700">
                         ID: {selectedNode.id}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-semibold text-slate-900">
                       {selectedNode.label || selectedNode.id}
                     </h3>
 
                     {/* Render Node Details if present */}
                     {selectedNode.details && (
-                      <div className="mt-2 text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <div className="mt-2 text-sm text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
                         {Object.entries(selectedNode.details)
                           .filter(([k, v]) => typeof v === 'string' || typeof v === 'number')
                           .slice(0, 4)
@@ -542,7 +524,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                         setEntityType(nodeKind);
                         setEntityId(rawId);
                       }}
-                      className="btn-secondary text-xs py-1 px-2.5"
+                      className="btn-secondary text-sm py-1 px-2.5"
                     >
                       Center Graph
                     </button>
@@ -550,7 +532,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                     {nodeKind === 'course' && (
                       <Link
                         to={`/courses/${rawId}`}
-                        className="btn-primary text-xs py-1 px-2.5 inline-flex items-center gap-1"
+                        className="btn-primary text-sm py-1 px-2.5 inline-flex items-center gap-1"
                       >
                         <span>Course Page</span>
                         <ChevronRight className="w-3 h-3" />
@@ -560,7 +542,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                     {nodeKind === 'faculty' && (
                       <Link
                         to={`/faculty/${rawId}`}
-                        className="btn-primary text-xs py-1 px-2.5 inline-flex items-center gap-1"
+                        className="btn-primary text-sm py-1 px-2.5 inline-flex items-center gap-1"
                       >
                         <span>Faculty Page</span>
                         <ChevronRight className="w-3 h-3" />
@@ -570,7 +552,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                     {nodeKind === 'program' && (
                       <Link
                         to={`/programs/${rawId}`}
-                        className="btn-primary text-xs py-1 px-2.5 inline-flex items-center gap-1"
+                        className="btn-primary text-sm py-1 px-2.5 inline-flex items-center gap-1"
                       >
                         <span>Program Page</span>
                         <ChevronRight className="w-3 h-3" />

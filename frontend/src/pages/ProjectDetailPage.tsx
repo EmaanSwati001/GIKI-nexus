@@ -36,6 +36,7 @@ import {
   InterestStatus,
 } from '../types';
 import Badge from '../components/ui/Badge';
+import { PageHeader, Facts } from '../components/ui/Page';
 import Modal from '../components/ui/Modal';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
@@ -250,7 +251,7 @@ export const ProjectDetailPage: React.FC = () => {
   if (error || !project) {
     return (
       <div className="space-y-4">
-        <button onClick={() => navigate('/projects')} className="btn-ghost text-xs">
+        <button onClick={() => navigate('/projects')} className="btn-ghost text-sm">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Projects
         </button>
         <ErrorMessage
@@ -263,119 +264,48 @@ export const ProjectDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-8 max-w-5xl">
-      {/* Top Navigation */}
-      <div className="flex items-center justify-between">
-        <button
-          onClick={() => navigate('/projects')}
-          className="btn-ghost text-xs py-1 px-2.5 -ml-2.5 text-slate-500 hover:text-slate-800"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Projects</span>
-        </button>
+      <PageHeader
+        back={{ to: '/projects', label: 'Teammates' }}
+        eyebrow={
+          project.status === 'OPEN'
+            ? `Recruiting · ${project.additional_members_needed} ${project.additional_members_needed === 1 ? 'spot' : 'spots'} open`
+            : project.status === 'CLOSED'
+            ? 'Recruitment closed'
+            : 'Completed'
+        }
+        title={project.title}
+        actions={
+          project.status === 'OPEN' ? (
+            <button
+              onClick={() => {
+                setInterestSuccess(null);
+                setInterestError(null);
+                setInterestModalOpen(true);
+              }}
+              className="btn-primary"
+            >
+              <Send className="w-4 h-4" />
+              <span>Express Interest</span>
+            </button>
+          ) : undefined
+        }
+      >
+        <p className="mt-4 text-slate-700 leading-relaxed whitespace-pre-line max-w-3xl">{project.description}</p>
+        <Facts
+          className="mt-6"
+          items={[
+            { label: 'Skills needed', value: project.required_skills?.length ? project.required_skills.join(', ') : 'None specified' },
+            { label: 'Roles', value: project.preferred_roles?.length ? project.preferred_roles.join(', ') : 'Flexible' },
+            { label: 'Topics', value: project.domains?.length ? project.domains.join(', ') : null },
+            { label: 'Led by', value: project.owner_name || null },
+          ]}
+        />
+      </PageHeader>
 
-        {project.status === 'OPEN' && (
-          <button
-            onClick={() => {
-              setInterestSuccess(null);
-              setInterestError(null);
-              setInterestModalOpen(true);
-            }}
-            className="btn-primary text-xs py-1.5 px-3.5 flex items-center gap-1.5"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Express Interest</span>
-          </button>
-        )}
-      </div>
-
-      {/* Main Project Header Card */}
-      <div className="card p-6 sm:p-8 bg-white">
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <Badge
-            variant={
-              project.status === 'OPEN'
-                ? 'emerald'
-                : project.status === 'COMPLETED'
-                ? 'amber'
-                : 'default'
-            }
-            size="md"
-          >
-            {project.status === 'OPEN' ? 'Recruiting Teammates' : project.status.replace('_', ' ')}
-          </Badge>
-
-          {project.additional_members_needed > 0 && (
-            <span className="text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100">
-              {project.additional_members_needed} Member Spot
-              {project.additional_members_needed !== 1 ? 's' : ''} Open
-            </span>
-          )}
-
-          {project.domains &&
-            project.domains.map((d) => (
-              <Badge key={d} variant="teal" size="md">
-                {d}
-              </Badge>
-            ))}
-        </div>
-
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          {project.title}
-        </h1>
-
-        <div className="mt-4 prose prose-slate max-w-none text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-          {project.description}
-        </div>
-
-        {/* Requirements Grid */}
-        <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-              Required Technical Skills
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {project.required_skills && project.required_skills.length > 0 ? (
-                project.required_skills.map((s) => (
-                  <span
-                    key={s}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-800"
-                  >
-                    {s}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs text-slate-400">None specified</span>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-              Preferred Project Roles
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {project.preferred_roles && project.preferred_roles.length > 0 ? (
-                project.preferred_roles.map((r) => (
-                  <span
-                    key={r}
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/60"
-                  >
-                    {r}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs text-slate-400">Open to flexible roles</span>
-              )}
-            </div>
-          </div>
-        </div>
-
+      <div>
         {/* Current Team Members */}
-        <div className="mt-6 pt-5 border-t border-slate-100">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5 flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5 text-slate-500" />
-            <span>Current Team Roster ({project.members?.length || 0})</span>
-          </span>
+        <div>
+          <h2 className="section-title mb-3">Team ({project.members?.length || 0})</h2>
 
           <div className="flex flex-wrap gap-2">
             {project.members && project.members.length > 0 ? (
@@ -384,12 +314,12 @@ export const ProjectDetailPage: React.FC = () => {
                   key={m.profile_id}
                   className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center gap-2"
                 >
-                  <div className="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-[10px]">
+                  <div className="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center font-semibold text-xs">
                     {m.display_name[0]}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-slate-800">{m.display_name}</span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-sm font-semibold text-slate-800">{m.display_name}</span>
+                    <span className="text-xs text-slate-400">
                       {m.role || 'Contributor'} • {m.programme}
                     </span>
                   </div>
@@ -406,7 +336,7 @@ export const ProjectDetailPage: React.FC = () => {
                   {m.profile_id !== project.owner_id && !canManage && memberKeyFor(m.profile_id) !== null && (
                     <button
                       onClick={() => handleRemoveMember(m.profile_id, m.display_name, true)}
-                      className="ml-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-rose-700 hover:bg-rose-50 flex items-center gap-1"
+                      className="ml-1 px-1.5 py-0.5 rounded text-xs font-medium text-rose-700 hover:bg-rose-50 flex items-center gap-1"
                       title="Leave this team"
                     >
                       <LogOut className="w-3 h-3" /> Leave
@@ -415,7 +345,7 @@ export const ProjectDetailPage: React.FC = () => {
                 </div>
               ))
             ) : (
-              <span className="text-xs text-slate-400">Sole project initiator.</span>
+              <span className="text-sm text-slate-400">Sole project initiator.</span>
             )}
           </div>
         </div>
@@ -423,121 +353,54 @@ export const ProjectDetailPage: React.FC = () => {
 
       {/* Explainable Candidate Recommendations */}
       {project.status === 'OPEN' && (
-        <div className="card p-6">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-sky-600" />
-                <h2 className="text-base font-bold text-slate-900">
-                  Recommended Student Collaborators ({candidates.length})
-                </h2>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Transparent 5-factor scoring: Skills (35 pts), Interests/Domains (25 pts), Role (15 pts),
-                Availability (15 pts), Experience (10 pts)
-              </p>
-            </div>
-          </div>
-
+        <section>
+          <h2 className="section-title">Suggested teammates</h2>
+          <p className="mt-1 mb-3 text-sm text-slate-500">
+            Ranked by matching skills, shared interests, role, availability and experience.
+          </p>
           {candidates.length > 0 ? (
-            <div className="space-y-3">
+            <ul className="list">
               {candidates.map((cand) => (
-                <div
-                  key={cand.profile_id}
-                  className="p-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/40 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-sm font-bold text-slate-900">
+                <li key={cand.profile_id}>
+                  <Link to={`/profiles/${cand.profile_id}`} className="list-row flex items-start gap-4 py-4">
+                    <span className="w-12 shrink-0 font-display text-lg font-semibold text-accent-700 text-right" title="Match score">
+                      {Math.round(cand.overall_score)}%
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-medium text-slate-900">
                         {cand.display_name}
+                        <span className="font-normal text-slate-500">
+                          {' '}· {cand.programme}, year {cand.academic_year} · {cand.availability}
+                        </span>
                       </span>
-                      <Badge variant="default" size="sm">
-                        {cand.programme} (Yr {cand.academic_year})
-                      </Badge>
-                      <Badge variant="teal" size="sm">
-                        {cand.availability}
-                      </Badge>
-                    </div>
-
-                    <p className="text-xs text-slate-600 leading-relaxed mt-1">
-                      {cand.explanation}
-                    </p>
-
-                    {/* Skill & Domain Match Chips */}
-                    {(cand.matching_skills.length > 0 || cand.missing_skills_covered.length > 0 || cand.shared_interests.length > 0) && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {cand.missing_skills_covered.map((sk) => (
-                          <span key={`gap-${sk}`} className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            + Gap: {sk}
-                          </span>
-                        ))}
-                        {cand.matching_skills.filter((s) => !cand.missing_skills_covered.includes(s)).map((sk) => (
-                          <span key={`sk-${sk}`} className="px-2 py-0.5 rounded text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200">
-                            {sk}
-                          </span>
-                        ))}
-                        {cand.shared_interests.map((dom) => (
-                          <span key={`dom-${dom}`} className="px-2 py-0.5 rounded text-[10px] font-medium bg-purple-50 text-purple-700 border border-purple-200">
-                            {dom}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Breakdown */}
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
-                      <span>Skills: {cand.score_breakdown.skills_score}/35</span>
-                      <span>•</span>
-                      <span>Interests: {cand.score_breakdown.interests_score}/25</span>
-                      <span>•</span>
-                      <span>Role: {cand.score_breakdown.role_score}/15</span>
-                      <span>•</span>
-                      <span>Avail: {cand.score_breakdown.availability_score}/15</span>
-                      <span>•</span>
-                      <span>Exp: {cand.score_breakdown.experience_score}/10</span>
-                    </div>
-                  </div>
-
-                  <div className="flex md:flex-col items-center md:items-end justify-between gap-2 flex-shrink-0">
-                    <div className="text-center md:text-right">
-                      <div className="text-xl font-extrabold text-sky-700">
-                        {cand.overall_score}%
-                      </div>
-                      <span className="text-[10px] text-slate-400 font-semibold uppercase">
-                        Match Score
-                      </span>
-                    </div>
-
-                    <Link
-                      to={`/profiles/${cand.profile_id}`}
-                      className="btn-secondary text-xs py-1 px-2.5"
-                    >
-                      View Profile
-                    </Link>
-                  </div>
-                </div>
+                      <span className="block mt-1 text-sm text-slate-600">{cand.explanation}</span>
+                      {cand.missing_skills_covered.length > 0 && (
+                        <span className="block mt-1 text-sm text-emerald-800">
+                          Brings skills you’re missing: {cand.missing_skills_covered.join(', ')}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <p className="text-xs text-slate-400 py-3">
-              No matching discoverable student profiles meet the skill and domain criteria for this post yet.
-            </p>
+            <p className="text-sm text-slate-500">No student profiles match this project’s skills and topics yet.</p>
           )}
-        </div>
+        </section>
       )}
 
       {/* Project Owner Management Workspace */}
-      <div className="card p-6 border-slate-300/80 bg-slate-50/60">
-        <div className="flex items-center justify-between mb-4 border-b border-slate-200/60 pb-3">
+      <div className="panel">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Key className="w-4 h-4 text-slate-700" />
-            <h2 className="text-base font-bold text-slate-900">Project Owner Workspace</h2>
+            <h2 className="section-title">Manage this project</h2>
           </div>
           <div className="flex items-center gap-2">
             {canManage && (
               <button
                 onClick={() => setEditMode((v) => !v)}
-                className="btn-secondary text-xs py-1 px-2.5"
+                className="btn-secondary text-sm py-1 px-2.5"
               >
                 {editMode ? 'Cancel Edit' : 'Edit Project'}
               </button>
@@ -545,7 +408,7 @@ export const ProjectDetailPage: React.FC = () => {
             {project.status === 'OPEN' && canManage && (
               <button
                 onClick={handleCloseProject}
-                className="btn-secondary text-xs py-1 px-2.5 text-amber-700 border-amber-200 hover:bg-amber-50"
+                className="btn-secondary text-sm py-1 px-2.5 text-amber-700 border-amber-200 hover:bg-amber-50"
               >
                 Close Recruitment
               </button>
@@ -553,7 +416,7 @@ export const ProjectDetailPage: React.FC = () => {
             {canManage && (
               <button
                 onClick={handleDeleteProject}
-                className="btn-secondary text-xs py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
+                className="btn-secondary text-sm py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
               >
                 Delete
               </button>
@@ -563,50 +426,51 @@ export const ProjectDetailPage: React.FC = () => {
 
         {editMode && canManage && (
           <form onSubmit={handleSaveProjectEdit} className="mb-5 p-4 rounded-xl bg-white border border-slate-200 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Edit Project Details</h3>
+            <h3 className="eyebrow">Edit Project Details</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Title</label>
-                <input type="text" required value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="input-field text-xs py-1.5" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Title</label>
+                <input type="text" required value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="input-field text-sm py-1.5" />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Members Needed</label>
-                <input type="number" min={0} max={10} value={editMembersNeeded} onChange={(e) => setEditMembersNeeded(parseInt(e.target.value) || 0)} className="input-field text-xs py-1.5" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Members Needed</label>
+                <input type="number" min={0} max={10} value={editMembersNeeded} onChange={(e) => setEditMembersNeeded(parseInt(e.target.value) || 0)} className="input-field text-sm py-1.5" />
               </div>
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">Description</label>
-              <textarea rows={3} required value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="input-field text-xs py-1.5" />
+              <label className="text-xs font-semibold text-slate-600 block mb-1">Description</label>
+              <textarea rows={3} required value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="input-field text-sm py-1.5" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Required Skills</label>
-                <input type="text" value={editSkills} onChange={(e) => setEditSkills(e.target.value)} className="input-field text-xs py-1.5" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Required Skills</label>
+                <input type="text" value={editSkills} onChange={(e) => setEditSkills(e.target.value)} className="input-field text-sm py-1.5" />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Domains</label>
-                <input type="text" value={editDomains} onChange={(e) => setEditDomains(e.target.value)} className="input-field text-xs py-1.5" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Domains</label>
+                <input type="text" value={editDomains} onChange={(e) => setEditDomains(e.target.value)} className="input-field text-sm py-1.5" />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Preferred Roles</label>
-                <input type="text" value={editRoles} onChange={(e) => setEditRoles(e.target.value)} className="input-field text-xs py-1.5" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Preferred Roles</label>
+                <input type="text" value={editRoles} onChange={(e) => setEditRoles(e.target.value)} className="input-field text-sm py-1.5" />
               </div>
             </div>
             <div className="flex justify-end">
-              <button type="submit" disabled={editSaving} className="btn-primary text-xs py-1.5 px-4">
+              <button type="submit" disabled={editSaving} className="btn-primary text-sm py-1.5 px-4">
                 {editSaving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           </form>
         )}
 
-        <p className="text-xs text-slate-500 mb-3">
-          Enter your 128-bit Ownership Key issued at project creation to review incoming collaboration
-          interests and approve team members.
-        </p>
+        {!canManage && (
+          <p className="text-sm text-slate-500 mb-3">
+            Started this project? Enter the project key you got when you posted it to review requests and manage the team.
+          </p>
+        )}
 
         {signedInOwner && (
-          <p className="text-xs text-emerald-700 mb-2">
+          <p className="text-sm text-emerald-700 mb-2">
             Signed in as {user?.email}, the project owner. No key needed.
           </p>
         )}
@@ -615,23 +479,23 @@ export const ProjectDetailPage: React.FC = () => {
             type="password"
             value={ownerKey}
             onChange={(e) => setOwnerKey(e.target.value)}
-            placeholder="Enter X-Ownership-Key..."
-            className="input-field text-xs py-1.5 font-mono"
+            placeholder="Project key"
+            className="input-field text-sm py-1.5 font-mono"
           />
           <button
             onClick={() => loadInterests(ownerKey)}
-            className="btn-primary text-xs py-1.5 px-3 flex-shrink-0"
+            className="btn-primary text-sm py-1.5 px-3 flex-shrink-0"
           >
-            Authenticate
+            Unlock
           </button>
         </div>
 
-        {ownerError && <p className="text-xs text-rose-600 mt-2">{ownerError}</p>}
+        {ownerError && <p className="text-sm text-rose-600 mt-2">{ownerError}</p>}
 
         {/* Incoming Applicants List */}
         {canManage && (
           <div className="mt-5 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h3 className="eyebrow">
               Collaboration Requests ({interestsList.filter((i) => i.status === 'PENDING').length} pending)
             </h3>
 
@@ -646,7 +510,7 @@ export const ProjectDetailPage: React.FC = () => {
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900">
+                        <span className="text-sm font-semibold text-slate-900">
                           {interest.requester_name || 'Student Applicant'}
                         </span>
                         {interest.requester_programme && (
@@ -671,20 +535,20 @@ export const ProjectDetailPage: React.FC = () => {
                       </div>
 
                       {interest.proposed_role && (
-                        <p className="text-xs text-slate-600 mt-1">
+                        <p className="text-sm text-slate-600 mt-1">
                           <strong>Proposed Role:</strong> {interest.proposed_role}
                         </p>
                       )}
 
                       {interest.message && (
-                        <p className="text-xs text-slate-500 mt-0.5 italic">
+                        <p className="text-sm text-slate-500 mt-0.5 italic">
                           "{interest.message}"
                         </p>
                       )}
 
                       {/* Revealed Contact Email upon approval */}
                       {interest.shared_contact_email && (
-                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
+                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 text-sm font-medium border border-emerald-200">
                           <Mail className="w-3.5 h-3.5" />
                           <span>Contact Email: {interest.shared_contact_email}</span>
                         </div>
@@ -695,13 +559,13 @@ export const ProjectDetailPage: React.FC = () => {
                       <div className="flex items-center gap-2 flex-shrink-0">
                         <button
                           onClick={() => handleRespond(interest.id, 'APPROVED')}
-                          className="btn-primary text-xs py-1 px-2.5 bg-emerald-700 hover:bg-emerald-800"
+                          className="btn-primary text-sm py-1 px-2.5 bg-emerald-700 hover:bg-emerald-800"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => handleRespond(interest.id, 'REJECTED')}
-                          className="btn-secondary text-xs py-1 px-2.5 text-rose-700 hover:bg-rose-50"
+                          className="btn-secondary text-sm py-1 px-2.5 text-rose-700 hover:bg-rose-50"
                         >
                           Reject
                         </button>
@@ -711,7 +575,7 @@ export const ProjectDetailPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-400">
+              <p className="text-sm text-slate-400">
                 No students have expressed interest in this project yet.
               </p>
             )}
@@ -728,13 +592,13 @@ export const ProjectDetailPage: React.FC = () => {
       >
         {interestSuccess ? (
           <div className="space-y-4 py-2">
-            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2.5">
+            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <span>{interestSuccess}</span>
             </div>
             <button
               onClick={() => setInterestModalOpen(false)}
-              className="btn-secondary text-xs w-full py-2"
+              className="btn-secondary text-sm w-full py-2"
             >
               Close
             </button>
@@ -742,7 +606,7 @@ export const ProjectDetailPage: React.FC = () => {
         ) : (
           <form onSubmit={handleExpressInterest} className="space-y-4">
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label className="text-sm font-semibold text-slate-700 block mb-1">
                 Your Profile ID <span className="text-rose-500">*</span>
               </label>
               {savedProfiles.length > 0 && (
@@ -752,7 +616,7 @@ export const ProjectDetailPage: React.FC = () => {
                       key={sp.entityId}
                       type="button"
                       onClick={() => setMyProfileId(sp.entityId)}
-                      className={`px-2 py-1 rounded text-[11px] font-medium border ${
+                      className={`px-2 py-1 rounded text-xs font-medium border ${
                         myProfileId === sp.entityId
                           ? 'bg-sky-50 border-sky-300 text-sky-800'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -769,9 +633,9 @@ export const ProjectDetailPage: React.FC = () => {
                 value={myProfileId}
                 onChange={(e) => setMyProfileId(e.target.value)}
                 placeholder="Enter your student profile ID (e.g. std_...)"
-                className="input-field text-xs py-2 font-mono"
+                className="input-field text-sm py-2 font-mono"
               />
-              <span className="text-[11px] text-slate-400 mt-0.5 block">
+              <span className="text-xs text-slate-400 mt-0.5 block">
                 Don't have a profile yet?{' '}
                 <Link to="/profiles/new" className="text-sky-600 hover:underline">
                   Create one here
@@ -782,7 +646,7 @@ export const ProjectDetailPage: React.FC = () => {
 
             {!savedMyProfileKey && !ownsProfile(myProfileId) && (
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label className="text-sm font-semibold text-slate-700 block mb-1">
                   Profile Ownership Key <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -792,16 +656,16 @@ export const ProjectDetailPage: React.FC = () => {
                   value={myProfileKeyInput}
                   onChange={(e) => setMyProfileKeyInput(e.target.value)}
                   placeholder="Key you received when you created your profile"
-                  className="input-field text-xs py-2 font-mono"
+                  className="input-field text-sm py-2 font-mono"
                 />
-                <span className="text-[11px] text-slate-400 mt-0.5 block">
+                <span className="text-xs text-slate-400 mt-0.5 block">
                   Proves you're applying as yourself. Not needed for profiles saved in this browser.
                 </span>
               </div>
             )}
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label className="text-sm font-semibold text-slate-700 block mb-1">
                 Proposed Project Role
               </label>
               <input
@@ -809,12 +673,12 @@ export const ProjectDetailPage: React.FC = () => {
                 value={proposedRole}
                 onChange={(e) => setProposedRole(e.target.value)}
                 placeholder="e.g. Frontend Engineer, ML Researcher..."
-                className="input-field text-xs py-2"
+                className="input-field text-sm py-2"
               />
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label className="text-sm font-semibold text-slate-700 block mb-1">
                 Brief Introduction / Note
               </label>
               <textarea
@@ -822,29 +686,29 @@ export const ProjectDetailPage: React.FC = () => {
                 value={interestMessage}
                 onChange={(e) => setInterestMessage(e.target.value)}
                 placeholder="Describe your motivation and what skills you can contribute..."
-                className="input-field text-xs py-2"
+                className="input-field text-sm py-2"
               />
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-500 leading-relaxed">
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500 leading-relaxed">
               <strong>Privacy Protection:</strong> Your institutional email is never disclosed
               until the project owner explicitly approves your interest request.
             </div>
 
-            {interestError && <p className="text-xs text-rose-600">{interestError}</p>}
+            {interestError && <p className="text-sm text-rose-600">{interestError}</p>}
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setInterestModalOpen(false)}
-                className="btn-secondary text-xs py-1.5 px-3"
+                className="btn-secondary text-sm py-1.5 px-3"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={interestSubmitting}
-                className="btn-primary text-xs py-1.5 px-4 disabled:opacity-50"
+                className="btn-primary text-sm py-1.5 px-4 disabled:opacity-50"
               >
                 {interestSubmitting ? 'Submitting...' : 'Submit Expression'}
               </button>

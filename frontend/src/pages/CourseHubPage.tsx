@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PageHeader } from '../components/ui/Page';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ExternalLink,
@@ -68,31 +69,16 @@ export const CourseHubPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <FolderOpen className="w-3.5 h-3.5 text-sky-600" />
-            <span>Read-Only CourseHub Resource Discovery</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mt-1">
-            CourseHub Resource Links
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Search any GIKI course or topic (e.g. NLP, ML, DSA, OS, CS101) to jump directly to its CourseHub page for past papers, notes, and slides.
-          </p>
-        </div>
-
-        <a
-          href="https://www.gikicoursehub.app/courses"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-secondary text-xs py-1.5 px-3 inline-flex items-center gap-1.5 flex-shrink-0"
-        >
-          <span>Browse CourseHub</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </a>
-      </div>
+      <PageHeader
+        title="CourseHub resources"
+        description="Find a course’s page on GIKI CourseHub, the student-run site with past papers, notes and slides. CourseHub is a separate site; GIKI Nexus only links to it."
+        back={{ to: '/courses', label: 'Courses' }}
+        actions={
+          <a href="https://www.gikicoursehub.app/courses" target="_blank" rel="noopener noreferrer" className="btn-secondary">
+            Open CourseHub <ExternalLink className="w-4 h-4" />
+          </a>
+        }
+      />
 
       {/* Search & Filter */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -110,7 +96,7 @@ export const CourseHubPage: React.FC = () => {
               setFaculty(e.target.value);
               setPage(0);
             }}
-            className="input-field text-xs py-2 cursor-pointer"
+            className="input-field text-sm py-2 cursor-pointer"
           >
             <option value="">All Faculties</option>
             {faculties.map((f) => (
@@ -123,7 +109,7 @@ export const CourseHubPage: React.FC = () => {
       </div>
 
       {/* Quick topic pills */}
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-slate-400 font-medium">Try any topic:</span>
         {['NLP', 'Machine Learning', 'Thermodynamics', 'Signals & Systems', 'CFD', 'SQL', 'Data Structures', 'Finance', 'Calculus'].map((tag) => (
           <button
@@ -158,78 +144,43 @@ export const CourseHubPage: React.FC = () => {
         />
       ) : (
         <div className="space-y-4">
-          <div className="text-xs text-slate-500">
-            Showing {items.length} of {total} CourseHub course entries
-          </div>
+          <p className="text-sm text-slate-500">{total.toLocaleString()} CourseHub entries</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <ul className="list">
             {items.map((res) => (
-              <div
-                key={res.id}
-                className="card card-hover p-5 flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        {res.code}
-                      </span>
-                      {res.alt_code && (
-                        <span className="font-mono text-[10px] text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
-                          alt: {res.alt_code}
-                        </span>
-                      )}
-                      <Badge variant="sky" size="sm">
-                        {res.faculty}
-                      </Badge>
-                    </div>
-                    {res.semester && (
-                      <span className="text-[10px] font-semibold text-slate-400">
-                        Sem {res.semester}
-                      </span>
+              <li key={res.id} className="flex items-baseline gap-4 px-4 py-3">
+                <span className="code w-20 shrink-0">{res.code}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-slate-900">
+                    {res.nexus_course_code ? (
+                      <Link to={`/courses/${encodeURIComponent(res.nexus_course_code)}`} className="hover:text-accent-700">
+                        {res.name}
+                      </Link>
+                    ) : (
+                      res.name
                     )}
-                  </div>
-
-                  <h3 className="text-sm font-bold text-slate-900 line-clamp-2">
-                    {res.name}
-                  </h3>
-
-                  {res.program_name && (
-                    <p className="text-[11px] text-slate-500 mt-1">
-                      {res.program_name}
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  {res.nexus_course_code ? (
-                    <Link
-                      to={`/courses/${encodeURIComponent(res.nexus_course_code)}`}
-                      className="text-xs font-medium text-slate-600 hover:text-sky-700 inline-flex items-center gap-1"
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>Syllabus</span>
-                    </Link>
-                  ) : (
-                    <span className="text-[11px] text-slate-400">CourseHub catalog</span>
-                  )}
-
-                  <a
-                    href={res.coursehub_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary text-xs py-1.5 px-3 inline-flex items-center gap-1.5"
-                  >
-                    <span>Open Resources</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
+                  </span>
+                  <span className="block text-sm text-slate-500 truncate">
+                    {[res.program_name, res.semester ? `semester ${res.semester}` : '', res.alt_code ? `also listed as ${res.alt_code}` : '']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+                <a
+                  href={res.coursehub_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link text-sm inline-flex items-center gap-1 shrink-0"
+                  aria-label={`Open ${res.code} on CourseHub`}
+                >
+                  CourseHub <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {total > PAGE_SIZE && (
-            <div className="flex items-center justify-between pt-4 border-t border-slate-200/80 text-xs text-slate-500">
+            <div className="flex items-center justify-between pt-4 border-t border-slate-200/80 text-sm text-slate-500">
               <span>
                 Page {page + 1} of {Math.ceil(total / PAGE_SIZE)} ({total} results)
               </span>
@@ -237,14 +188,14 @@ export const CourseHubPage: React.FC = () => {
                 <button
                   disabled={page === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  className="btn-secondary text-xs py-1 px-3 disabled:opacity-40"
+                  className="btn-secondary text-sm py-1 px-3 disabled:opacity-40"
                 >
                   Previous
                 </button>
                 <button
                   disabled={(page + 1) * PAGE_SIZE >= total}
                   onClick={() => setPage((p) => p + 1)}
-                  className="btn-secondary text-xs py-1 px-3 disabled:opacity-40"
+                  className="btn-secondary text-sm py-1 px-3 disabled:opacity-40"
                 >
                   Next
                 </button>

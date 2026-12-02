@@ -336,7 +336,12 @@ class AcademicAgent:
         (e.g. 'CE221/CS221' Digital Logic Design vs. CS221 Data Structures).
         """
         code_u = code.upper()
-        own_name = (course.get("name") or "").strip().lower()
+
+        def norm(n: str) -> str:
+            n = (n or "").lower().replace("&", " and ")
+            return " ".join(re.sub(r"[^a-z0-9 ]+", " ", n).split())
+
+        own_name = norm(course.get("name") or "")
         others: List[str] = []
         for c in self.repo.courses:
             other_code = (c.get("code") or "").upper()
@@ -348,7 +353,7 @@ class AcademicAgent:
         for ch in self.repo.search_coursehub_resources(code, limit=20):
             ch_codes = {(ch.get("code") or "").upper(), (ch.get("alt_code") or "").upper()}
             ch_name = (ch.get("name") or "").strip()
-            if code_u in ch_codes and ch_name.lower() != own_name:
+            if code_u in ch_codes and norm(ch_name) != own_name:
                 others.append(f"{ch.get('code')} ({ch_name}) on CourseHub")
         others = list(dict.fromkeys(others))
         if not others:
