@@ -47,7 +47,7 @@ interface LegacyKeyItem {
 }
 
 /**
- * Keys are stored as a StoredKey[] array. Older versions of /dashboard wrote
+ * Keys are stored as a StoredKey[] array. The retired /dashboard page wrote
  * { profiles: [...], projects: [...] } to the same localStorage entry; convert
  * that so keys saved there still work here.
  */

@@ -19,5 +19,5 @@ with TestClient(app) as client:
     print("PROFILES:", client.get("/api/v1/teammates/profiles").json().get("total"))
     print("ROOT STATUS:", client.get("/").status_code)
     print("SPA ROUTE STATUS:", client.get("/courses").status_code)
-    print("DASHBOARD STATUS:", client.get("/dashboard").status_code)
+    print("LEGACY /dashboard REDIRECT:", client.get("/dashboard", follow_redirects=False).status_code)
     print("ALL VERIFIED!")

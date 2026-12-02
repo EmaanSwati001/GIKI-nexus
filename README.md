@@ -45,8 +45,7 @@ GIKI-nexus/
 ├── backend/tests/         # API, workflow, sign-in, rate-limit tests
 ├── frontend/              # React + Vite + Tailwind app
 │   ├── src/               # pages, components, contexts, hooks
-│   ├── e2e/               # Playwright browser tests
-│   └── standalone_dashboard.html  # legacy single-file dashboard (/dashboard)
+│   └── e2e/               # Playwright browser tests
 ├── GIKI_Nexus_dataset/    # tracked seed dataset (read-only source)
 ├── data/                  # processed/ (auto-built), raw/, sample/, teammates.db
 ├── scripts/               # pipeline, validation, seeding, audits

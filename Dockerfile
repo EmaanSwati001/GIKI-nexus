@@ -24,7 +24,7 @@ COPY backend/ backend/
 COPY scripts/ scripts/
 COPY GIKI_Nexus_dataset/ GIKI_Nexus_dataset/
 COPY data/sample/ data/sample/
-COPY frontend/standalone_dashboard.html frontend/index.html frontend/
+COPY frontend/index.html frontend/
 COPY --from=frontend /app/frontend/dist frontend/dist
 
 # Run as an unprivileged user; /data holds the database

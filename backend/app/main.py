@@ -10,7 +10,7 @@ from typing import Dict, Any
 
 from fastapi import FastAPI, Request, status, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
 
 from backend.app.core.config import settings
 from backend.app.core.rate_limit import RateLimitMiddleware
@@ -146,11 +146,9 @@ async def serve_frontend():
 
 @app.get("/dashboard", tags=["Frontend"], include_in_schema=False)
 @app.get("/standalone_dashboard.html", tags=["Frontend"], include_in_schema=False)
-async def serve_standalone_dashboard():
-    dashboard = settings.BASE_DIR / "frontend" / "standalone_dashboard.html"
-    if dashboard.exists():
-        return FileResponse(dashboard)
-    raise HTTPException(status_code=404, detail="Dashboard not found")
+async def legacy_dashboard_redirect():
+    """The old single-file dashboard was retired; everything it did is in the main app."""
+    return RedirectResponse(url="/", status_code=301)
 
 
 # System Health Check Endpoint
