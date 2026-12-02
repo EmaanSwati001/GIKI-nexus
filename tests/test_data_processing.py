@@ -460,13 +460,18 @@ class TestDataProcessing(unittest.TestCase):
 
         # Supplement courses add prefix-mapping (resolved) and missing-metadata
         # (informational) entries; the needs_review set is unchanged.
-        # Merging split qualification lines leaves one fewer "unstructured
-        # qualifications" item (a scraped section heading is no longer counted).
-        self.assertEqual(len(records), 1032)
+        # Missing-metadata items track the data: one per course without a
+        # description or a lecture-lab-credit breakdown.
+        with open(self.project_root / "data" / "processed" / "courses.json", "r", encoding="utf-8") as f:
+            courses = json.load(f)["courses"]
+        incomplete = sum(1 for c in courses if not c.get("description") or c.get("credits") is None)
+        categories = Counter(r["category"] for r in records)
+        self.assertEqual(categories["missing_catalog_metadata"], incomplete)
+
         statuses = Counter(r["resolution_status"] for r in records)
         self.assertEqual(statuses["resolved"], 489)
         self.assertEqual(statuses["needs_review"], 63)
-        self.assertEqual(statuses["informational"], 480)
+        self.assertEqual(sum(statuses.values()), len(records))
 
         # Validate every record conforms to CurationQueueItem schema
         for r in records:

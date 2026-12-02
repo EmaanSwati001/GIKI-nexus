@@ -274,6 +274,112 @@ def parse_web_tables(pages):
     return found
 
 
+def parse_web_dash_descriptions(pages):
+    """
+    Catalogue format used on the DChE course list:
+        CH101 – Chemistry, Environment & Climate Change (2-0-2)
+        <description paragraph>
+    """
+    head = re.compile(rf"^({CODE_RE}(?:\s*/\s*{CODE_RE})*)\s*[–—-]\s*(.{{3,120}}?)\s*\((\d)\s*-\s*(\d)\s*-\s*(\d)\)\s*$")
+    found = {}
+    for url, lines in pages.items():
+        for i, line in enumerate(lines):
+            m = head.match(line)
+            if not m or i + 1 >= len(lines):
+                continue
+            desc = lines[i + 1]
+            if head.match(desc) or len(desc) < 60:
+                continue
+            for code in re.split(r"\s*/\s*", m.group(1)):
+                found.setdefault(norm_code(code), {
+                    "name": clean_name(m.group(2)),
+                    "lpc": as_lpc((m.group(3), m.group(4), m.group(5))),
+                    "description": desc.strip(),
+                    "source": url,
+                })
+    return found
+
+
+def parse_course_pages(pages):
+    """
+    giki.edu.pk/course/<slug>/ pages: title, 'Hours: L P C', a description,
+    'Pre-requisites: ...'. They carry no course code, so they're matched by name.
+    """
+    found = []
+    for url, lines in pages.items():
+        if "/course/" not in url or len(lines) < 4:
+            continue
+        title = lines[1] if len(lines) > 1 else ""
+        try:
+            h = next(i for i, l in enumerate(lines) if l.startswith("Hours:") and "XYZ" not in l)
+        except StopIteration:
+            continue
+        body, prereq = [], []
+        for l in lines[h + 1:]:
+            if l.startswith("Pre-requisites:") or l.startswith("Pre-Requisites:"):
+                prereq = [norm_code(c) for c in re.findall(CODE_RE, l.split(":", 1)[1])]
+                break
+            if l.startswith("Co-requisites:") or l.startswith("Hours:"):
+                break
+            body.append(l)
+        desc = " ".join(body).strip()
+        if title and len(desc) >= 60:
+            found.append({"name": title, "description": desc, "prerequisites": prereq, "source": url})
+    return found
+
+
+def _norm_ws(text: str) -> str:
+    text = re.sub(r"-\s*\n\s*", "-", text)          # keep hyphenated words joined across lines
+    return " ".join(text.replace("’", "'").replace("“", '"').replace("”", '"').split())
+
+
+def verified_split_descriptions(plines) -> dict[str, dict]:
+    """
+    Accept cached LLM joins of split prospectus blocks only when the text can be
+    rebuilt from <= 3 exact spans of the two source pages (each >= 5 words) and
+    starts with the block's known opening words. Returns code -> {description, source}.
+    """
+    cache_path = RAW / "llm_split_descriptions.json"
+    if not cache_path.exists():
+        return {}
+    cache = json.loads(cache_path.read_text())
+    by_page: dict[int, str] = defaultdict(str)
+    for page, line in plines:
+        by_page[page] += line + "\n"
+    blocks = {"/".join(b["codes"]): b for b in parse_prospectus_descriptions(plines)}
+    out: dict[str, dict] = {}
+    for key, entry in cache.items():
+        text, block = entry.get("text"), blocks.get(key)
+        if not text or not block:
+            continue
+        source = _norm_ws(by_page[block["page"]] + "\n" + by_page[block["page"] + 1])
+        words = _norm_ws(text).split()
+        opening = _norm_ws(block["description"]).split()[:8]
+        if len(words) < 15 or words[: len(opening)] != opening:
+            continue
+        spans, i = [], 0
+        while i < len(words) and len(spans) <= 3:
+            lo, hi = i + 1, len(words)
+            best = i
+            while lo <= hi:  # longest prefix of the remainder found verbatim in the source
+                mid = (lo + hi) // 2
+                if " ".join(words[i:mid]) in source:
+                    best, lo = mid, mid + 1
+                else:
+                    hi = mid - 1
+            if best - i < 5 and best < len(words):
+                spans = []
+                break
+            spans.append((i, best))
+            i = best
+        if spans and i == len(words) and len(spans) <= 3:
+            description = " ".join(words)
+            for code in entry["codes"]:
+                out[code] = {"description": description, "name": block["name"],
+                             "source": prospectus_source(block["page"]), "spans": len(spans)}
+    return out
+
+
 def first_paragraphs(lines, count=2, min_len=140):
     """First long prose lines (not links, questions, or learning-outcome bullets)."""
     skip = re.compile(r"^(an?\s+)?ability\b|^(PEO|PLO|CLO)\s*\d|^graduates? (will|should)\b|^upon completion|\bPLOs?\b", re.I)
@@ -487,6 +593,24 @@ def main() -> int:
     inline = parse_web_inline_descriptions(pages)
     tables = parse_web_tables(pages)
 
+    dash = parse_web_dash_descriptions(pages)
+    split_joined = verified_split_descriptions(plines)
+    course_pages = parse_course_pages(pages)
+
+    def course_page_for(course: dict):
+        """The course page whose title matches this course, disambiguated by prerequisites."""
+        name = course.get("name") or ""
+        candidates = [cp for cp in course_pages if names_match(cp["name"], name)]
+        if len(candidates) > 1:
+            prereqs = set(course.get("prerequisites") or [])
+            candidates = [cp for cp in candidates if set(cp["prerequisites"]) == prereqs] or []
+        if len(candidates) != 1:
+            return None
+        # The same page must not match another catalog course with this name and prerequisites
+        twins = [c for c in courses if c is not course and names_match(c.get("name") or "", name)
+                 and set(c.get("prerequisites") or []) == set(candidates[0]["prerequisites"])]
+        return None if twins else candidates[0]
+
     desc_by_code = defaultdict(list)
     for b in blocks:
         for code in b["codes"]:
@@ -498,15 +622,22 @@ def main() -> int:
         code, name = c["code"], c.get("name") or ""
         upd: dict = {}
         if not c.get("description"):
-            w = inline.get(code)
+            w = inline.get(code) or dash.get(code)
+            cp = None if (w and names_match(w["name"], name)) else course_page_for(c)
             if w and names_match(w["name"], name):
                 upd["description"] = w["description"]; upd["description_source"] = w["source"]
+            elif cp:
+                upd["description"] = cp["description"]; upd["description_source"] = cp["source"]
             else:
                 for b in desc_by_code.get(code, []):
                     if b["complete"] and len(b["description"]) >= 80 and names_match(b["name"], name):
                         upd["description"] = b["description"]
                         upd["description_source"] = prospectus_source(b["page"])
                         break
+                else:
+                    j = split_joined.get(code)
+                    if j and names_match(j["name"], name):
+                        upd["description"] = j["description"]; upd["description_source"] = j["source"]
         if not c.get("credits") and not c.get("credit_hours"):
             for r in rows.get(code, []):
                 if names_match(r["name"], name):
@@ -566,6 +697,24 @@ def main() -> int:
         if code in inline:
             new["description"] = inline[code]["description"]; new["description_source"] = inline[code]["source"]
         new_courses[code] = new
+
+    # Descriptions for added courses from the DChE catalogue or course pages
+    for code, entry in new_courses.items():
+        if entry.get("description"):
+            continue
+        j = split_joined.get(code)
+        if j and names_match(j["name"], entry["name"]):
+            entry["description"] = j["description"]; entry["description_source"] = j["source"]
+            continue
+        d = dash.get(code)
+        if d and names_match(d["name"], entry["name"]):
+            entry["description"] = d["description"]; entry["description_source"] = d["source"]
+            continue
+        matches = [cp for cp in course_pages if names_match(cp["name"], entry["name"])]
+        same_name = [c for c in list(courses) + list(new_courses.values())
+                     if c is not entry and names_match(c.get("name") or "", entry["name"])]
+        if len(matches) == 1 and not same_name:
+            entry["description"] = matches[0]["description"]; entry["description_source"] = matches[0]["source"]
 
     # --- Units --------------------------------------------------------------
     unit_updates: dict[str, dict] = {}
@@ -650,6 +799,7 @@ def main() -> int:
             "counts": {
                 "course_updates": len(course_updates),
                 "course_descriptions_added": sum("description" in v for v in course_updates.values()),
+                "new_courses_with_description": sum(1 for c in new_courses.values() if c.get("description")),
                 "course_credits_added": sum("credit_hours" in v for v in course_updates.values()),
                 "new_courses": len(new_courses),
                 "unit_updates": len(unit_updates),

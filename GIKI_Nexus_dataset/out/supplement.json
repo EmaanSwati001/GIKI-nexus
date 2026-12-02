@@ -1,14 +1,15 @@
 {
  "meta": {
-  "generated_at": "2026-12-02T04:47:05+00:00",
+  "generated_at": "2026-12-02T04:50:04+00:00",
   "sources": [
    "giki.edu.pk department and program pages",
    "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf"
   ],
   "policy": "Fills missing fields only; never overwrites. Conflicts are listed, not resolved.",
   "counts": {
-   "course_updates": 65,
-   "course_descriptions_added": 4,
+   "course_updates": 67,
+   "course_descriptions_added": 6,
+   "new_courses_with_description": 40,
    "course_credits_added": 63,
    "new_courses": 347,
    "unit_updates": 9,
@@ -24,6 +25,14 @@
    "credits": "0-3-1",
    "credit_hours": 1,
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=48"
+  },
+  "AI341": {
+   "description": "Foundation of image formation, measurement, and analysis, geometric relationships between 2D images and the 3D world, object and scene recognition and categorization from images, fundamentals of image formation, camera imaging geometry, image filtering, feature detection, and matching, stereo vision, motion estimation, and tracking, image classification, and scene understanding.",
+   "description_source": "https://giki.edu.pk/course/computer-vision/"
+  },
+  "AI351": {
+   "description": "IDE for the language (e.g., Jupyter Notebook or IPython), variables, expressions, operands and operators, loops, control structures, debugging, error messages, functions, strings, lists, object-oriented constructs and basic graphics in the language, writing production quality clean code in the programming language using version control (git and subversion), pertinent libraries necessary for interpreting, analyzing and plotting numerical data (e.g., NumPy, MatPlotLib, Anaconda and Pandas for Python) and examples of each library using simple use cases and small case studies.",
+   "description_source": "https://giki.edu.pk/course/natural-language-processing/"
   },
   "CE221": {
    "description": "Basic concepts and tools used to design digital hardware consisting of both combinational and sequential logic circuits, Boolean algebra, logic gates, combinational logic design, sequential logic design, memory, programmable logic devices (PLDs), hardware description language (HDL) and their use to design the basic digital hardware.",
@@ -353,7 +362,9 @@
    "credit_hours": 3,
    "level": "undergraduate",
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=191",
-   "data_source": "prospectus_2025"
+   "data_source": "prospectus_2025",
+   "description": "This course explores sustainability principles and their application in addressing global environmental challenges. Starting with a basic understanding of emerging global challenges, environmental concerns and life cycle assessment. Afterwards the application of key sustainability tools such as, Material Flow Analysis (MFA), and carbon footprint analysis will be discussed for various engineering practices. The course covers sustainable engineering practices, like renewable energy, clean energy strategies, sustainable waste management and circular economy.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=191"
   },
   {
    "code": "CH501",
@@ -755,7 +766,9 @@
    "credit_hours": 3,
    "level": "undergraduate",
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93",
-   "data_source": "prospectus_2025"
+   "data_source": "prospectus_2025",
+   "description": "Introduction, state-of-the-art in the Internet of Things (IoT), high-level overview of the IoT landscape, domain, architectures, principles, paradigms, building blocks, applications, technologies, development platforms, recent advances and fundamental issues around IoT, origin and enablers of IoT, M2M, architectures, physical and logical designs, communication models, components of IoT systems, IoT levels and deployment templates, technologies, standards, protocols, challenges, and security and privacy hazards.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=93"
   },
   {
    "code": "CS367",
@@ -824,7 +837,9 @@
    "credit_hours": 3,
    "level": "undergraduate",
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
-   "data_source": "prospectus_2025"
+   "data_source": "prospectus_2025",
+   "description": "Bioinformatics, sequence analysis, microarray expression analysis, Bayesian methods, control theory, scale-free networks, and biotechnology applications, current real-world examples, actual implementations, engineering design issues, engineering issues from signal processing, network theory, machine learning, robotics and other domains, use of NCBI's Entrez, BLAST, PSI-BLAST, ClustalW, Pfam, PRINTS, BLOCKS, Prosite and PDB, Genomes: biological sequence analysis, hidden Markov models, gene finding, RNA folding, sequence alignment, genome assembly, evolution: comparative genomics, phylogenetics, genome duplication, genome rearrangements, evolutionary theory, rapid evolution.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94"
   },
   {
    "code": "CS413",
@@ -1037,7 +1052,9 @@
    "credit_hours": 3,
    "level": "undergraduate",
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94",
-   "data_source": "prospectus_2025"
+   "data_source": "prospectus_2025",
+   "description": "Bioinformatics, sequence analysis, microarray expression analysis, Bayesian methods, control theory, scale-free networks, and biotechnology applications, current real-world examples, actual implementations, engineering design issues, engineering issues from signal processing, network theory, machine learning, robotics and other domains, use of NCBI's Entrez, BLAST, PSI-BLAST, ClustalW, Pfam, PRINTS, BLOCKS, Prosite and PDB, Genomes: biological sequence analysis, hidden Markov models, gene finding, RNA folding, sequence alignment, genome assembly, evolution: comparative genomics, phylogenetics, genome duplication, genome rearrangements, evolutionary theory, rapid evolution.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=94"
   },
   {
    "code": "CSE342",
@@ -1639,7 +1656,9 @@
    "credit_hours": 3,
    "level": "undergraduate",
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=95",
-   "data_source": "prospectus_2025"
+   "data_source": "prospectus_2025",
+   "description": "Overview of agentic AI systems integrating reasoning, retrieval, and autonomous decision-making; fundamentals of natural language processing for large language models (LLMs); prompt engineering and in-context learning for logical and structured reasoning; implementation of intelligent agents using LangChain with memory, tools, and reasoning abilities; retrieval-augmented generation (RAG) for dynamic knowledge access; multi-agent collaboration and communication; agentic RAG for tool-augmented reasoning; design of multimodal and interactive agents integrating text, image, and audio inputs; human-in-the-loop systems for safety and control; case studies and capstone projects on building real-world intelligent systems using LLMs, RAG, and agentic frameworks.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=95"
   },
   {
    "code": "EE501",
@@ -2888,7 +2907,9 @@
    "credit_hours": 3,
    "level": "undergraduate",
    "credits_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=162",
-   "data_source": "prospectus_2025"
+   "data_source": "prospectus_2025",
+   "description": "Introduction and history, geometric modeling, feature based design, CAD hardware and software, 2D and 3D graphics and transformations, assembly modelling and analysis, concurrent engineering, axiomatic design, DFM, DFA, group technology, CE tools, process planning, manual, variant, generative and hybrid approaches, tolerance charts, manufacturing planning and control, cellular and JIT manufacturing, numerical control, NC programming, CNC, DNC, robotics, computer-integrated manufacturing, SolidWorks-based lab sessions related to design, assembly and manufacturing. based lab sessions related to design, assembly and manufacturing.",
+   "description_source": "https://giki.edu.pk/wp-content/uploads/2026/01/Undergraduate-Prospectus-2025.pdf#page=162"
   },
   {
    "code": "MM511",

@@ -1,0 +1,62 @@
+{
+ "CS364/CS464": {
+  "codes": [
+   "CS364",
+   "CS464"
+  ],
+  "name": "Internet of Things",
+  "page": 93,
+  "text": "Introduction, state-of-the-art in the Internet of Things (IoT), high-level\noverview of the IoT landscape, domain, architectures,\nprinciples, paradigms, building blocks, applications,\ntechnologies, development platforms, recent advances\nand fundamental issues around IoT, origin and enablers\nof IoT, M2M, architectures, physical and logical designs,\ncommunication models, components of IoT systems, IoT\nlevels and deployment templates, technologies, standards,\nprotocols, challenges, and security and privacy hazards.",
+  "model": "gemini:gemini-flash-lite-latest"
+ },
+ "CS377/CS477": {
+  "codes": [
+   "CS377",
+   "CS477"
+  ],
+  "name": "Bio-Informatics",
+  "page": 94,
+  "text": "Bioinformatics, sequence analysis, microarray expression analysis, Bayesian methods, control theory, scale-free networks, and biotechnology applications, current real-world examples, actual implementations, engineering design issues, engineering issues from signal processing, network theory, machine learning, robotics and other domains, use of NCBI’s Entrez, BLAST, PSI-BLAST, ClustalW, Pfam, PRINTS, BLOCKS, Prosite and PDB, Genomes: biological sequence analysis, hidden Markov models, gene finding, RNA folding, sequence alignment, genome assembly, evolution: comparative genomics, phylogenetics, genome duplication, genome rearrangements, evolutionary theory, rapid evolution.",
+  "model": "gemini:gemini-flash-lite-latest"
+ },
+ "AI465/DS465": {
+  "codes": [
+   "AI465",
+   "DS465"
+  ],
+  "name": "LLM Applications with Agentic AI",
+  "page": 95,
+  "text": "Overview of agentic AI systems integrating reasoning,\nretrieval, and autonomous decision-making; fundamentals\nof natural language processing for large language models\n(LLMs); prompt engineering and in-context learning\nfor logical and structured reasoning; implementation of\nintelligent agents using LangChain with memory, tools, and\nreasoning abilities; retrieval-augmented generation (RAG)\nfor dynamic knowledge access; multi-agent collaboration\nand communication; agentic RAG for tool-augmented\nreasoning; design of multimodal and interactive agents\nintegrating text, image, and audio inputs; human-in-the-loop\nsystems for safety and control; case studies and capstone\nprojects on building real-world intelligent systems using\nLLMs, RAG, and agentic frameworks.",
+  "model": "gemini:gemini-flash-lite-latest"
+ },
+ "MM453/ME418": {
+  "codes": [
+   "MM453",
+   "ME418"
+  ],
+  "name": "CAD/CAM",
+  "page": 162,
+  "text": "Introduction\nand history, geometric modeling, feature based design,\nCAD hardware and software, 2D and 3D graphics\nand transformations, assembly modelling and analysis,\nconcurrent engineering, axiomatic design, DFM, DFA,\ngroup technology, CE tools, process planning, manual,\nvariant, generative and hybrid approaches, tolerance\ncharts, manufacturing planning and control, cellular and\nJIT manufacturing, numerical control, NC programming,\nCNC, DNC, robotics, computer-integrated manufacturing,\nSolidWorks-based lab sessions related to design, assembly\nand manufacturing. based lab sessions related to  design,\nassembly and manufacturing.",
+  "model": "gemini:gemini-flash-lite-latest"
+ },
+ "CH497/ME478": {
+  "codes": [
+   "CH497",
+   "ME478"
+  ],
+  "name": "- Sustainable Engineering",
+  "page": 191,
+  "text": "This course explores sustainability principles and their application in addressing global environmental challenges. Starting with a basic understanding of emerging global challenges, environmental concerns and life cycle assessment. Afterwards the application of key sustainability tools such as, Material Flow Analysis (MFA), and carbon footprint analysis will be discussed for various engineering practices. The course covers sustainable engineering practices, like renewable energy, clean energy strategies, sustainable waste management and circular economy.",
+  "model": "gemini:gemini-flash-lite-latest"
+ },
+ "ME467/CV412": {
+  "codes": [
+   "ME467",
+   "CV412"
+  ],
+  "name": "Finite Element Analysis:",
+  "page": 242,
+  "text": "(2-1-3): Matrix theory, Direct Stiffness method, Energy method, Development of truss and beam elements, Plane stress and strain elements, Isoperimetric formulation, Application of FEM in major streams of mechanical engineering with the aid of examples. Errors during FEM, Use of computational commercial codes (MATLAB, ANSYS or APEX) to apply on different case studies.",
+  "model": "gemini:gemini-flash-lite-latest"
+ }
+}
