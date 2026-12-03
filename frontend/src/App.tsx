@@ -15,6 +15,7 @@ import ProgramDetailPage from './pages/ProgramDetailPage';
 import UnitsPage from './pages/UnitsPage';
 import KnowledgeGraphPage from './pages/KnowledgeGraphPage';
 import ProjectsPage from './pages/ProjectsPage';
+import FeedPage from './pages/FeedPage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import CreateProjectPage from './pages/CreateProjectPage';
 import ProfilesPage from './pages/ProfilesPage';
@@ -24,6 +25,7 @@ import SearchResultsPage from './pages/SearchResultsPage';
 import MySpacePage from './pages/MySpacePage';
 import CourseHubPage from './pages/CourseHubPage';
 import AssistantPage from './pages/AssistantPage';
+import AuthPage from './pages/AuthPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export const App: React.FC = () => {
@@ -43,6 +45,7 @@ export const App: React.FC = () => {
           <Route path="/units" element={<UnitsPage />} />
           <Route path="/graph" element={<KnowledgeGraphPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/feed" element={<FeedPage />} />
           <Route path="/projects/new" element={<CreateProjectPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/profiles" element={<ProfilesPage />} />
@@ -52,6 +55,8 @@ export const App: React.FC = () => {
           <Route path="/coursehub" element={<CourseHubPage />} />
           <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/my-space" element={<MySpacePage />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/signup" element={<AuthPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

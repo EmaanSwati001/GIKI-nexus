@@ -14,7 +14,7 @@ Final Scoring Weight Distribution (Total = 100):
 from typing import List, Dict, Set, Tuple, Optional
 import re
 
-from backend.app.models.teammates import StudentProfile, Project, ProfileVisibility
+from backend.app.models.teammates import StudentProfile, Project, ProfileVisibility, ProjectType
 from backend.app.schemas.teammates import CandidateRecommendation, ProjectRecommendation
 
 
@@ -225,8 +225,18 @@ class MatchingEngine:
         elif len(exp_text) > 0:
             exp_score += 3.0
 
-        year_map = {4: 4.0, 3: 3.5, 2: 2.5, 1: 1.5}
-        exp_score += year_map.get(candidate.academic_year, 1.5)
+        cand_role = (getattr(candidate, "contributor_role", "UNDERGRAD") or "UNDERGRAD").upper()
+        ptype = getattr(project, "project_type", None) or ProjectType.GENERAL
+        proj_details = getattr(project, "details", None) or {}
+        if cand_role in ("FACULTY", "RESEARCHER", "PHD_SCHOLAR", "MS_SCHOLAR"):
+            exp_score += 4.0
+        elif ptype == ProjectType.FYP:
+            # Both Year 3 (6th-semester FYP registration) and Year 4 (7th/8th-semester execution) are eligible
+            year_map = {4: 4.0, 3: 4.0, 2: 2.0, 1: 1.0}
+            exp_score += year_map.get(candidate.academic_year, 1.5)
+        else:
+            year_map = {4: 4.0, 3: 3.5, 2: 2.5, 1: 1.5}
+            exp_score += year_map.get(candidate.academic_year, 1.5)
         exp_score = min(cls.EXPERIENCE_WEIGHT, exp_score)
 
         # Total rule-based score
@@ -252,6 +262,19 @@ class MatchingEngine:
         elif role_compatible:
             explanation_parts.append("Has flexible role availability")
 
+        if ptype == ProjectType.FYP:
+            if proj_details.get("is_idfyp"):
+                owner_prog = (getattr(getattr(project, "owner", None), "programme", None) or "").lower()
+                cand_prog = (candidate.programme or "").lower()
+                if owner_prog and cand_prog and owner_prog != cand_prog:
+                    explanation_parts.append("Brings cross-discipline background for IDFYP")
+            if cand_role == "UNDERGRAD" and 0 < candidate.academic_year < 3:
+                explanation_parts.append("Note: GIKI FYP registration starts in 6th semester (Year 3)")
+        elif ptype == ProjectType.RESEARCH and candidate.research_interests:
+            explanation_parts.append("Has active research interests aligned with academic inquiry")
+        elif ptype == ProjectType.HACKATHON and avail_score >= 12.0:
+            explanation_parts.append("Strong availability for hackathon sprint pace")
+
         if not explanation_parts:
             explanation_parts.append("Potential general collaborator based on availability and academic profile")
 
@@ -262,14 +285,22 @@ class MatchingEngine:
 
         vis = getattr(candidate, "visibility", None)
         is_anon = (vis == ProfileVisibility.ANONYMOUS or getattr(vis, "value", None) == "ANONYMOUS")
+        anon_prefix = {
+            "FACULTY": "Anonymous Faculty",
+            "PHD_SCHOLAR": "Anonymous PhD Scholar",
+            "MS_SCHOLAR": "Anonymous MS Scholar",
+            "RESEARCHER": "Anonymous Researcher",
+        }.get(cand_role, "Anonymous Student")
+        year_part = f", Year {candidate.academic_year}" if candidate.academic_year else ""
         display_name = (
-            f"Anonymous Student ({candidate.programme}, Year {candidate.academic_year})"
+            f"{anon_prefix} ({candidate.programme}{year_part})"
             if is_anon else candidate.display_name
         )
 
         return CandidateRecommendation(
             profile_id=candidate.id,
             display_name=display_name,
+            contributor_role=cand_role,
             programme=candidate.programme,
             academic_year=candidate.academic_year,
             is_anonymous=is_anon,
@@ -325,6 +356,8 @@ class MatchingEngine:
         return ProjectRecommendation(
             project_id=project.id,
             project_title=project.title,
+            project_type=getattr(project, "project_type", None) or ProjectType.GENERAL,
+            details=dict(getattr(project, "details", None) or {}),
             domains=project.domains or [],
             required_skills=project.required_skills or [],
             preferred_roles=project.preferred_roles or [],

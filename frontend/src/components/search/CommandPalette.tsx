@@ -21,6 +21,7 @@ const PAGES: Result[] = [
   { key: 'p-profiles', group: 'Go to', title: 'Teammates: students', to: '/profiles' },
   { key: 'p-assistant', group: 'Go to', title: 'Ask the assistant', to: '/assistant' },
   { key: 'p-myspace', group: 'Go to', title: 'My Space', to: '/my-space' },
+  { key: 'p-login', group: 'Go to', title: 'Sign in / Sign up with Google', to: '/login' },
 ];
 
 const GROUP_LABEL: Record<string, string> = {

@@ -18,6 +18,7 @@ from backend.app.models.teammates import (
     ProfileVisibility,
     ContactPreference,
     ProjectStatus,
+    ProjectType,
     InterestStatus,
     NotificationKind,
 )
@@ -30,9 +31,13 @@ from backend.app.models.teammates import (
 class ProfileBase(BaseModel):
     model_config = ConfigDict(from_attributes=True, extra="ignore")
 
-    display_name: str = Field(..., min_length=2, max_length=100, description="Full student display name")
-    programme: str = Field(..., description="Academic degree programme (e.g. 'BS Computer Science')")
-    academic_year: int = Field(..., ge=1, le=4, description="Current academic year (1-4)")
+    display_name: str = Field(..., min_length=2, max_length=100, description="Full contributor display name")
+    contributor_role: str = Field(
+        default="UNDERGRAD",
+        description="GIKI role: UNDERGRAD, MS_SCHOLAR, PHD_SCHOLAR, FACULTY, RESEARCHER",
+    )
+    programme: str = Field(..., description="Degree programme, department, or lab (e.g. 'Computer Science')")
+    academic_year: int = Field(default=0, ge=0, le=10, description="Academic year (0 when N/A for Faculty/Staff)")
     technical_skills: List[str] = Field(default_factory=list, description="Technical skill tags")
     research_interests: List[str] = Field(default_factory=list, description="Academic/research interest domains")
     preferred_domains: List[str] = Field(default_factory=list, description="Preferred project domains")
@@ -53,8 +58,9 @@ class ProfileUpdate(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     display_name: Optional[str] = None
+    contributor_role: Optional[str] = None
     programme: Optional[str] = None
-    academic_year: Optional[int] = Field(default=None, ge=1, le=4)
+    academic_year: Optional[int] = Field(default=None, ge=0, le=10)
     technical_skills: Optional[List[str]] = None
     research_interests: Optional[List[str]] = None
     preferred_domains: Optional[List[str]] = None
@@ -81,6 +87,7 @@ class ProfilePublicResponse(BaseModel):
 
     id: str
     display_name: str
+    contributor_role: str = "UNDERGRAD"
     programme: str
     academic_year: int
     technical_skills: List[str] = Field(default_factory=list)
@@ -128,6 +135,8 @@ class ProjectCreate(BaseModel):
     owner_id: str = Field(..., description="Student profile ID of project creator")
     title: str = Field(..., min_length=3, max_length=150, description="Project title")
     description: str = Field(..., min_length=10, description="Project scope and goals")
+    project_type: ProjectType = Field(default=ProjectType.GENERAL, description="Project category: FYP, RESEARCH, HACKATHON, COURSE, or GENERAL")
+    details: Dict[str, Any] = Field(default_factory=dict, description="Category-specific metadata (e.g. FYP supervisor/IDFYP/CEP/SDGs, hackathon event, course code)")
     domains: List[str] = Field(default_factory=list, description="Project domains/topics")
     required_skills: List[str] = Field(default_factory=list, description="Skills required for the project")
     preferred_roles: List[str] = Field(default_factory=list, description="Open roles being recruited")
@@ -139,6 +148,8 @@ class ProjectUpdate(BaseModel):
 
     title: Optional[str] = None
     description: Optional[str] = None
+    project_type: Optional[ProjectType] = None
+    details: Optional[Dict[str, Any]] = None
     domains: Optional[List[str]] = None
     required_skills: Optional[List[str]] = None
     preferred_roles: Optional[List[str]] = None
@@ -152,6 +163,7 @@ class ProjectMemberResponse(BaseModel):
     profile_id: str
     display_name: str
     programme: str
+    academic_year: Optional[int] = None
     role: Optional[str] = None
     joined_at: datetime
 
@@ -168,6 +180,9 @@ class ProjectResponse(BaseModel):
     owner_name: Optional[str] = None
     title: str
     description: str
+    project_type: ProjectType = ProjectType.GENERAL
+    details: Dict[str, Any] = Field(default_factory=dict)
+    fyp_compliance: Optional[Dict[str, Any]] = None
     domains: List[str] = Field(default_factory=list)
     required_skills: List[str] = Field(default_factory=list)
     preferred_roles: List[str] = Field(default_factory=list)
@@ -265,6 +280,7 @@ class CandidateRecommendation(BaseModel):
 
     profile_id: str
     display_name: str
+    contributor_role: str = "UNDERGRAD"
     programme: str
     academic_year: int
     is_anonymous: bool
@@ -325,6 +341,8 @@ class ProjectRecommendation(BaseModel):
 
     project_id: str
     project_title: str
+    project_type: ProjectType = ProjectType.GENERAL
+    details: Dict[str, Any] = Field(default_factory=dict)
     domains: List[str]
     required_skills: List[str]
     preferred_roles: List[str]
@@ -364,3 +382,81 @@ class NotificationMarkReadRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     ids: Optional[List[str]] = None
+
+
+# -------------------------------------------------------------------------
+# Project Feed (Twitter / Threads-style stream) Schemas
+# -------------------------------------------------------------------------
+
+class FeedPostCreate(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    author_profile_id: str = Field(..., description="Student profile ID of post author")
+    project_id: Optional[str] = Field(default=None, description="Optional linked Project ID")
+    project_type: ProjectType = Field(default=ProjectType.GENERAL)
+    post_kind: str = Field(
+        default="SHOWCASE",
+        pattern="^(SHOWCASE|PITCH|RECRUITING|MILESTONE|QUESTION)$",
+        description="Post intent: SHOWCASE, PITCH, RECRUITING, MILESTONE, or QUESTION",
+    )
+    content: str = Field(..., min_length=3, max_length=1200, description="Post body text")
+    tags: List[str] = Field(default_factory=list, description="Topic hashtags")
+
+
+class FeedReplyCreate(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    author_profile_id: str = Field(..., description="Student profile ID of reply author")
+    content: str = Field(..., min_length=1, max_length=600, description="Reply text")
+
+
+class FeedLikeRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    voter_key: str = Field(..., min_length=2, max_length=100, description="Profile ID or client session key")
+
+
+class FeedReplyResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    post_id: str
+    author_profile_id: str
+    author_name: str
+    author_programme: str
+    author_year: int
+    content: str
+    likes_count: int = 0
+    liked_by_me: bool = False
+    created_at: datetime
+
+
+class FeedLinkedProject(BaseModel):
+    id: str
+    title: str
+    project_type: ProjectType
+    status: ProjectStatus
+    additional_members_needed: int
+    required_skills: List[str] = Field(default_factory=list)
+    is_idfyp: bool = False
+
+
+class FeedPostResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    author_profile_id: str
+    author_name: str
+    author_programme: str
+    author_year: int
+    project_id: Optional[str] = None
+    linked_project: Optional[FeedLinkedProject] = None
+    project_type: ProjectType
+    post_kind: str
+    content: str
+    tags: List[str] = Field(default_factory=list)
+    likes_count: int
+    replies_count: int
+    liked_by_me: bool = False
+    replies_preview: List[FeedReplyResponse] = Field(default_factory=list)
+    created_at: datetime

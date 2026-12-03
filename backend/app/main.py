@@ -131,7 +131,7 @@ if dist_assets.exists():
 async def serve_frontend():
     dist_index = settings.BASE_DIR / "frontend" / "dist" / "index.html"
     if dist_index.exists():
-        return FileResponse(dist_index)
+        return FileResponse(dist_index, headers={"Cache-Control": "no-store, must-revalidate"})
     frontend_index = settings.BASE_DIR / "frontend" / "index.html"
     if frontend_index.exists():
         return FileResponse(frontend_index)
@@ -192,7 +192,7 @@ async def serve_client_spa(client_route: str):
         raise HTTPException(status_code=404, detail="Not Found")
     dist_index = settings.BASE_DIR / "frontend" / "dist" / "index.html"
     if dist_index.exists():
-        return FileResponse(dist_index)
+        return FileResponse(dist_index, headers={"Cache-Control": "no-store, must-revalidate"})
     frontend_index = settings.BASE_DIR / "frontend" / "index.html"
     if frontend_index.exists():
         return FileResponse(frontend_index)

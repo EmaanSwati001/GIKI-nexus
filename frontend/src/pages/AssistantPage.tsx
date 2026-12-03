@@ -102,7 +102,7 @@ export const AssistantPage: React.FC = () => {
     <div className="space-y-6 max-w-4xl pb-8">
       <PageHeader
         title="Ask the assistant"
-        description="Ask about courses, prerequisites, programs or faculty research. Answers come from GIKI Nexus data, and the assistant says when something isn’t in it."
+        description="Ask about GIKI courses, prerequisites, faculty research, or topics to study — get organized GIKI Nexus details alongside popular online courses and YouTube resources."
         actions={
           messages.length > 0 ? (
             <button onClick={() => setMessages([])} className="btn-secondary">

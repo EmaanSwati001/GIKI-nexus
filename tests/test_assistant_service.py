@@ -48,15 +48,18 @@ class TestAcademicAssistant(unittest.TestCase):
         self.assertEqual(r_hyb["question_type"], "hybrid")
 
     def test_nlp_query_returns_courses_and_coursehub_links(self):
-        """Query about NLP should retrieve NLP courses and direct CourseHub resource URLs."""
+        """Query about NLP should retrieve NLP courses, CourseHub URLs, and online resources cleanly."""
         resp = self.assistant.ask("I want to study NLP and access CourseHub resources")
         self.assertIn("Academic Agent", resp["agents_used"])
         self.assertGreater(len(resp["verified_facts"]), 0)
         self.assertTrue(
             any("gikicoursehub.app/course/2727" in ch["coursehub_url"] for ch in resp["coursehub_links"])
         )
-        self.assertIn("Verified Information", resp["answer"])
-        self.assertIn("Missing or Uncertain Information", resp["answer"])
+        self.assertIn("GIKI Courses", resp["answer"])
+        self.assertIn("Popular Online Courses & YouTube Resources", resp["answer"])
+        self.assertGreater(len(resp["online_resources"]), 0)
+        self.assertNotIn("Missing or Uncertain Information", resp["answer"])
+        self.assertNotIn("Verified Information", resp["answer"])
 
     def test_general_topic_queries_return_coursehub_links(self):
         """Any topic/acronym query (not only NLP) retrieves relevant CourseHub resource links."""
@@ -147,6 +150,62 @@ class TestAcademicAssistant(unittest.TestCase):
         self.assertTrue(
             any("gikicoursehub.app/course/2727" in ch["coursehub_url"] for ch in body["coursehub_links"])
         )
+
+    def test_topic_search_avoids_noise_and_includes_online_courses(self):
+        """Searching 'machine learning courses' shouldn't pull unrelated turbomachinery courses."""
+        resp = self.assistant.ask("machine learning courses")
+        cited_codes = {c["id"] for c in resp["citations"] if c["entity_type"] == "course"}
+        self.assertNotIn("ME322", cited_codes)
+        self.assertNotIn("ME322", resp["answer"])
+        self.assertGreater(len(resp["online_resources"]), 0)
+        self.assertIn("Popular Online Courses & YouTube Resources", resp["answer"])
+        self.assertNotIn("Missing or Uncertain Information", resp["answer"])
+
+    def test_faculty_organized_by_unit_without_audit_noise(self):
+        """Research responses group faculty by department/unit and omit internal audit flags."""
+        resp = self.assistant.ask("Which faculty members research Machine Learning?")
+        self.assertIn("### GIKI Faculty", resp["answer"])
+        self.assertIn("#### FCSE", resp["answer"])
+        self.assertIn("Popular Online Courses & YouTube Resources", resp["answer"])
+        self.assertNotIn("Missing or Uncertain Information", resp["answer"])
+        self.assertNotIn("verified=false", resp["answer"])
+        self.assertNotIn("0 indexed publication(s)", resp["answer"])
+
+    def test_ai331_prerequisite_not_duplicated(self):
+        """Unresolved prerequisite AI321 should not appear duplicated as 'AI321 (unnamed), AI321'."""
+        resp = self.assistant.ask("What are the prerequisites for AI331?")
+        self.assertNotIn("AI321 (unnamed)", resp["verified_facts"][0])
+        self.assertNotIn("Missing or Uncertain Information", resp["answer"])
+
+    def test_llm_sanitizer_strips_legacy_missing_info_sections(self):
+        """Even if an LLM emits legacy Verified/Missing headers, the sanitizer removes them."""
+        raw = (
+            "### Verified Information\n"
+            "Here are GIKI faculty working on ML.\n\n"
+            "### GIKI Faculty\n"
+            "- **[Dr. Ambreen Nazir](/faculty/dr-ambreen-nazir)**\n\n"
+            "**Missing or Uncertain Information**\n"
+            "- The full list of all 13 faculty members is not provided in the snapshot.\n\n"
+            "### Popular Online Courses & YouTube Resources\n"
+            "- Machine Learning Specialization"
+        )
+        cleaned = self.assistant._sanitize_llm_answer(raw)
+        self.assertNotIn("Missing or Uncertain Information", cleaned)
+        self.assertNotIn("Verified Information", cleaned)
+        self.assertIn("### GIKI Faculty", cleaned)
+        self.assertIn("### Popular Online Courses & YouTube Resources", cleaned)
+
+        raw_colon_hr = (
+            "### GIKI Faculty\r\n"
+            "- **[Dr. Ambreen Nazir](/faculty/dr-ambreen-nazir)**\r\n\r\n"
+            "---\r\n\r\n"
+            "**Missing or Uncertain Information:**\r\n"
+            "- Specific details regarding FEE are not explicitly named."
+        )
+        cleaned_colon = self.assistant._sanitize_llm_answer(raw_colon_hr)
+        self.assertNotIn("Missing or Uncertain Information", cleaned_colon)
+        self.assertFalse(cleaned_colon.endswith("---"))
+        self.assertIn("### GIKI Faculty", cleaned_colon)
 
 
 if __name__ == "__main__":

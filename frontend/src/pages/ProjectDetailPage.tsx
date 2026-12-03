@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,7 +9,6 @@ import {
   Clock,
   Sparkles,
   Send,
-  Key,
   ShieldAlert,
   ChevronRight,
   Mail,
@@ -20,6 +19,7 @@ import {
 } from 'lucide-react';
 import {
   getProject,
+  getFypRules,
   getProjectRecommendations,
   expressInterest,
   getProjectInterests,
@@ -31,6 +31,7 @@ import {
 } from '../services/api';
 import {
   Project,
+  ProjectType,
   CandidateRecommendation,
   ProjectInterest,
   InterestStatus,
@@ -42,46 +43,105 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import { useSaved } from '../context/SavedContext';
 import { useAuth } from '../context/AuthContext';
+import {
+  PROJECT_TYPES,
+  PROJECT_TYPE_MAP,
+  FYP_STAGES,
+  HOSTING_UNITS,
+} from '../components/teammates/projectCategories';
+import TagAutocompleteInput from '../components/ui/TagAutocompleteInput';
+import {
+  SKILL_SUGGESTIONS,
+  DOMAIN_SUGGESTIONS,
+  ROLE_SUGGESTIONS,
+  formatContributorMeta,
+} from '../components/teammates/suggestions';
 
 export const ProjectDetailPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { storedKeys, removeKey } = useSaved();
-  const { ownsProfile, user } = useAuth();
+  const { ownsProfile, user, refresh } = useAuth();
 
   const [project, setProject] = useState<Project | null>(null);
+  const [fypRules, setFypRules] = useState<any>(null);
+  const [showHandbook, setShowHandbook] = useState(false);
   const [candidates, setCandidates] = useState<CandidateRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Interest Modal
   const savedProfiles = storedKeys.filter((k) => k.entityType === 'profile');
+  const availableProfiles = useMemo(() => {
+    const map = new Map<string, { id: string; label: string; key: string }>();
+    for (const p of user?.profiles || []) {
+      map.set(p.id, { id: p.id, label: p.display_name, key: '' });
+    }
+    for (const k of savedProfiles) {
+      const existing = map.get(k.entityId);
+      map.set(k.entityId, {
+        id: k.entityId,
+        label: existing?.label || k.title,
+        key: k.key,
+      });
+    }
+    return Array.from(map.values());
+  }, [user, savedProfiles]);
+
   const [interestModalOpen, setInterestModalOpen] = useState(false);
-  const [myProfileId, setMyProfileId] = useState(savedProfiles[0]?.entityId || '');
-  // The backend requires the applicant profile's ownership key; use the saved one when we have it.
-  const [myProfileKeyInput, setMyProfileKeyInput] = useState('');
-  const savedMyProfileKey = savedProfiles.find((k) => k.entityId === myProfileId.trim())?.key;
-  const myProfileKey = savedMyProfileKey || myProfileKeyInput.trim();
+  const [myProfileId, setMyProfileId] = useState(availableProfiles[0]?.id || '');
+  useEffect(() => {
+    if (!myProfileId && availableProfiles.length > 0) {
+      setMyProfileId(availableProfiles[0].id);
+    }
+  }, [availableProfiles, myProfileId]);
+
+  const effectiveProfileId = myProfileId.trim() || (user ? 'auto' : '');
+  const myProfileKey =
+    availableProfiles.find((p) => p.id === effectiveProfileId)?.key || '';
   const [proposedRole, setProposedRole] = useState('');
   const [interestMessage, setInterestMessage] = useState('');
   const [interestSubmitting, setInterestSubmitting] = useState(false);
   const [interestSuccess, setInterestSuccess] = useState<string | null>(null);
   const [interestError, setInterestError] = useState<string | null>(null);
 
-  // Owner Workspace
-  const matchedKey = storedKeys.find((k) => k.entityId === projectId)?.key || '';
-  const [ownerKey, setOwnerKey] = useState<string>(matchedKey);
+  // Owner Workspace (resolved via signed-in account or silent browser record)
+  const ownerKey = storedKeys.find((k) => k.entityId === projectId)?.key || '';
   const [interestsList, setInterestsList] = useState<ProjectInterest[]>([]);
   const [ownerLoading, setOwnerLoading] = useState(false);
   const [ownerError, setOwnerError] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
+  const [editType, setEditType] = useState<ProjectType>('GENERAL');
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
-  const [editSkills, setEditSkills] = useState('');
-  const [editDomains, setEditDomains] = useState('');
-  const [editRoles, setEditRoles] = useState('');
+  const [editSkills, setEditSkills] = useState<string[]>([]);
+  const [editDomains, setEditDomains] = useState<string[]>([]);
+  const [editRoles, setEditRoles] = useState<string[]>([]);
   const [editMembersNeeded, setEditMembersNeeded] = useState(1);
+  const [editHostingUnit, setEditHostingUnit] = useState('FCSE');
+  const [editSupervisor, setEditSupervisor] = useState('');
+  const [editCoSupervisor, setEditCoSupervisor] = useState('');
+  const [editFypStage, setEditFypStage] = useState(FYP_STAGES[0]);
+  const [editIsIdfyp, setEditIsIdfyp] = useState(false);
+  const [editFourthApproved, setEditFourthApproved] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
+
+  const syncEditFields = (proj: Project) => {
+    const det = proj.details || {};
+    setEditType(proj.project_type || 'GENERAL');
+    setEditTitle(proj.title);
+    setEditDescription(proj.description);
+    setEditSkills(proj.required_skills || []);
+    setEditDomains(proj.domains || []);
+    setEditRoles(proj.preferred_roles || []);
+    setEditMembersNeeded(proj.additional_members_needed);
+    setEditHostingUnit(det.hosting_unit || 'FCSE');
+    setEditSupervisor(det.supervisor_name || '');
+    setEditCoSupervisor(det.co_supervisor_name || '');
+    setEditFypStage(det.fyp_stage || FYP_STAGES[0]);
+    setEditIsIdfyp(Boolean(det.is_idfyp));
+    setEditFourthApproved(Boolean(det.fourth_member_approved));
+  };
 
   useEffect(() => {
     if (!projectId) return;
@@ -95,12 +155,10 @@ export const ProjectDetailPage: React.FC = () => {
       .then(([proj, cands]) => {
         setProject(proj);
         setCandidates(cands);
-        setEditTitle(proj.title);
-        setEditDescription(proj.description);
-        setEditSkills((proj.required_skills || []).join(', '));
-        setEditDomains((proj.domains || []).join(', '));
-        setEditRoles((proj.preferred_roles || []).join(', '));
-        setEditMembersNeeded(proj.additional_members_needed);
+        syncEditFields(proj);
+        if (proj.project_type === 'FYP') {
+          getFypRules().then(setFypRules).catch(() => null);
+        }
       })
       .catch((err) => {
         setError(err.message || 'Failed to load project details');
@@ -137,16 +195,19 @@ export const ProjectDetailPage: React.FC = () => {
 
   const handleExpressInterest = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!projectId || !myProfileId.trim()) return;
+    if (!projectId || !effectiveProfileId) return;
 
     setInterestSubmitting(true);
     setInterestError(null);
     try {
       await expressInterest(projectId, {
-        profile_id: myProfileId.trim(),
+        profile_id: effectiveProfileId,
         proposed_role: proposedRole.trim() || undefined,
         message: interestMessage.trim() || undefined,
       }, myProfileKey);
+      if (effectiveProfileId === 'auto') {
+        await refresh();
+      }
       setInterestSuccess(
         'Interest expression submitted successfully! The project owner will review your application.'
       );
@@ -196,22 +257,40 @@ export const ProjectDetailPage: React.FC = () => {
     if (!projectId || !canManage) return;
     setEditSaving(true);
     setOwnerError(null);
-    const parseList = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
+    const nextDetails =
+      editType === 'FYP'
+        ? {
+            ...(project?.details || {}),
+            hosting_unit: editHostingUnit,
+            supervisor_name: editSupervisor.trim() || undefined,
+            co_supervisor_name: editCoSupervisor.trim() || undefined,
+            fyp_stage: editFypStage,
+            is_idfyp: editIsIdfyp,
+            fourth_member_approved: editFourthApproved,
+          }
+        : project?.details || {};
+
     try {
       const updated = await updateProject(
         projectId,
         {
+          project_type: editType,
+          details: nextDetails,
           title: editTitle.trim(),
           description: editDescription.trim(),
-          required_skills: parseList(editSkills),
-          domains: parseList(editDomains),
-          preferred_roles: parseList(editRoles),
+          required_skills: editSkills,
+          domains: editDomains,
+          preferred_roles: editRoles,
           additional_members_needed: editMembersNeeded,
         },
         ownerKey.trim()
       );
       setProject(updated);
+      syncEditFields(updated);
       setEditMode(false);
+      if (updated.project_type === 'FYP' && !fypRules) {
+        getFypRules().then(setFypRules).catch(() => null);
+      }
       getProjectRecommendations(projectId).then(setCandidates).catch(() => {});
     } catch (err: any) {
       setOwnerError(err.message || 'Failed to update project');
@@ -262,16 +341,46 @@ export const ProjectDetailPage: React.FC = () => {
     );
   }
 
+  const typeMeta = PROJECT_TYPE_MAP[project.project_type || 'GENERAL'] || PROJECT_TYPE_MAP.GENERAL;
+  const det = project.details || {};
+  const categoryFacts: { label: string; value: string | null }[] = [];
+  if (project.project_type === 'FYP') {
+    categoryFacts.push({ label: 'Category', value: det.is_idfyp ? 'Inter-Disciplinary FYP (IDFYP)' : 'Final Year Design Project (6 Cr)' });
+    if (det.hosting_unit) categoryFacts.push({ label: 'Hosting Unit', value: det.hosting_unit });
+    if (det.supervisor_name) categoryFacts.push({ label: 'Supervisor', value: det.supervisor_name });
+    if (det.co_supervisor_name) categoryFacts.push({ label: 'Co-supervisor', value: det.co_supervisor_name });
+    if (det.fyp_stage) categoryFacts.push({ label: 'Stage', value: det.fyp_stage });
+  } else if (project.project_type === 'RESEARCH') {
+    categoryFacts.push({ label: 'Category', value: 'Research Project' });
+    if (det.faculty_advisor) categoryFacts.push({ label: 'Faculty Advisor', value: det.faculty_advisor });
+    if (det.research_domain) categoryFacts.push({ label: 'Research Focus', value: det.research_domain });
+    if (det.target_venue) categoryFacts.push({ label: 'Target Venue', value: det.target_venue });
+  } else if (project.project_type === 'HACKATHON') {
+    categoryFacts.push({ label: 'Category', value: 'Hackathon / Competition' });
+    if (det.event_name) categoryFacts.push({ label: 'Event', value: det.event_name });
+    if (det.event_date_or_deadline) categoryFacts.push({ label: 'Deadline', value: det.event_date_or_deadline });
+    if (det.format) categoryFacts.push({ label: 'Format', value: det.format });
+    if (det.prize_or_track) categoryFacts.push({ label: 'Track', value: det.prize_or_track });
+  } else if (project.project_type === 'COURSE') {
+    categoryFacts.push({ label: 'Category', value: 'Course Project' });
+    if (det.course_code) categoryFacts.push({ label: 'Course', value: det.course_code });
+    if (det.semester) categoryFacts.push({ label: 'Semester', value: det.semester });
+  } else {
+    categoryFacts.push({ label: 'Category', value: 'General Project' });
+    if (det.goal) categoryFacts.push({ label: 'Goal', value: det.goal });
+    if (det.commitment_level) categoryFacts.push({ label: 'Commitment', value: det.commitment_level });
+  }
+
   return (
     <div className="space-y-8 max-w-5xl">
       <PageHeader
         back={{ to: '/projects', label: 'Teammates' }}
         eyebrow={
           project.status === 'OPEN'
-            ? `Recruiting · ${project.additional_members_needed} ${project.additional_members_needed === 1 ? 'spot' : 'spots'} open`
+            ? `${det.is_idfyp && project.project_type === 'FYP' ? 'IDFYP' : typeMeta.shortLabel} · Recruiting · ${project.additional_members_needed} ${project.additional_members_needed === 1 ? 'spot' : 'spots'} open`
             : project.status === 'CLOSED'
-            ? 'Recruitment closed'
-            : 'Completed'
+            ? `${typeMeta.shortLabel} · Recruitment closed`
+            : `${typeMeta.shortLabel} · Completed`
         }
         title={project.title}
         actions={
@@ -290,10 +399,33 @@ export const ProjectDetailPage: React.FC = () => {
           ) : undefined
         }
       >
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Badge variant={typeMeta.badgeVariant}>
+            {project.project_type === 'FYP' && det.is_idfyp ? 'IDFYP (Inter-Disciplinary FYP)' : typeMeta.label}
+          </Badge>
+          {project.project_type === 'FYP' && project.fyp_compliance && (
+            <Badge
+              variant={
+                project.fyp_compliance.overall_status === 'compliant'
+                  ? 'emerald'
+                  : project.fyp_compliance.overall_status === 'non_compliant'
+                  ? 'rose'
+                  : 'amber'
+              }
+            >
+              {project.fyp_compliance.overall_status === 'compliant'
+                ? 'FYP Rules: Compliant'
+                : project.fyp_compliance.overall_status === 'non_compliant'
+                ? 'FYP Rules: Action Required'
+                : 'FYP Rules: Needs Details'}
+            </Badge>
+          )}
+        </div>
         <p className="mt-4 text-slate-700 leading-relaxed whitespace-pre-line max-w-3xl">{project.description}</p>
         <Facts
           className="mt-6"
           items={[
+            ...categoryFacts,
             { label: 'Skills needed', value: project.required_skills?.length ? project.required_skills.join(', ') : 'None specified' },
             { label: 'Roles', value: project.preferred_roles?.length ? project.preferred_roles.join(', ') : 'Flexible' },
             { label: 'Topics', value: project.domains?.length ? project.domains.join(', ') : null },
@@ -301,6 +433,116 @@ export const ProjectDetailPage: React.FC = () => {
           ]}
         />
       </PageHeader>
+
+      {/* FYP Handbook Compliance & Guidelines Panel */}
+      {project.project_type === 'FYP' && (
+        <section className="panel space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="section-title">GIKI FYP Handbook Compliance</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Checked against FCSE Final Year Design Project Handbook (6 Cr · 7th &amp; 8th Semesters · &lt;19% Similarity).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowHandbook((v) => !v)}
+              className="btn-secondary text-xs py-1.5 px-3"
+            >
+              {showHandbook ? 'Hide Handbook Rubric & Rules' : 'View FYP Rubric, Weights & Poster Rules'}
+            </button>
+          </div>
+
+          {project.fyp_compliance && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {project.fyp_compliance.checks.map((chk) => (
+                <div
+                  key={chk.key}
+                  className={`p-3 rounded-lg border text-sm ${
+                    chk.status === 'pass'
+                      ? 'bg-emerald-50/50 border-emerald-200'
+                      : chk.status === 'fail'
+                      ? 'bg-rose-50/70 border-rose-200'
+                      : 'bg-amber-50/60 border-amber-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900 text-xs">{chk.label}</span>
+                    <Badge
+                      size="sm"
+                      variant={chk.status === 'pass' ? 'emerald' : chk.status === 'fail' ? 'rose' : 'amber'}
+                    >
+                      {chk.status === 'pass' ? 'OK' : chk.status === 'fail' ? 'Blocked' : 'Pending'}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-1">{chk.detail}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {(det.cep_attributes?.length > 0 || det.sdg_goals?.length > 0) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
+              {det.cep_attributes?.length > 0 && (
+                <div>
+                  <span className="font-semibold text-slate-700 block mb-1">Mapped CEP Attributes</span>
+                  <ul className="list-disc pl-4 space-y-0.5 text-slate-600">
+                    {det.cep_attributes.map((a: string) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {det.sdg_goals?.length > 0 && (
+                <div>
+                  <span className="font-semibold text-slate-700 block mb-1">Mapped UN SDGs (Annex A)</span>
+                  <div className="flex flex-wrap gap-1">
+                    {det.sdg_goals.map((s: string) => (
+                      <Badge key={s} size="sm" variant="teal">{s}</Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {showHandbook && fypRules && (
+            <div className="pt-4 border-t border-slate-200 space-y-4 text-xs text-slate-700">
+              <div>
+                <h3 className="font-semibold text-slate-900 mb-2">Assessment Breakdown (Table 1 &amp; Annex B)</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {(fypRules.assessments || []).map((a: any) => (
+                    <div key={a.title} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                      <div className="font-semibold text-slate-900">{a.stage}: {a.title} ({a.weight_pct}%)</div>
+                      <div className="text-slate-600 mt-0.5">{a.deliverable}</div>
+                      <div className="text-slate-400 mt-0.5">{(a.plos || []).join(', ')}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-1">Evaluation &amp; Presentation Rules</h3>
+                  <ul className="list-disc pl-4 space-y-1 text-slate-600">
+                    <li>15 min presentation (first 10 min uninterrupted) + 10 min Q&amp;A + optional 2 min supervisor clarification.</li>
+                    <li>Evaluator weights: Supervisor 25%, Co-supervisor 15% (if on panel), remaining 60% (or 75%) split equally across panel examiners.</li>
+                    <li>{fypRules.plagiarism_rule}</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-1">Poster Guidelines (Annex E)</h3>
+                  <ul className="list-disc pl-4 space-y-1 text-slate-600">
+                    {(fypRules.poster_guidelines || []).map((g: string) => (
+                      <li key={g}>{g}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       <div>
         {/* Current Team Members */}
@@ -370,7 +612,7 @@ export const ProjectDetailPage: React.FC = () => {
                       <span className="block font-medium text-slate-900">
                         {cand.display_name}
                         <span className="font-normal text-slate-500">
-                          {' '}· {cand.programme}, year {cand.academic_year} · {cand.availability}
+                          {' '}· {formatContributorMeta(cand.contributor_role, cand.programme, cand.academic_year)} · {cand.availability}
                         </span>
                       </span>
                       <span className="block mt-1 text-sm text-slate-600">{cand.explanation}</span>
@@ -385,12 +627,13 @@ export const ProjectDetailPage: React.FC = () => {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-500">No student profiles match this project’s skills and topics yet.</p>
+            <p className="text-sm text-slate-500">No contributor profiles match this project’s skills and topics yet.</p>
           )}
         </section>
       )}
 
-      {/* Project Owner Management Workspace */}
+      {/* Project Owner Management Workspace (only shown to the project owner) */}
+      {canManage && (
       <div className="panel">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -427,16 +670,64 @@ export const ProjectDetailPage: React.FC = () => {
         {editMode && canManage && (
           <form onSubmit={handleSaveProjectEdit} className="mb-5 p-4 rounded-xl bg-white border border-slate-200 space-y-3">
             <h3 className="eyebrow">Edit Project Details</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Category</label>
+                <select value={editType} onChange={(e) => setEditType(e.target.value as ProjectType)} className="input-field text-sm py-1.5 bg-white">
+                  {PROJECT_TYPES.map((pt) => (
+                    <option key={pt.value} value={pt.value}>{pt.shortLabel}</option>
+                  ))}
+                </select>
+              </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Title</label>
                 <input type="text" required value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="input-field text-sm py-1.5" />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Members Needed</label>
-                <input type="number" min={0} max={10} value={editMembersNeeded} onChange={(e) => setEditMembersNeeded(parseInt(e.target.value) || 0)} className="input-field text-sm py-1.5" />
+                <input type="number" min={0} max={editType === 'FYP' ? 3 : 10} value={editMembersNeeded} onChange={(e) => setEditMembersNeeded(parseInt(e.target.value) || 0)} className="input-field text-sm py-1.5" />
               </div>
             </div>
+            {editType === 'FYP' && (
+              <div className="p-3 rounded-lg bg-sky-50/50 border border-sky-200 space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">Hosting Unit</label>
+                    <select value={editHostingUnit} onChange={(e) => setEditHostingUnit(e.target.value)} className="input-field text-sm py-1.5 bg-white">
+                      {HOSTING_UNITS.map((u) => (
+                        <option key={u} value={u}>{u}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">Supervisor</label>
+                    <input type="text" value={editSupervisor} onChange={(e) => setEditSupervisor(e.target.value)} className="input-field text-sm py-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">Co-supervisor</label>
+                    <input type="text" value={editCoSupervisor} onChange={(e) => setEditCoSupervisor(e.target.value)} className="input-field text-sm py-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 block mb-1">FYP Stage</label>
+                    <select value={editFypStage} onChange={(e) => setEditFypStage(e.target.value)} className="input-field text-sm py-1.5 bg-white">
+                      {FYP_STAGES.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-4 text-xs text-slate-700">
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" checked={editIsIdfyp} onChange={(e) => setEditIsIdfyp(e.target.checked)} />
+                    <span>Inter-Disciplinary FYP (IDFYP)</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" checked={editFourthApproved} onChange={(e) => setEditFourthApproved(e.target.checked)} />
+                    <span>FYP Coordinator approved 4th member</span>
+                  </label>
+                </div>
+              </div>
+            )}
             <div>
               <label className="text-xs font-semibold text-slate-600 block mb-1">Description</label>
               <textarea rows={3} required value={editDescription} onChange={(e) => setEditDescription(e.target.value)} className="input-field text-sm py-1.5" />
@@ -444,15 +735,33 @@ export const ProjectDetailPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Required Skills</label>
-                <input type="text" value={editSkills} onChange={(e) => setEditSkills(e.target.value)} className="input-field text-sm py-1.5" />
+                <TagAutocompleteInput
+                  value={editSkills}
+                  onChange={setEditSkills}
+                  suggestions={SKILL_SUGGESTIONS}
+                  compact
+                  ariaLabel="Required Skills"
+                />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Domains</label>
-                <input type="text" value={editDomains} onChange={(e) => setEditDomains(e.target.value)} className="input-field text-sm py-1.5" />
+                <TagAutocompleteInput
+                  value={editDomains}
+                  onChange={setEditDomains}
+                  suggestions={DOMAIN_SUGGESTIONS}
+                  compact
+                  ariaLabel="Domains"
+                />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Preferred Roles</label>
-                <input type="text" value={editRoles} onChange={(e) => setEditRoles(e.target.value)} className="input-field text-sm py-1.5" />
+                <TagAutocompleteInput
+                  value={editRoles}
+                  onChange={setEditRoles}
+                  suggestions={ROLE_SUGGESTIONS}
+                  compact
+                  ariaLabel="Preferred Roles"
+                />
               </div>
             </div>
             <div className="flex justify-end">
@@ -464,31 +773,20 @@ export const ProjectDetailPage: React.FC = () => {
         )}
 
         {!canManage && (
-          <p className="text-sm text-slate-500 mb-3">
-            Started this project? Enter the project key you got when you posted it to review requests and manage the team.
+          <p className="text-sm text-slate-500">
+            {user ? (
+              'Only the project lead can edit this project or review collaboration requests.'
+            ) : (
+              <>
+                Project owner?{' '}
+                <Link to="/login" className="text-accent-700 hover:underline font-medium">
+                  Log in with your account
+                </Link>{' '}
+                to review requests and manage the team.
+              </>
+            )}
           </p>
         )}
-
-        {signedInOwner && (
-          <p className="text-sm text-emerald-700 mb-2">
-            Signed in as {user?.email}, the project owner. No key needed.
-          </p>
-        )}
-        <div className={`flex gap-2 max-w-md ${signedInOwner ? 'hidden' : ''}`}>
-          <input
-            type="password"
-            value={ownerKey}
-            onChange={(e) => setOwnerKey(e.target.value)}
-            placeholder="Project key"
-            className="input-field text-sm py-1.5 font-mono"
-          />
-          <button
-            onClick={() => loadInterests(ownerKey)}
-            className="btn-primary text-sm py-1.5 px-3 flex-shrink-0"
-          >
-            Unlock
-          </button>
-        </div>
 
         {ownerError && <p className="text-sm text-rose-600 mt-2">{ownerError}</p>}
 
@@ -576,12 +874,13 @@ export const ProjectDetailPage: React.FC = () => {
               </div>
             ) : (
               <p className="text-sm text-slate-400">
-                No students have expressed interest in this project yet.
+                No contributors have expressed interest in this project yet.
               </p>
             )}
           </div>
         )}
       </div>
+      )}
 
       {/* Express Interest Modal */}
       <Modal
@@ -605,64 +904,50 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
         ) : (
           <form onSubmit={handleExpressInterest} className="space-y-4">
-            <div>
-              <label className="text-sm font-semibold text-slate-700 block mb-1">
-                Your Profile ID <span className="text-rose-500">*</span>
-              </label>
-              {savedProfiles.length > 0 && (
-                <div className="mb-2 flex flex-wrap gap-1.5">
-                  {savedProfiles.map((sp) => (
-                    <button
-                      key={sp.entityId}
-                      type="button"
-                      onClick={() => setMyProfileId(sp.entityId)}
-                      className={`px-2 py-1 rounded text-xs font-medium border ${
-                        myProfileId === sp.entityId
-                          ? 'bg-sky-50 border-sky-300 text-sky-800'
-                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                      }`}
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              {availableProfiles.length > 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-700">Applying as</span>
+                  <select
+                    value={myProfileId}
+                    onChange={(e) => setMyProfileId(e.target.value)}
+                    aria-label="Applicant profile"
+                    className="input-field py-1.5 px-2.5 text-xs bg-white w-auto"
+                  >
+                    {availableProfiles.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : user ? (
+                <p className="text-xs text-slate-700">
+                  Applying as <strong className="text-slate-900">{user.name || user.email}</strong>
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <span>Log in or create a contributor profile first to apply.</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      to="/login"
+                      onClick={() => setInterestModalOpen(false)}
+                      className="font-medium text-accent-700 hover:underline"
                     >
-                      {sp.title} ({sp.entityId})
-                    </button>
-                  ))}
+                      Log in
+                    </Link>
+                    <span>·</span>
+                    <Link
+                      to="/profiles/new"
+                      onClick={() => setInterestModalOpen(false)}
+                      className="font-medium text-accent-700 hover:underline"
+                    >
+                      Create profile
+                    </Link>
+                  </div>
                 </div>
               )}
-              <input
-                type="text"
-                required
-                value={myProfileId}
-                onChange={(e) => setMyProfileId(e.target.value)}
-                placeholder="Enter your student profile ID (e.g. std_...)"
-                className="input-field text-sm py-2 font-mono"
-              />
-              <span className="text-xs text-slate-400 mt-0.5 block">
-                Don't have a profile yet?{' '}
-                <Link to="/profiles/new" className="text-sky-600 hover:underline">
-                  Create one here
-                </Link>
-                .
-              </span>
             </div>
-
-            {!savedMyProfileKey && !ownsProfile(myProfileId) && (
-              <div>
-                <label className="text-sm font-semibold text-slate-700 block mb-1">
-                  Profile Ownership Key <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="password"
-                  required
-                  autoComplete="off"
-                  value={myProfileKeyInput}
-                  onChange={(e) => setMyProfileKeyInput(e.target.value)}
-                  placeholder="Key you received when you created your profile"
-                  className="input-field text-sm py-2 font-mono"
-                />
-                <span className="text-xs text-slate-400 mt-0.5 block">
-                  Proves you're applying as yourself. Not needed for profiles saved in this browser.
-                </span>
-              </div>
-            )}
 
             <div>
               <label className="text-sm font-semibold text-slate-700 block mb-1">
@@ -707,7 +992,7 @@ export const ProjectDetailPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                disabled={interestSubmitting}
+                disabled={interestSubmitting || !effectiveProfileId}
                 className="btn-primary text-sm py-1.5 px-4 disabled:opacity-50"
               >
                 {interestSubmitting ? 'Submitting...' : 'Submit Expression'}

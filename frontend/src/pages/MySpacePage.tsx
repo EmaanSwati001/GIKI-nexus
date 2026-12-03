@@ -4,21 +4,23 @@ import { Link } from 'react-router-dom';
 import {
   Bookmark,
   Clock,
-  Key,
-  Trash2,
   ExternalLink,
   ChevronRight,
+  Trash2,
   ShieldCheck,
   BookOpen,
   Users,
   Briefcase,
-  Copy,
-  Check,
   Bell,
   CheckCheck,
+  CheckCircle2,
+  LogOut,
+  User,
+  UserPlus,
 } from 'lucide-react';
 import { useNotificationFeed } from '../hooks/useNotificationFeed';
-import { useSaved, StoredKey } from '../context/SavedContext';
+import { useSaved } from '../context/SavedContext';
+import { useAuth } from '../context/AuthContext';
 import Badge from '../components/ui/Badge';
 import EmptyState from '../components/ui/EmptyState';
 
@@ -27,26 +29,85 @@ export const MySpacePage: React.FC = () => {
     savedItems,
     toggleSave,
     recentlyViewed,
-    storedKeys,
-    removeKey,
   } = useSaved();
+  const { config, user, signOut } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'notifications' | 'saved' | 'recent' | 'keys'>('saved');
+  const [activeTab, setActiveTab] = useState<'notifications' | 'saved' | 'recent'>('saved');
   const feed = useNotificationFeed(false);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-
-  const handleCopyKey = (key: string) => {
-    navigator.clipboard.writeText(key);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
-  };
 
   return (
     <div className="space-y-6 max-w-4xl">
       <PageHeader
         title="My Space"
-        description="Your notifications, saved items, recently viewed pages and the keys for profiles and projects you created. Saved items and keys are stored in this browser."
+        description="Your notifications, saved items, and recently viewed pages."
       />
+
+      {/* Account Status */}
+      {user ? (
+        <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-medium text-slate-900">{user.name}</span>
+              <span className="badge bg-teal-50 text-teal-800 border border-teal-200">
+                <CheckCircle2 className="w-3 h-3" />
+                Signed in
+              </span>
+            </div>
+            <p className="text-xs text-slate-500">{user.email}</p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {user.profiles.length > 0 ? (
+                user.profiles.map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/profiles/${p.id}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-accent-50 text-accent-800 border border-accent-200 text-xs font-medium hover:bg-accent-100"
+                  >
+                    <User className="w-3 h-3" />
+                    {p.display_name}
+                  </Link>
+                ))
+              ) : (
+                <Link
+                  to="/profiles/new?welcome=1"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-700 hover:underline"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  Create your GIKI profile
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={signOut}
+            className="btn-secondary text-xs py-1.5 px-3 shrink-0 self-start sm:self-center"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Sign out
+          </button>
+        </div>
+      ) : (
+        <div className="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-50">
+          <div>
+            <p className="text-sm font-medium text-slate-900">
+              Log in with your email &amp; password
+            </p>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Access your student profile, project teams, and notifications from any device without
+              managing ownership keys.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link to="/login" className="btn-secondary text-xs py-2 px-3">
+              Log in
+            </Link>
+            <Link to="/signup" className="btn-primary text-xs py-2 px-3">
+              Sign up
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex items-center gap-6 border-b border-slate-200 text-sm" role="tablist">
@@ -95,20 +156,6 @@ export const MySpacePage: React.FC = () => {
             {recentlyViewed.length}
           </span>
         </button>
-
-        <button
-          onClick={() => setActiveTab('keys')}
-          className={`-mb-px pb-2.5 border-b-2 transition-colors flex items-center gap-1.5 ${
-            activeTab === 'keys'
-              ? 'border-accent-700 text-slate-900 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          <Key className="w-3.5 h-3.5" />
-          <span>Ownership Keys</span>
-          <span className="px-1.5 rounded-full text-xs bg-slate-100 text-slate-600">
-            {storedKeys.length}
-          </span>
-        </button>
       </div>
 
       {/* Notifications Tab */}
@@ -118,7 +165,7 @@ export const MySpacePage: React.FC = () => {
             <EmptyState
               icon={Bell}
               title="No profile to show notifications for"
-              description="Create a student profile (its key is saved in this browser) or sign in with your GIKI account to see requests and team updates here."
+              description="Log in or create a contributor profile to see project requests and team updates here."
             />
           ) : feed.items.length === 0 ? (
             <EmptyState
@@ -249,95 +296,6 @@ export const MySpacePage: React.FC = () => {
                 <ChevronRight className="w-4 h-4 text-slate-400" />
               </Link>
             ))
-          )}
-        </div>
-      )}
-
-      {/* Ownership Keys Tab */}
-      {activeTab === 'keys' && (
-        <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-700 space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-900">
-              <Key className="w-3.5 h-3.5 text-slate-700" />
-              <span>Prototype Key Vault</span>
-            </div>
-            <p className="leading-relaxed">
-              These 128-bit keys were issued when you published student profiles or projects. They are stored
-              securely in your local browser storage and used to authorize profile updates, interest approvals,
-              and project management.
-            </p>
-          </div>
-
-          {storedKeys.length === 0 ? (
-            <EmptyState
-              icon={Key}
-              title="No ownership keys stored"
-              description="Keys generated when you create a profile or project will automatically be stored in this vault."
-            />
-          ) : (
-            <div className="space-y-3">
-              {storedKeys.map((keyInfo) => (
-                <div key={keyInfo.entityId} className="card p-5 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <Badge
-                          variant={keyInfo.entityType === 'profile' ? 'teal' : 'sky'}
-                          size="sm"
-                        >
-                          {keyInfo.entityType} Owner
-                        </Badge>
-                        <span className="text-xs text-slate-400 font-mono">
-                          ID: {keyInfo.entityId}
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-slate-900">{keyInfo.title}</h4>
-                    </div>
-
-                    <button
-                      onClick={() => removeKey(keyInfo.entityId)}
-                      className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
-                      title="Remove key from vault"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-900 text-white flex items-center justify-between gap-3">
-                    <span className="font-mono text-sm text-sky-400 truncate select-all">
-                      {keyInfo.key}
-                    </span>
-                    <button
-                      onClick={() => handleCopyKey(keyInfo.key)}
-                      className="p-1 text-slate-300 hover:text-white transition-colors flex-shrink-0"
-                      title="Copy key"
-                    >
-                      {copiedKey === keyInfo.key ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between text-sm pt-1">
-                    <span className="text-xs text-slate-400">
-                      Saved {new Date(keyInfo.createdAt).toLocaleDateString()}
-                    </span>
-                    <Link
-                      to={
-                        keyInfo.entityType === 'profile'
-                          ? `/profiles/${keyInfo.entityId}`
-                          : `/projects/${keyInfo.entityId}`
-                      }
-                      className="text-sky-700 hover:underline font-medium"
-                    >
-                      Manage {keyInfo.entityType} →
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
           )}
         </div>
       )}

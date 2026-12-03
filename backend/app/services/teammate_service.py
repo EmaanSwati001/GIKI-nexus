@@ -19,19 +19,28 @@ from typing import List, Optional, Dict, Any
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from backend.app.core.auth import user_owns_email
+from backend.app.core.auth import get_current_user, user_owns_email
 from backend.app.models.teammates import (
     StudentProfile,
     Project,
     ProjectMember,
     ProjectInterest,
+    ProjectFeedPost,
+    ProjectFeedReply,
+    ProjectFeedLike,
+    ProjectFeedReplyLike,
     Notification,
     NotificationKind,
     ProfileVisibility,
     ContactPreference,
     ProjectStatus,
+    ProjectType,
     InterestStatus,
     verify_ownership_key,
+)
+from backend.app.services.fyp_rules import (
+    evaluate_fyp_compliance,
+    validate_fyp_team_capacity,
 )
 from backend.app.schemas.teammates import (
     ProfileCreate,
@@ -48,6 +57,11 @@ from backend.app.schemas.teammates import (
     InterestRespondRequest,
     CandidateRecommendation,
     ProjectRecommendation,
+    FeedPostCreate,
+    FeedReplyCreate,
+    FeedPostResponse,
+    FeedReplyResponse,
+    FeedLinkedProject,
 )
 from backend.app.services.matching_service import MatchingEngine
 
@@ -129,10 +143,22 @@ class TeammateService:
     # Privacy Masking Helpers
     # ------------------------------------------------------------------
     @staticmethod
+    def _anon_label(profile: StudentProfile) -> str:
+        role = (getattr(profile, "contributor_role", "UNDERGRAD") or "UNDERGRAD").upper()
+        prefix = {
+            "FACULTY": "Anonymous Faculty",
+            "PHD_SCHOLAR": "Anonymous PhD Scholar",
+            "MS_SCHOLAR": "Anonymous MS Scholar",
+            "RESEARCHER": "Anonymous Researcher",
+        }.get(role, "Anonymous Student")
+        year_part = f", Year {profile.academic_year}" if profile.academic_year else ""
+        return f"{prefix} ({profile.programme}{year_part})"
+
+    @staticmethod
     def _mask_display_name(profile: StudentProfile) -> str:
         """Return masked display name for anonymous profiles."""
         if profile.visibility == ProfileVisibility.ANONYMOUS:
-            return f"Anonymous Student ({profile.programme}, Year {profile.academic_year})"
+            return TeammateService._anon_label(profile)
         return profile.display_name
 
     @staticmethod
@@ -144,15 +170,13 @@ class TeammateService:
         - Anonymous profiles have display_name masked and bio suppressed.
         """
         is_anon = profile.visibility == ProfileVisibility.ANONYMOUS
-        display_name = (
-            f"Anonymous Student ({profile.programme}, Year {profile.academic_year})"
-            if is_anon else profile.display_name
-        )
+        display_name = TeammateService._anon_label(profile) if is_anon else profile.display_name
         bio = None if is_anon else profile.bio
 
         return ProfilePublicResponse(
             id=profile.id,
             display_name=display_name,
+            contributor_role=getattr(profile, "contributor_role", "UNDERGRAD") or "UNDERGRAD",
             programme=profile.programme,
             academic_year=profile.academic_year,
             technical_skills=profile.technical_skills or [],
@@ -181,11 +205,12 @@ class TeammateService:
             ProjectMemberResponse(
                 profile_id=m.profile_id,
                 display_name=(
-                    f"Anonymous Student ({m.profile.programme}, Year {m.profile.academic_year})"
+                    TeammateService._anon_label(m.profile)
                     if m.profile and m.profile.visibility == ProfileVisibility.ANONYMOUS
                     else (m.profile.display_name if m.profile else "Member")
                 ),
                 programme=m.profile.programme if m.profile else "Unknown",
+                academic_year=m.profile.academic_year if m.profile else None,
                 role=m.role,
                 joined_at=m.joined_at,
             )
@@ -195,9 +220,21 @@ class TeammateService:
         owner_name = None
         if project.owner:
             owner_name = (
-                f"Anonymous Student ({project.owner.programme}, Year {project.owner.academic_year})"
+                TeammateService._anon_label(project.owner)
                 if project.owner.visibility == ProfileVisibility.ANONYMOUS
                 else project.owner.display_name
+            )
+
+        ptype = getattr(project, "project_type", None) or ProjectType.GENERAL
+        details = dict(getattr(project, "details", None) or {})
+        fyp_compliance = None
+        if ptype == ProjectType.FYP:
+            fyp_compliance = evaluate_fyp_compliance(
+                current_member_count=len(project.members),
+                additional_members_needed=project.additional_members_needed,
+                details=details,
+                member_years=[m.profile.academic_year for m in project.members if m.profile],
+                member_programmes=[m.profile.programme for m in project.members if m.profile],
             )
 
         return ProjectResponse(
@@ -206,6 +243,9 @@ class TeammateService:
             owner_name=owner_name,
             title=project.title,
             description=project.description,
+            project_type=ptype,
+            details=details,
+            fyp_compliance=fyp_compliance,
             domains=project.domains or [],
             required_skills=project.required_skills or [],
             preferred_roles=project.preferred_roles or [],
@@ -286,6 +326,7 @@ class TeammateService:
         profile = StudentProfile(
             display_name=payload.display_name.strip(),
             email=payload.email.strip().lower(),
+            contributor_role=(getattr(payload, "contributor_role", "UNDERGRAD") or "UNDERGRAD").strip().upper(),
             programme=payload.programme.strip(),
             academic_year=payload.academic_year,
             technical_skills=[s.strip() for s in payload.technical_skills if s.strip()],
@@ -445,6 +486,7 @@ class TeammateService:
         search: Optional[str] = None,
         skip: int = 0,
         limit: int = 50,
+        contributor_role: Optional[str] = None,
     ) -> PaginatedResult:
         """List active PUBLIC/ANONYMOUS profiles. UNLISTED and inactive are always excluded."""
         db = db_or_first if isinstance(db_or_first, Session) else self._resolve_db(None)
@@ -454,6 +496,10 @@ class TeammateService:
             StudentProfile.visibility.in_([ProfileVisibility.PUBLIC, ProfileVisibility.ANONYMOUS]),
         )
 
+        if isinstance(contributor_role, str) and contributor_role.strip():
+            query = query.filter(
+                func.upper(StudentProfile.contributor_role) == contributor_role.strip().upper()
+            )
         if isinstance(programme, str) and programme.strip():
             query = query.filter(StudentProfile.programme.ilike(f"%{programme.strip()}%"))
         if isinstance(academic_year, int):
@@ -520,16 +566,23 @@ class TeammateService:
             db = self._resolve_db(None)
             payload = db_or_data
 
-        owner = self.get_profile(db, payload.owner_id)
-        if not owner or not owner.is_active:
-            raise ValueError(f"Active student profile '{payload.owner_id}' not found.")
+        owner = self._resolve_feed_author(db, payload.owner_id, owner_key)
 
-        self._require_profile_ownership(owner, owner_key)
+        project_type = getattr(payload, "project_type", None) or ProjectType.GENERAL
+        details = dict(getattr(payload, "details", None) or {})
+        if project_type == ProjectType.FYP:
+            validate_fyp_team_capacity(
+                current_member_count=1,
+                additional_members_needed=payload.additional_members_needed,
+                details=details,
+            )
 
         project = Project(
-            owner_id=payload.owner_id,
+            owner_id=owner.id,
             title=payload.title.strip(),
             description=payload.description.strip(),
+            project_type=project_type,
+            details=details,
             domains=[d.strip() for d in payload.domains if d.strip()],
             required_skills=[s.strip() for s in payload.required_skills if s.strip()],
             preferred_roles=[r.strip() for r in payload.preferred_roles if r.strip()],
@@ -586,10 +639,30 @@ class TeammateService:
         self._require_project_ownership(proj, owner_key)
 
         update_dict = payload.model_dump(exclude_unset=True)
+        next_type = update_dict.get("project_type") or getattr(proj, "project_type", ProjectType.GENERAL)
+        next_needed = (
+            update_dict["additional_members_needed"]
+            if update_dict.get("additional_members_needed") is not None
+            else proj.additional_members_needed
+        )
+        next_details = (
+            dict(update_dict["details"])
+            if update_dict.get("details") is not None
+            else dict(proj.details or {})
+        )
+        if next_type == ProjectType.FYP:
+            validate_fyp_team_capacity(
+                current_member_count=len(proj.members),
+                additional_members_needed=next_needed,
+                details=next_details,
+            )
+
         for key, value in update_dict.items():
             if value is not None:
                 if key in ["domains", "required_skills", "preferred_roles"]:
                     value = [item.strip() for item in value if isinstance(item, str) and item.strip()]
+                elif key == "details":
+                    value = dict(value)
                 elif isinstance(value, str):
                     value = value.strip()
                 setattr(proj, key, value)
@@ -654,6 +727,7 @@ class TeammateService:
         domain: Optional[str] = None,
         skill: Optional[str] = None,
         role: Optional[str] = None,
+        project_type: Optional[ProjectType] = None,
         status: Optional[ProjectStatus] = ProjectStatus.OPEN,
         status_filter: Optional[ProjectStatus] = None,
         search: Optional[str] = None,
@@ -667,6 +741,8 @@ class TeammateService:
         effective_status = status_filter if status_filter is not None else status
         if effective_status and hasattr(effective_status, "value"):
             query = query.filter(Project.status == effective_status)
+        if project_type and hasattr(project_type, "value"):
+            query = query.filter(Project.project_type == project_type)
 
         projects = query.order_by(Project.created_at.desc()).all()
 
@@ -681,7 +757,21 @@ class TeammateService:
             projects = [p for p in projects if any(r_clean in (ro or "").lower() for ro in (p.preferred_roles or []))]
         if isinstance(search, str) and search.strip():
             q_clean = search.strip().lower()
-            projects = [p for p in projects if q_clean in p.title.lower() or q_clean in p.description.lower()]
+            def _matches_search(p: Project) -> bool:
+                if q_clean in p.title.lower() or q_clean in p.description.lower():
+                    return True
+                if any(q_clean in (dm or "").lower() for dm in (p.domains or [])):
+                    return True
+                if any(q_clean in (sk or "").lower() for sk in (p.required_skills or [])):
+                    return True
+                det = p.details or {}
+                for v in det.values():
+                    if isinstance(v, str) and q_clean in v.lower():
+                        return True
+                    if isinstance(v, list) and any(isinstance(x, str) and q_clean in x.lower() for x in v):
+                        return True
+                return False
+            projects = [p for p in projects if _matches_search(p)]
 
         total = len(projects)
         skip_val = skip if isinstance(skip, int) else 0
@@ -802,22 +892,18 @@ class TeammateService:
         if project.status != ProjectStatus.OPEN:
             raise ValueError("Recruitment is closed for this project.")
 
-        student = self.get_profile(db, payload.profile_id)
-        if not student or not student.is_active:
-            raise ValueError(f"Active student profile '{payload.profile_id}' not found.")
-
-        self._require_profile_ownership(student, owner_key)
+        student = self._resolve_feed_author(db, payload.profile_id, owner_key)
 
         already_member = db.query(ProjectMember).filter(
             ProjectMember.project_id == pid,
-            ProjectMember.profile_id == payload.profile_id,
+            ProjectMember.profile_id == student.id,
         ).first()
         if already_member:
             raise ValueError("You are already a member of this project.")
 
         existing = db.query(ProjectInterest).filter(
             ProjectInterest.project_id == pid,
-            ProjectInterest.profile_id == payload.profile_id,
+            ProjectInterest.profile_id == student.id,
             ProjectInterest.status.in_([InterestStatus.PENDING, InterestStatus.APPROVED]),
         ).first()
         if existing:
@@ -825,7 +911,7 @@ class TeammateService:
 
         interest = ProjectInterest(
             project_id=pid,
-            profile_id=payload.profile_id,
+            profile_id=student.id,
             proposed_role=payload.proposed_role.strip() if payload.proposed_role else None,
             message=payload.message.strip() if payload.message else None,
             status=InterestStatus.PENDING,
@@ -963,6 +1049,12 @@ class TeammateService:
                 ProjectMember.profile_id == interest.profile_id,
             ).first()
             if not is_member:
+                if getattr(project, "project_type", None) == ProjectType.FYP:
+                    validate_fyp_team_capacity(
+                        current_member_count=len(project.members) + 1,
+                        additional_members_needed=0,
+                        details=project.details,
+                    )
                 member = ProjectMember(
                     project_id=interest.project_id,
                     profile_id=interest.profile_id,
@@ -1071,9 +1163,9 @@ class TeammateService:
     @staticmethod
     def _public_name(profile: Optional[StudentProfile]) -> str:
         if not profile:
-            return "A student"
+            return "A contributor"
         if profile.visibility == ProfileVisibility.ANONYMOUS:
-            return f"An anonymous student ({profile.programme}, Year {profile.academic_year})"
+            return TeammateService._anon_label(profile)
         return profile.display_name
 
     @staticmethod
@@ -1132,3 +1224,353 @@ class TeammateService:
             .order_by(StudentProfile.created_at.desc())
             .all()
         )
+
+    # ------------------------------------------------------------------
+    # Project Feed (Twitter / Threads-style stream)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _author_display(profile: Optional[StudentProfile]) -> tuple:
+        if not profile:
+            return "GIKI Member", "Community", 0
+        role = (getattr(profile, "contributor_role", "UNDERGRAD") or "UNDERGRAD").upper()
+        role_badge = {
+            "FACULTY": f"Faculty · {profile.programme}",
+            "PHD_SCHOLAR": f"PhD Scholar · {profile.programme}",
+            "MS_SCHOLAR": f"MS Scholar · {profile.programme}",
+            "RESEARCHER": f"Researcher · {profile.programme}",
+        }.get(role, profile.programme)
+        if profile.visibility == ProfileVisibility.ANONYMOUS:
+            return (
+                TeammateService._anon_label(profile),
+                role_badge,
+                profile.academic_year,
+            )
+        return profile.display_name, role_badge, profile.academic_year
+
+    def _resolve_feed_author(
+        self,
+        db: Session,
+        author_profile_id: str,
+        owner_key: Optional[str] = None,
+    ) -> StudentProfile:
+        if author_profile_id == "auto":
+            user = get_current_user()
+            if not user:
+                raise OwnershipError("Please sign in or select a student profile to post or reply.")
+            existing = [p for p in self.list_profiles_for_email(db, user.email) if p.is_active]
+            if existing:
+                return existing[0]
+            starter = StudentProfile(
+                display_name=user.name or user.email.split("@")[0],
+                email=user.email,
+                programme="Computer Science",
+                academic_year=3,
+                availability="flexible",
+                visibility=ProfileVisibility.PUBLIC,
+                contact_preference=ContactPreference.UPON_REQUEST,
+                is_active=True,
+            )
+            db.add(starter)
+            db.flush()
+            return starter
+
+        author = self.get_profile(db, author_profile_id)
+        if not author or not author.is_active:
+            raise ValueError(f"Active student profile '{author_profile_id}' not found.")
+        self._require_profile_ownership(author, owner_key)
+        return author
+
+    def format_feed_reply(
+        self,
+        reply: ProjectFeedReply,
+        voter_key: Optional[str] = None,
+        db: Optional[Session] = None,
+    ) -> FeedReplyResponse:
+        name, prog, year = self._author_display(reply.author)
+        liked = False
+        if isinstance(voter_key, str) and voter_key.strip() and db is not None:
+            liked = (
+                db.query(ProjectFeedReplyLike)
+                .filter(
+                    ProjectFeedReplyLike.reply_id == reply.id,
+                    ProjectFeedReplyLike.voter_key == voter_key.strip(),
+                )
+                .first()
+                is not None
+            )
+        return FeedReplyResponse(
+            id=reply.id,
+            post_id=reply.post_id,
+            author_profile_id=reply.author_profile_id,
+            author_name=name,
+            author_programme=prog,
+            author_year=year,
+            content=reply.content,
+            likes_count=reply.likes_count or 0,
+            liked_by_me=liked,
+            created_at=reply.created_at,
+        )
+
+    def format_feed_post(
+        self,
+        post: ProjectFeedPost,
+        voter_key: Optional[str] = None,
+        db: Optional[Session] = None,
+    ) -> FeedPostResponse:
+        name, prog, year = self._author_display(post.author)
+        linked = None
+        if post.project:
+            det = post.project.details or {}
+            linked = FeedLinkedProject(
+                id=post.project.id,
+                title=post.project.title,
+                project_type=post.project.project_type or ProjectType.GENERAL,
+                status=post.project.status,
+                additional_members_needed=post.project.additional_members_needed,
+                required_skills=(post.project.required_skills or [])[:5],
+                is_idfyp=bool(det.get("is_idfyp")),
+            )
+
+        liked = False
+        if isinstance(voter_key, str) and voter_key.strip() and db is not None:
+            liked = (
+                db.query(ProjectFeedLike)
+                .filter(
+                    ProjectFeedLike.post_id == post.id,
+                    ProjectFeedLike.voter_key == voter_key.strip(),
+                )
+                .first()
+                is not None
+            )
+
+        replies = list(post.replies or [])
+        preview = [self.format_feed_reply(r, voter_key=voter_key, db=db) for r in replies[:2]]
+
+        return FeedPostResponse(
+            id=post.id,
+            author_profile_id=post.author_profile_id,
+            author_name=name,
+            author_programme=prog,
+            author_year=year,
+            project_id=post.project_id,
+            linked_project=linked,
+            project_type=post.project_type or ProjectType.GENERAL,
+            post_kind=post.post_kind or "SHOWCASE",
+            content=post.content,
+            tags=post.tags or [],
+            likes_count=post.likes_count or 0,
+            replies_count=len(replies),
+            liked_by_me=liked,
+            replies_preview=preview,
+            created_at=post.created_at,
+        )
+
+    def create_feed_post(
+        self,
+        db: Session,
+        payload: FeedPostCreate,
+        owner_key: Optional[str] = None,
+    ) -> ProjectFeedPost:
+        author = self._resolve_feed_author(db, payload.author_profile_id, owner_key)
+
+        project_id = payload.project_id.strip() if payload.project_id else None
+        project_type = payload.project_type or ProjectType.GENERAL
+        if project_id:
+            proj = self.get_project(db, project_id)
+            if not proj:
+                raise ValueError(f"Linked project '{project_id}' not found.")
+            if proj.project_type:
+                project_type = proj.project_type
+
+        clean_tags = []
+        for t in payload.tags or []:
+            tag = (t or "").strip().lstrip("#")
+            if tag and tag not in clean_tags:
+                clean_tags.append(tag[:40])
+
+        post = ProjectFeedPost(
+            author_profile_id=author.id,
+            project_id=project_id,
+            project_type=project_type,
+            post_kind=payload.post_kind,
+            content=payload.content.strip(),
+            tags=clean_tags[:8],
+            likes_count=0,
+        )
+        db.add(post)
+        db.commit()
+        db.refresh(post)
+        return post
+
+    def list_feed_posts(
+        self,
+        db: Session,
+        project_type: Optional[ProjectType] = None,
+        post_kind: Optional[str] = None,
+        search: Optional[str] = None,
+        tag: Optional[str] = None,
+        sort: str = "latest",
+        voter_key: Optional[str] = None,
+        skip: int = 0,
+        limit: int = 20,
+    ) -> PaginatedResult:
+        query = db.query(ProjectFeedPost)
+        if project_type and hasattr(project_type, "value"):
+            query = query.filter(ProjectFeedPost.project_type == project_type)
+        if post_kind and post_kind.strip():
+            query = query.filter(ProjectFeedPost.post_kind == post_kind.strip().upper())
+
+        if sort == "popular":
+            query = query.order_by(ProjectFeedPost.likes_count.desc(), ProjectFeedPost.created_at.desc())
+        else:
+            query = query.order_by(ProjectFeedPost.created_at.desc())
+
+        posts = query.all()
+
+        if tag and tag.strip():
+            t_clean = tag.strip().lstrip("#").lower()
+            posts = [
+                p for p in posts
+                if any(t_clean == (tg or "").lower() for tg in (p.tags or []))
+            ]
+
+        if search and search.strip():
+            q = search.strip().lower()
+            def _match(p: ProjectFeedPost) -> bool:
+                if q in p.content.lower():
+                    return True
+                if any(q in (tg or "").lower() for tg in (p.tags or [])):
+                    return True
+                if p.author and p.author.visibility != ProfileVisibility.ANONYMOUS and q in p.author.display_name.lower():
+                    return True
+                if p.project and q in p.project.title.lower():
+                    return True
+                return False
+            posts = [p for p in posts if _match(p)]
+
+        total = len(posts)
+        paginated = posts[skip : skip + limit]
+        items = [self.format_feed_post(p, voter_key=voter_key, db=db) for p in paginated]
+        return PaginatedResult({"total": total, "skip": skip, "limit": limit, "items": items})
+
+    def delete_feed_post(
+        self,
+        db: Session,
+        post_id: str,
+        owner_key: Optional[str] = None,
+    ) -> bool:
+        post = db.query(ProjectFeedPost).filter(ProjectFeedPost.id == post_id).first()
+        if not post:
+            return False
+        self._require_profile_ownership(post.author, owner_key)
+        db.delete(post)
+        db.commit()
+        return True
+
+    def toggle_feed_like(
+        self,
+        db: Session,
+        post_id: str,
+        voter_key: str,
+    ) -> Optional[Dict[str, Any]]:
+        post = db.query(ProjectFeedPost).filter(ProjectFeedPost.id == post_id).first()
+        if not post:
+            return None
+        clean_voter = voter_key.strip()
+        existing = (
+            db.query(ProjectFeedLike)
+            .filter(ProjectFeedLike.post_id == post_id, ProjectFeedLike.voter_key == clean_voter)
+            .first()
+        )
+        if existing:
+            db.delete(existing)
+            post.likes_count = max(0, (post.likes_count or 0) - 1)
+            liked = False
+        else:
+            db.add(ProjectFeedLike(post_id=post_id, voter_key=clean_voter))
+            post.likes_count = (post.likes_count or 0) + 1
+            liked = True
+        db.commit()
+        db.refresh(post)
+        return {"post_id": post.id, "liked": liked, "likes_count": post.likes_count}
+
+    def list_feed_replies(
+        self, db: Session, post_id: str, voter_key: Optional[str] = None
+    ) -> Optional[List[FeedReplyResponse]]:
+        post = db.query(ProjectFeedPost).filter(ProjectFeedPost.id == post_id).first()
+        if not post:
+            return None
+        replies = (
+            db.query(ProjectFeedReply)
+            .filter(ProjectFeedReply.post_id == post_id)
+            .order_by(ProjectFeedReply.created_at.asc())
+            .all()
+        )
+        return [self.format_feed_reply(r, voter_key=voter_key, db=db) for r in replies]
+
+    def create_feed_reply(
+        self,
+        db: Session,
+        post_id: str,
+        payload: FeedReplyCreate,
+        owner_key: Optional[str] = None,
+    ) -> Optional[ProjectFeedReply]:
+        post = db.query(ProjectFeedPost).filter(ProjectFeedPost.id == post_id).first()
+        if not post:
+            return None
+        author = self._resolve_feed_author(db, payload.author_profile_id, owner_key)
+
+        reply = ProjectFeedReply(
+            post_id=post_id,
+            author_profile_id=author.id,
+            content=payload.content.strip(),
+            likes_count=0,
+        )
+        db.add(reply)
+        db.commit()
+        db.refresh(reply)
+        return reply
+
+    def toggle_reply_like(
+        self,
+        db: Session,
+        reply_id: str,
+        voter_key: str,
+    ) -> Optional[Dict[str, Any]]:
+        reply = db.query(ProjectFeedReply).filter(ProjectFeedReply.id == reply_id).first()
+        if not reply:
+            return None
+        clean_voter = voter_key.strip()
+        existing = (
+            db.query(ProjectFeedReplyLike)
+            .filter(
+                ProjectFeedReplyLike.reply_id == reply_id,
+                ProjectFeedReplyLike.voter_key == clean_voter,
+            )
+            .first()
+        )
+        if existing:
+            db.delete(existing)
+            reply.likes_count = max(0, (reply.likes_count or 0) - 1)
+            liked = False
+        else:
+            db.add(ProjectFeedReplyLike(reply_id=reply_id, voter_key=clean_voter))
+            reply.likes_count = (reply.likes_count or 0) + 1
+            liked = True
+        db.commit()
+        db.refresh(reply)
+        return {"reply_id": reply.id, "liked": liked, "likes_count": reply.likes_count}
+
+    def delete_feed_reply(
+        self,
+        db: Session,
+        reply_id: str,
+        owner_key: Optional[str] = None,
+    ) -> bool:
+        reply = db.query(ProjectFeedReply).filter(ProjectFeedReply.id == reply_id).first()
+        if not reply:
+            return False
+        self._require_profile_ownership(reply.author, owner_key)
+        db.delete(reply)
+        db.commit()
+        return True

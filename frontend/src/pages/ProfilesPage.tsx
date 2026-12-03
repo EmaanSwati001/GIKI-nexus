@@ -8,11 +8,13 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import EmptyState from '../components/ui/EmptyState';
 import TeammatesHeader from '../components/teammates/TeammatesHeader';
+import { CONTRIBUTOR_ROLES, formatContributorMeta } from '../components/teammates/suggestions';
 import type { StudentProfile } from '../types';
 
 export const ProfilesPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [skill, setSkill] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
   const [year, setYear] = useState('');
   const q = useDebounced(search.trim());
   const skillQ = useDebounced(skill.trim());
@@ -20,13 +22,14 @@ export const ProfilesPage: React.FC = () => {
   const list = usePaged<StudentProfile>(
     (skip, limit) =>
       getProfiles({
+        contributor_role: roleFilter || undefined,
         search: q || undefined,
         skill: skillQ || undefined,
         academic_year: year ? Number(year) : undefined,
         skip,
         limit,
       }),
-    [q, skillQ, year],
+    [roleFilter, q, skillQ, year],
     20
   );
 
@@ -34,15 +37,23 @@ export const ProfilesPage: React.FC = () => {
     <div>
       <TeammatesHeader />
 
-      <FilterBar summary={!list.loading && `${list.total} ${list.total === 1 ? 'student' : 'students'} open to teaming up`}>
+      <FilterBar summary={!list.loading && `${list.total} ${list.total === 1 ? 'contributor' : 'contributors'} open to collaborating`}>
         <SearchInput value={search} onChange={setSearch} placeholder="Search names, interests or bios" />
         <input
           value={skill}
           onChange={(e) => setSkill(e.target.value)}
           placeholder="Has skill, e.g. React"
           aria-label="Skill"
-          className="input-field sm:w-56"
+          className="input-field sm:w-52"
         />
+        <Select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} aria-label="Role">
+          <option value="">All roles</option>
+          {CONTRIBUTOR_ROLES.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.shortLabel}
+            </option>
+          ))}
+        </Select>
         <Select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Year">
           <option value="">Any year</option>
           {[1, 2, 3, 4].map((y) => (
@@ -55,9 +66,9 @@ export const ProfilesPage: React.FC = () => {
 
       {list.error && <ErrorMessage message={list.error} onRetry={list.reload} />}
       {list.loading ? (
-        <LoadingSpinner message="Loading students…" />
+        <LoadingSpinner message="Loading contributors…" />
       ) : list.items.length === 0 ? (
-        <EmptyState title="No students match" description="Try another skill, or create your own profile." />
+        <EmptyState title="No contributors match" description="Try another filter, or create your own profile." />
       ) : (
         <>
           <ul className="list">
@@ -67,7 +78,7 @@ export const ProfilesPage: React.FC = () => {
                   <span className="flex items-baseline justify-between gap-4">
                     <span className="font-medium text-slate-900">{p.display_name}</span>
                     <span className="text-sm text-slate-500 shrink-0">
-                      {p.programme}, year {p.academic_year}
+                      {formatContributorMeta(p.contributor_role, p.programme, p.academic_year)}
                     </span>
                   </span>
                   {p.bio && <span className="block mt-1 text-sm text-slate-600 line-clamp-2">{p.bio}</span>}

@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { label: 'Faculty', to: '/faculty' },
   { label: 'Research', to: '/research', also: ['/graph'] },
   { label: 'Departments', to: '/units' },
+  { label: 'Feed', to: '/feed' },
   { label: 'Teammates', to: '/projects', also: ['/profiles'] },
   { label: 'Assistant', to: '/assistant' },
 ];

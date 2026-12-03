@@ -141,14 +141,22 @@ export interface GraphData {
 }
 
 // Module B: Teammate Finder Interfaces
+export type ContributorRole =
+  | 'UNDERGRAD'
+  | 'MS_SCHOLAR'
+  | 'PHD_SCHOLAR'
+  | 'FACULTY'
+  | 'RESEARCHER';
 export type ProfileVisibility = 'PUBLIC' | 'ANONYMOUS' | 'UNLISTED';
 export type ContactPreference = 'UPON_REQUEST' | 'OPEN' | 'DISABLED';
 export type ProjectStatus = 'OPEN' | 'COMPLETED' | 'CLOSED';
+export type ProjectType = 'FYP' | 'RESEARCH' | 'HACKATHON' | 'COURSE' | 'GENERAL';
 export type InterestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN';
 
 export interface StudentProfile {
   id: string;
   display_name: string;
+  contributor_role?: ContributorRole;
   programme: string;
   academic_year: number;
   technical_skills: string[];
@@ -173,8 +181,23 @@ export interface ProjectMember {
   profile_id: string;
   display_name: string;
   programme: string;
+  academic_year?: number;
   role?: string;
   joined_at: string;
+}
+
+export interface FypComplianceCheck {
+  key: string;
+  label: string;
+  status: 'pass' | 'warn' | 'fail';
+  detail: string;
+}
+
+export interface FypCompliance {
+  overall_status: 'compliant' | 'needs_attention' | 'non_compliant';
+  planned_team_size: number;
+  max_team_size: number;
+  checks: FypComplianceCheck[];
 }
 
 export interface Project {
@@ -183,6 +206,9 @@ export interface Project {
   owner_name?: string;
   title: string;
   description: string;
+  project_type: ProjectType;
+  details: Record<string, any>;
+  fyp_compliance?: FypCompliance | null;
   domains: string[];
   required_skills: string[];
   preferred_roles: string[];
@@ -197,6 +223,7 @@ export interface Project {
 export interface CandidateRecommendation {
   profile_id: string;
   display_name: string;
+  contributor_role?: ContributorRole;
   programme: string;
   academic_year: number;
   is_anonymous: boolean;
@@ -222,6 +249,8 @@ export interface CandidateRecommendation {
 export interface ProjectRecommendation {
   project_id: string;
   project_title: string;
+  project_type?: ProjectType;
+  details?: Record<string, any>;
   domains: string[];
   required_skills: string[];
   preferred_roles: string[];
@@ -307,6 +336,8 @@ export interface NotificationList {
 
 export interface AuthConfig {
   enabled: boolean;
+  password_enabled?: boolean;
+  smtp_configured?: boolean;
   google_client_id: string | null;
   allowed_domain: string | null;
   require_sign_in: boolean;
@@ -324,4 +355,48 @@ export interface AuthMe {
   name: string;
   expires_at: number;
   profiles: { id: string; display_name: string; is_active: boolean }[];
+}
+
+export type FeedPostKind = 'SHOWCASE' | 'PITCH' | 'RECRUITING' | 'MILESTONE' | 'QUESTION';
+
+export interface FeedReply {
+  id: string;
+  post_id: string;
+  author_profile_id: string;
+  author_name: string;
+  author_programme: string;
+  author_year: number;
+  content: string;
+  likes_count?: number;
+  liked_by_me?: boolean;
+  created_at: string;
+}
+
+export interface FeedLinkedProject {
+  id: string;
+  title: string;
+  project_type: ProjectType;
+  status: ProjectStatus;
+  additional_members_needed: number;
+  required_skills: string[];
+  is_idfyp: boolean;
+}
+
+export interface FeedPost {
+  id: string;
+  author_profile_id: string;
+  author_name: string;
+  author_programme: string;
+  author_year: number;
+  project_id?: string | null;
+  linked_project?: FeedLinkedProject | null;
+  project_type: ProjectType;
+  post_kind: FeedPostKind;
+  content: string;
+  tags: string[];
+  likes_count: number;
+  replies_count: number;
+  liked_by_me: boolean;
+  replies_preview: FeedReply[];
+  created_at: string;
 }

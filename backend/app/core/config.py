@@ -102,10 +102,15 @@ class Settings:
     # Demo data: seed sample teammate profiles/projects into an empty database
     SEED_DEMO_DATA: bool = _env_bool("SEED_DEMO_DATA", True)
 
-    # GIKI sign-in (Google). Leave GOOGLE_CLIENT_ID empty to disable sign-in;
-    # ownership keys keep working either way.
+    # Account sign-in (Email/Password + optional Google OAuth)
     GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "").strip()
-    ALLOWED_EMAIL_DOMAIN: str = os.getenv("ALLOWED_EMAIL_DOMAIN", "giki.edu.pk").strip().lower()
+    ALLOWED_EMAIL_DOMAIN: str = os.getenv("ALLOWED_EMAIL_DOMAIN", "").strip().lower()
+    # Optional SMTP settings for password-reset emails (dev fallback returns code when unset)
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "").strip()
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USER: str = os.getenv("SMTP_USER", "").strip()
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "").strip()
+    SMTP_FROM: str = os.getenv("SMTP_FROM", "").strip()
     # Signs session tokens. A random per-process value is used when unset,
     # which logs everyone out on restart; set a fixed value in production.
     SESSION_SECRET: str = os.getenv("SESSION_SECRET", "") or secrets.token_hex(32)

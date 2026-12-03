@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   Sparkles,
   Briefcase,
-  Key,
   ChevronRight,
   Clock,
   Layers,
@@ -29,6 +28,14 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import { useSaved } from '../context/SavedContext';
 import { useAuth } from '../context/AuthContext';
+import { PROJECT_TYPE_MAP } from '../components/teammates/projectCategories';
+import TagAutocompleteInput from '../components/ui/TagAutocompleteInput';
+import {
+  SKILL_SUGGESTIONS,
+  DOMAIN_SUGGESTIONS,
+  ROLE_SUGGESTIONS,
+  formatContributorMeta,
+} from '../components/teammates/suggestions';
 
 export const ProfileDetailPage: React.FC = () => {
   const { profileId } = useParams<{ profileId: string }>();
@@ -40,11 +47,9 @@ export const ProfileDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Owner controls
-  const matchedKey = storedKeys.find((k) => k.entityId === profileId)?.key || '';
-  const [ownerKey, setOwnerKey] = useState<string>(matchedKey);
-  const { ownsProfile, user } = useAuth();
-  // Signed in with this profile's GIKI account: no ownership key needed
+  // Owner controls (managed via signed-in account or silent browser record)
+  const ownerKey = storedKeys.find((k) => k.entityId === profileId)?.key || '';
+  const { ownsProfile } = useAuth();
   const signedInOwner = ownsProfile(profileId);
   const canManage = !!ownerKey.trim() || signedInOwner;
   const [visibility, setVisibility] = useState<string>('PUBLIC');
@@ -52,9 +57,9 @@ export const ProfileDetailPage: React.FC = () => {
   const [ownerErr, setOwnerErr] = useState<string | null>(null);
   const [sentInterests, setSentInterests] = useState<ProjectInterest[]>([]);
   const [editMode, setEditMode] = useState(false);
-  const [editSkills, setEditSkills] = useState('');
-  const [editDomains, setEditDomains] = useState('');
-  const [editRoles, setEditRoles] = useState('');
+  const [editSkills, setEditSkills] = useState<string[]>([]);
+  const [editDomains, setEditDomains] = useState<string[]>([]);
+  const [editRoles, setEditRoles] = useState<string[]>([]);
   const [editAvailability, setEditAvailability] = useState('');
   const [editBio, setEditBio] = useState('');
   const [editExperience, setEditExperience] = useState('');
@@ -74,9 +79,9 @@ export const ProfileDetailPage: React.FC = () => {
         setProfile(prof);
         setVisibility(prof.visibility);
         setRecommendations(recs);
-        setEditSkills((prof.technical_skills || []).join(', '));
-        setEditDomains((prof.preferred_domains || []).join(', '));
-        setEditRoles((prof.preferred_roles || []).join(', '));
+        setEditSkills(prof.technical_skills || []);
+        setEditDomains(prof.preferred_domains || []);
+        setEditRoles(prof.preferred_roles || []);
         setEditAvailability(prof.availability || '');
         setEditBio(prof.bio || '');
         setEditExperience(prof.previous_experience || '');
@@ -135,14 +140,13 @@ export const ProfileDetailPage: React.FC = () => {
     setEditSaving(true);
     setOwnerErr(null);
     setOwnerMsg(null);
-    const parseList = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
     try {
       const updated = await updateProfile(
         profileId,
         {
-          technical_skills: parseList(editSkills),
-          preferred_domains: parseList(editDomains),
-          preferred_roles: parseList(editRoles),
+          technical_skills: editSkills,
+          preferred_domains: editDomains,
+          preferred_roles: editRoles,
           availability: editAvailability.trim() || 'flexible',
           bio: editBio.trim() || undefined,
           previous_experience: editExperience.trim() || undefined,
@@ -206,8 +210,8 @@ export const ProfileDetailPage: React.FC = () => {
     <div className="space-y-8 max-w-5xl">
       <PageHeader
         back={{ to: '/profiles', label: 'Teammates' }}
-        title={profile.is_anonymous ? 'Anonymous student' : profile.display_name}
-        description={`${profile.programme}, year ${profile.academic_year} · ${profile.availability}`}
+        title={profile.is_anonymous ? 'Anonymous contributor' : profile.display_name}
+        description={`${formatContributorMeta(profile.contributor_role, profile.programme, profile.academic_year)} · ${profile.availability}`}
       >
         {!profile.is_anonymous && profile.bio && (
           <p className="mt-4 text-slate-700 leading-relaxed whitespace-pre-line max-w-3xl">{profile.bio}</p>
@@ -218,11 +222,10 @@ export const ProfileDetailPage: React.FC = () => {
             { label: 'Skills', value: profile.technical_skills?.length ? profile.technical_skills.join(', ') : 'None listed' },
             { label: 'Wants to be', value: profile.preferred_roles?.length ? profile.preferred_roles.join(', ') : null },
             { label: 'Interested in', value: [...(profile.preferred_domains || []), ...(profile.research_interests || [])].filter((v, i, a) => a.indexOf(v) === i).join(', ') || null },
-            { label: 'Profile ID', value: <span className="code">{profile.id}</span> },
           ]}
         />
         <p className="mt-4 text-sm text-slate-500">
-          Email stays private until this student accepts a request to join a project.
+          Email stays private until this contributor accepts a request to collaborate on a project.
         </p>
       </PageHeader>
 
@@ -246,71 +249,55 @@ export const ProfileDetailPage: React.FC = () => {
         <h2 className="section-title mb-3">Projects that fit</h2>
         {recommendations.length > 0 ? (
           <ul className="list">
-            {recommendations.map((rec) => (
-              <li key={rec.project_id}>
-                <Link to={`/projects/${rec.project_id}`} className="list-row flex items-start gap-4 py-4">
-                  <span className="w-12 shrink-0 font-display text-lg font-semibold text-accent-700 text-right" title="Match score">
-                    {Math.round(rec.overall_score)}%
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-medium text-slate-900">{rec.project_title}</span>
-                    <span className="block mt-1 text-sm text-slate-600">{rec.explanation}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+            {recommendations.map((rec) => {
+              const pType = PROJECT_TYPE_MAP[rec.project_type || 'GENERAL'] || PROJECT_TYPE_MAP.GENERAL;
+              return (
+                <li key={rec.project_id}>
+                  <Link to={`/projects/${rec.project_id}`} className="list-row flex items-start gap-4 py-4">
+                    <span className="w-12 shrink-0 font-display text-lg font-semibold text-accent-700 text-right" title="Match score">
+                      {Math.round(rec.overall_score)}%
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="flex flex-wrap items-center gap-2 font-medium text-slate-900">
+                        <Badge variant={pType.badgeVariant} size="sm">
+                          {rec.project_type === 'FYP' && rec.details?.is_idfyp ? 'IDFYP' : pType.shortLabel}
+                        </Badge>
+                        <span>{rec.project_title}</span>
+                      </span>
+                      <span className="block mt-1 text-sm text-slate-600">{rec.explanation}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="text-sm text-slate-500">No open projects match this profile yet.</p>
         )}
       </section>
 
-      {/* Profile Owner Settings Box */}
+      {/* Profile Owner Settings Box (only shown to the profile owner) */}
+      {canManage && (
       <div className="panel space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="section-title">Manage this profile</h2>
-          {canManage && (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setEditMode((v) => !v)}
-                className="btn-secondary text-sm py-1 px-2.5"
-              >
-                {editMode ? 'Cancel Edit' : 'Edit Profile'}
-              </button>
-              <button
-                onClick={handleDeleteProfile}
-                className="btn-secondary text-sm py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
-              >
-                Delete Profile
-              </button>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setEditMode((v) => !v)}
+              className="btn-secondary text-sm py-1 px-2.5"
+            >
+              {editMode ? 'Cancel Edit' : 'Edit Profile'}
+            </button>
+            <button
+              onClick={handleDeleteProfile}
+              className="btn-secondary text-sm py-1 px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
+            >
+              Delete Profile
+            </button>
+          </div>
         </div>
 
-        {!canManage && (
-          <p className="text-sm text-slate-500">
-            Is this your profile? Enter the profile key you got when you created it to edit it, change who can see it, or track your requests.
-          </p>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="eyebrow block mb-1">
-              Ownership Key
-            </label>
-            {signedInOwner ? (
-              <p className="text-sm text-emerald-700 py-1.5">Signed in as {user?.email}. No key needed.</p>
-            ) : (
-              <input
-                type="password"
-                value={ownerKey}
-                onChange={(e) => setOwnerKey(e.target.value)}
-                placeholder="X-Ownership-Key..."
-                className="input-field text-sm py-1.5 font-mono"
-              />
-            )}
-          </div>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
           <div>
             <label className="eyebrow block mb-1">
               Visibility Status
@@ -347,16 +334,34 @@ export const ProfileDetailPage: React.FC = () => {
             <h3 className="eyebrow">Edit Profile Details</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-slate-600 block mb-1">Technical Skills (comma-separated)</label>
-                <input type="text" value={editSkills} onChange={(e) => setEditSkills(e.target.value)} className="input-field text-sm py-1.5" />
+                <label className="text-xs font-semibold text-slate-600 block mb-1">Technical Skills</label>
+                <TagAutocompleteInput
+                  value={editSkills}
+                  onChange={setEditSkills}
+                  suggestions={SKILL_SUGGESTIONS}
+                  compact
+                  ariaLabel="Technical Skills"
+                />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Preferred Domains</label>
-                <input type="text" value={editDomains} onChange={(e) => setEditDomains(e.target.value)} className="input-field text-sm py-1.5" />
+                <TagAutocompleteInput
+                  value={editDomains}
+                  onChange={setEditDomains}
+                  suggestions={DOMAIN_SUGGESTIONS}
+                  compact
+                  ariaLabel="Preferred Domains"
+                />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Preferred Roles</label>
-                <input type="text" value={editRoles} onChange={(e) => setEditRoles(e.target.value)} className="input-field text-sm py-1.5" />
+                <TagAutocompleteInput
+                  value={editRoles}
+                  onChange={setEditRoles}
+                  suggestions={ROLE_SUGGESTIONS}
+                  compact
+                  ariaLabel="Preferred Roles"
+                />
               </div>
               <div>
                 <label className="text-xs font-semibold text-slate-600 block mb-1">Availability</label>
@@ -429,6 +434,7 @@ export const ProfileDetailPage: React.FC = () => {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 };

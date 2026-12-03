@@ -1,104 +1,156 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LogOut } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Bookmark, CheckCircle2, ChevronDown, LogIn, LogOut, User, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
-const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
-
-declare global {
-  interface Window {
-    google?: any;
-  }
-}
-
-let gisScriptPromise: Promise<void> | null = null;
-
-function loadGoogleIdentityServices(): Promise<void> {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  if (!gisScriptPromise) {
-    gisScriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = GIS_SCRIPT_SRC;
-      script.async = true;
-      script.defer = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        gisScriptPromise = null;
-        reject(new Error('Could not load Google sign-in.'));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return gisScriptPromise;
-}
-
 /**
- * "Sign in with Google" for GIKI accounts. Renders nothing when the server has
- * sign-in turned off (no GOOGLE_CLIENT_ID), so ownership keys remain the only option.
+ * Navbar Login button & signed-in account menu.
  */
 export const GikiSignIn: React.FC = () => {
-  const { config, user, signIn, signOut } = useAuth();
-  const buttonRef = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const clientId = config?.enabled ? config.google_client_id : null;
+  const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!clientId || user || !buttonRef.current) return;
-    let cancelled = false;
-    loadGoogleIdentityServices()
-      .then(() => {
-        if (cancelled || !buttonRef.current) return;
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          hd: config?.allowed_domain || undefined,
-          callback: async (resp: { credential: string }) => {
-            setError(null);
-            try {
-              await signIn(resp.credential);
-            } catch (err: any) {
-              setError(err.message || 'Sign-in failed');
-            }
-          },
-        });
-        window.google.accounts.id.renderButton(buttonRef.current, {
-          theme: 'outline',
-          size: 'medium',
-          text: 'signin',
-          shape: 'rectangular',
-        });
-      })
-      .catch((err) => setError(err.message));
-    return () => {
-      cancelled = true;
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
     };
-  }, [clientId, user, config?.allowed_domain, signIn]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
-  if (!config?.enabled) return null;
-
-  if (user) {
+  if (!user) {
     return (
-      <div className="flex items-center gap-2 text-sm">
-        <span className="hidden xl:inline text-slate-600 max-w-[12rem] truncate" title={user.email}>
-          {user.name}
-        </span>
-        <span
-          className="w-7 h-7 rounded-full bg-accent-100 text-accent-800 grid place-items-center text-xs font-semibold"
-          title={user.email}
-          aria-hidden
-        >
-          {user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-        </span>
-        <button onClick={signOut} className="btn-ghost px-2" title="Sign out" aria-label="Sign out">
-          <LogOut className="w-4 h-4" />
-        </button>
-      </div>
+      <Link to="/login" className="btn-primary px-3.5 py-1.5 text-xs sm:text-sm">
+        <LogIn className="w-4 h-4" />
+        Login
+      </Link>
     );
   }
 
+  const initials = user.name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
   return (
-    <div className="flex items-center gap-2" title={`Sign in with your @${config.allowed_domain || 'giki.edu.pk'} account`}>
-      <div ref={buttonRef} data-testid="giki-signin-button" />
-      {error && <span className="text-xs text-rose-600 max-w-[10rem]">{error}</span>}
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setMenuOpen((v) => !v)}
+        className="inline-flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-900/5 transition-colors text-sm"
+        aria-expanded={menuOpen}
+        aria-haspopup="menu"
+        title={user.email}
+      >
+        <span
+          className="w-7 h-7 rounded-full bg-accent-100 text-accent-800 grid place-items-center text-xs font-semibold"
+          aria-hidden
+        >
+          {initials || 'U'}
+        </span>
+        <span className="hidden xl:inline text-slate-700 font-medium max-w-[10rem] truncate">
+          {user.name}
+        </span>
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+      </button>
+
+      {menuOpen && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-72 rounded-xl bg-white border border-slate-200 shadow-card-hover py-2 z-50 text-sm"
+        >
+          <div className="px-4 py-2.5 border-b border-slate-100">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-medium text-slate-900 truncate">{user.name}</p>
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">
+                <CheckCircle2 className="w-3 h-3" />
+                Signed in
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+          </div>
+
+          <div className="py-1.5 border-b border-slate-100">
+            <p className="px-4 py-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              Student Profiles
+            </p>
+            {user.profiles.length > 0 ? (
+              user.profiles.map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/profiles/${p.id}`}
+                  role="menuitem"
+                  className="flex items-center justify-between px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+                >
+                  <span className="inline-flex items-center gap-2 truncate">
+                    <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span className="truncate">{p.display_name}</span>
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-mono">View</span>
+                </Link>
+              ))
+            ) : (
+              <Link
+                to="/profiles/new?welcome=1"
+                role="menuitem"
+                className="flex items-center gap-2 px-4 py-1.5 text-accent-700 font-medium hover:bg-accent-50"
+              >
+                <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                <span>Complete student profile</span>
+              </Link>
+            )}
+          </div>
+
+          <div className="py-1">
+            <Link
+              to="/my-space"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+            >
+              <Bookmark className="w-3.5 h-3.5 text-slate-400" />
+              <span>My Space &amp; Notifications</span>
+            </Link>
+            <Link
+              to="/login"
+              role="menuitem"
+              className="flex items-center gap-2 px-4 py-1.5 text-slate-700 hover:bg-slate-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-slate-400" />
+              <span>Account Settings</span>
+            </Link>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                signOut();
+              }}
+              className="w-full flex items-center gap-2 px-4 py-1.5 text-rose-700 hover:bg-rose-50 text-left"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -18,6 +18,8 @@ import {
   AuthConfig,
   AuthSession,
   AuthMe,
+  FeedPost,
+  FeedReply,
 } from '../types';
 
 const BASE_URL = '/api/v1';
@@ -82,6 +84,8 @@ export interface HealthStatus {
     programs: number;
   };
   graph: {
+    total_nodes?: number;
+    total_edges?: number;
     node_count?: number;
     edge_count?: number;
     node_types?: Record<string, number>;
@@ -270,6 +274,7 @@ export async function getEntitySubgraph(entityType: string, entityId: string, de
 // Module B: Teammate Finder
 // ---------------------------------------------------------------------------
 export async function getProfiles(params?: {
+  contributor_role?: string;
   programme?: string;
   academic_year?: number;
   skill?: string;
@@ -280,6 +285,7 @@ export async function getProfiles(params?: {
   limit?: number;
 }): Promise<{ items: StudentProfile[]; total: number; skip: number; limit: number }> {
   const query = new URLSearchParams();
+  if (params?.contributor_role) query.set('contributor_role', params.contributor_role);
   if (params?.programme) query.set('programme', params.programme);
   if (params?.academic_year) query.set('academic_year', params.academic_year.toString());
   if (params?.skill) query.set('skill', params.skill);
@@ -339,10 +345,15 @@ export async function getProfileInterests(profileId: string, ownershipKey: strin
 }
 
 // Projects
+export async function getFypRules(): Promise<any> {
+  return fetchJson(`${BASE_URL}/teammates/fyp-rules`);
+}
+
 export async function getProjects(params?: {
   domain?: string;
   skill?: string;
   role?: string;
+  project_type?: string;
   status?: string;
   search?: string;
   skip?: number;
@@ -352,6 +363,7 @@ export async function getProjects(params?: {
   if (params?.domain) query.set('domain', params.domain);
   if (params?.skill) query.set('skill', params.skill);
   if (params?.role) query.set('role', params.role);
+  if (params?.project_type) query.set('project_type', params.project_type);
   if (params?.status) query.set('status', params.status);
   if (params?.search) query.set('search', params.search);
   if (params?.skip !== undefined) query.set('skip', params.skip.toString());
@@ -494,6 +506,13 @@ export interface AssistantResponse {
     nexus_course_code?: string | null;
     coursehub_url: string;
   }[];
+  online_resources?: {
+    title: string;
+    provider: string;
+    kind: string;
+    url: string;
+    note?: string;
+  }[];
   llm_info: {
     provider: string;
     model: string;
@@ -567,6 +586,158 @@ export async function signInWithGoogle(credential: string): Promise<AuthSession>
   });
 }
 
+export async function registerAccount(data: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<AuthSession> {
+  return fetchJson<AuthSession>(`${BASE_URL}/auth/register`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function loginAccount(data: {
+  email: string;
+  password: string;
+}): Promise<AuthSession> {
+  return fetchJson<AuthSession>(`${BASE_URL}/auth/login`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function forgotPassword(email: string): Promise<{
+  status: string;
+  email_sent: boolean;
+  message: string;
+  dev_reset_code?: string;
+}> {
+  return fetchJson(`${BASE_URL}/auth/forgot-password`, {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(data: {
+  email: string;
+  reset_code: string;
+  new_password: string;
+}): Promise<{ status: string; message: string }> {
+  return fetchJson(`${BASE_URL}/auth/reset-password`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function changePassword(data: {
+  current_password: string;
+  new_password: string;
+}): Promise<{ status: string; message: string }> {
+  return fetchJson(`${BASE_URL}/auth/change-password`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
 export async function getMe(): Promise<AuthMe> {
   return fetchJson<AuthMe>(`${BASE_URL}/auth/me`);
+}
+
+// ---------------------------------------------------------------------------
+// Project Feed (Twitter / Threads-style stream)
+// ---------------------------------------------------------------------------
+
+export async function getFeedPosts(params?: {
+  project_type?: string;
+  post_kind?: string;
+  search?: string;
+  tag?: string;
+  sort?: 'latest' | 'popular';
+  voter_key?: string;
+  skip?: number;
+  limit?: number;
+}): Promise<{ items: FeedPost[]; total: number; skip: number; limit: number }> {
+  const query = new URLSearchParams();
+  if (params?.project_type) query.set('project_type', params.project_type);
+  if (params?.post_kind) query.set('post_kind', params.post_kind);
+  if (params?.search) query.set('search', params.search);
+  if (params?.tag) query.set('tag', params.tag);
+  if (params?.sort) query.set('sort', params.sort);
+  if (params?.voter_key) query.set('voter_key', params.voter_key);
+  if (params?.skip !== undefined) query.set('skip', params.skip.toString());
+  if (params?.limit !== undefined) query.set('limit', params.limit.toString());
+  return fetchJson(`${BASE_URL}/teammates/feed?${query.toString()}`);
+}
+
+export async function createFeedPost(
+  data: {
+    author_profile_id: string;
+    project_id?: string | null;
+    project_type: string;
+    post_kind: string;
+    content: string;
+    tags: string[];
+  },
+  profileKey: string
+): Promise<FeedPost> {
+  return fetchJson<FeedPost>(`${BASE_URL}/teammates/feed`, {
+    method: 'POST',
+    headers: keyHeader(profileKey),
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteFeedPost(postId: string, profileKey: string): Promise<{ status: string }> {
+  return fetchJson<{ status: string }>(`${BASE_URL}/teammates/feed/${postId}`, {
+    method: 'DELETE',
+    headers: keyHeader(profileKey),
+  });
+}
+
+export async function toggleFeedLike(
+  postId: string,
+  voterKey: string
+): Promise<{ post_id: string; liked: boolean; likes_count: number }> {
+  return fetchJson(`${BASE_URL}/teammates/feed/${postId}/like`, {
+    method: 'POST',
+    body: JSON.stringify({ voter_key: voterKey }),
+  });
+}
+
+export async function getFeedReplies(postId: string, voterKey?: string): Promise<FeedReply[]> {
+  const qs = voterKey ? `?voter_key=${encodeURIComponent(voterKey)}` : '';
+  return fetchJson<FeedReply[]>(`${BASE_URL}/teammates/feed/${postId}/replies${qs}`);
+}
+
+export async function createFeedReply(
+  postId: string,
+  data: { author_profile_id: string; content: string },
+  profileKey: string
+): Promise<FeedReply> {
+  return fetchJson<FeedReply>(`${BASE_URL}/teammates/feed/${postId}/replies`, {
+    method: 'POST',
+    headers: keyHeader(profileKey),
+    body: JSON.stringify(data),
+  });
+}
+
+export async function toggleFeedReplyLike(
+  replyId: string,
+  voterKey: string
+): Promise<{ reply_id: string; liked: boolean; likes_count: number }> {
+  return fetchJson(`${BASE_URL}/teammates/feed/replies/${replyId}/like`, {
+    method: 'POST',
+    body: JSON.stringify({ voter_key: voterKey }),
+  });
+}
+
+export async function deleteFeedReply(
+  replyId: string,
+  profileKey: string
+): Promise<{ deleted: boolean; reply_id: string }> {
+  return fetchJson(`${BASE_URL}/teammates/feed/replies/${replyId}`, {
+    method: 'DELETE',
+    headers: keyHeader(profileKey),
+  });
 }

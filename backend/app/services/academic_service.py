@@ -177,8 +177,11 @@ class AcademicService:
         return self.graph.get_course_prerequisites(course_code)
 
     def get_course_related_entities(self, course_code: str) -> Dict[str, Any]:
-        """Return all entities connected to this course (unit, programs, prereqs)."""
-        return self.graph.get_course_relationships(course_code)
+        """Return all entities connected to this course (unit, programs, prereqs, CourseHub instructors)."""
+        related = self.graph.get_course_relationships(course_code)
+        if related.get("found"):
+            related["coursehub_instructors"] = self.repo.get_course_instructors(course_code)
+        return related
 
     # ---------------------------------------------------------------------
     # Research Areas

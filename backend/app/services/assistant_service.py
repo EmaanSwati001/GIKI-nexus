@@ -12,30 +12,29 @@ Architecture:
           v                   v
    Academic Agent       Research Agent
    (Courses, Prereqs,   (Faculty, Research Areas,
-    Programs, Units,     Publications, Curation
-    CourseHub Links)     & Verification Flags)
+    Programs, Units,     Publications, Unit Grouping)
+    CourseHub Links)
           |                   |
           +---------+---------+
                     |
                     v
-            Grounded Response
+       Organized Grounded Response
+       (+ Popular Online & YouTube Courses)
                     |
                     v
                  Student
-
-Strictly adheres to GIKI Nexus's Zero-Invention policy:
-every response explicitly distinguishes Verified Information from
-Missing or Uncertain Information.
 """
 
 import json
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from collections import defaultdict
+from typing import Any, Dict, List, Optional
 
 from backend.app.database.academic_repository import AcademicRepository
 from backend.app.graph.service import AcademicGraphService
 from backend.app.services.llm_client import UnifiedLLMClient
+from backend.app.services.online_resources import recommend_online_resources
 
 logger = logging.getLogger(__name__)
 
@@ -90,11 +89,16 @@ STOPWORDS = {
     "resources", "resource", "coursehub", "link", "links", "access", "please",
     "giki", "offered", "offer", "teach", "teaches", "teaching", "course", "courses",
     "faculty", "professor", "professors", "research", "area", "areas", "papers",
-    "publications", "prerequisite", "prerequisites", "need", "want", "looking",
+    "publications", "prerequisite", "prerequisites", "prereq", "prereqs", "need",
+    "want", "looking", "study", "learn", "suggest", "recommend", "recommended",
+    "explain", "info", "information", "details", "detail", "something", "smth",
+    "online", "youtube", "popular", "best", "good", "top", "some", "related",
+    "field", "fields", "topic", "topics", "subject", "subjects", "semester",
+    "also", "any", "available", "there", "this", "that",
     # Generic verbs/nouns around research questions; they match unrelated profiles
     "researches", "researching", "researcher", "researchers", "work", "works",
     "working", "expert", "experts", "specializes", "specialize", "specialise",
-    "interested", "does", "anyone", "someone", "people",
+    "interested", "anyone", "someone", "people", "members", "member",
 }
 
 
@@ -164,12 +168,21 @@ class Orchestrator:
             if w in TOPIC_ACRONYMS:
                 expanded_terms.append(TOPIC_ACRONYMS[w])
 
+        wants_teaching_info = any(
+            kw in q_lower for kw in ("teach", "teaches", "instructor", "who takes")
+        )
+        wants_prereqs = any(
+            kw in q_lower for kw in ("prereq", "prerequisite", "prerequisites")
+        )
+
         return {
             "question_type": question_type,
             "reason": reason,
             "course_codes": list(dict.fromkeys(course_codes)),
             "search_terms": list(dict.fromkeys(expanded_terms)),
             "tokens": tokens,
+            "wants_teaching_info": wants_teaching_info,
+            "wants_prereqs": wants_prereqs,
         }
 
 
@@ -214,35 +227,84 @@ class AcademicAgent:
         # again would drag in look-alikes such as "CE221/CS221" or "CS221L".
         code_tokens = {c.lower() for c in course_codes}
         topic_terms = [t for t in search_terms if t not in code_tokens]
-        query_phrases: List[str] = []
+        primary_phrases: List[str] = []
+        fallback_phrases: List[str] = []
         if topic_terms:
             non_expanded = [t for t in topic_terms if t not in TOPIC_ACRONYMS.values()]
             if len(non_expanded) > 1:
-                query_phrases.append(" ".join(non_expanded))
-        for term in topic_terms:
-            if term in TOPIC_ACRONYMS.values() or len(term) >= 3:
-                query_phrases.append(term)
-        if not query_phrases and not matched_courses and question.strip():
-            query_phrases = [question.strip()]
-        query_phrases = list(dict.fromkeys(query_phrases))
+                primary_phrases.append(" ".join(non_expanded))
+            for term in topic_terms:
+                if term in TOPIC_ACRONYMS.values():
+                    primary_phrases.append(term)
+                elif len(term) >= 3:
+                    if len(non_expanded) <= 1:
+                        primary_phrases.append(term)
+                    else:
+                        fallback_phrases.append(term)
+        if not primary_phrases and not fallback_phrases and not matched_courses and question.strip():
+            primary_phrases = [question.strip()]
+        primary_phrases = list(dict.fromkeys(primary_phrases))
+        fallback_phrases = [p for p in dict.fromkeys(fallback_phrases) if p not in primary_phrases]
 
-        # First search using combined multi-word topic phrase (highest specificity),
-        # then fall back to individual/expanded terms if needed
-        for phrase in query_phrases[:5]:
-            for hit in self.repo.search_academic(phrase, limit=12):
-                etype = hit.get("entity_type")
-                data = hit.get("data", {})
-                if etype == "course" and data.get("code"):
-                    matched_courses.setdefault(data["code"], data)
-                elif etype == "unit" and data.get("id"):
-                    matched_units.setdefault(data["id"], data)
+        course_scores: Dict[str, int] = {code: 200 for code in matched_courses}
 
-            for ch in self.repo.search_coursehub_resources(phrase, limit=10):
-                coursehub_matches.setdefault(ch["id"], ch)
-                if ch.get("nexus_course_code") and ch["nexus_course_code"] not in matched_courses:
-                    linked = self.repo.get_course(ch["nexus_course_code"])
-                    if linked:
+        def _collect_hits(phrases: List[str]) -> None:
+            for phrase in phrases[:5]:
+                for hit in self.repo.search_academic(phrase, limit=12):
+                    etype = hit.get("entity_type")
+                    data = hit.get("data", {})
+                    score = int(hit.get("score") or 0)
+                    if etype == "course" and data.get("code"):
+                        c_code = data["code"]
+                        matched_courses.setdefault(c_code, data)
+                        course_scores[c_code] = max(course_scores.get(c_code, 0), score)
+                    elif etype == "unit" and data.get("id"):
+                        matched_units.setdefault(data["id"], data)
+
+                for ch in self.repo.search_coursehub_resources(phrase, limit=10):
+                    ch_name = (ch.get("name") or "").lower()
+                    ch_codes = " ".join(
+                        filter(None, [ch.get("code"), ch.get("alt_code"), ch.get("nexus_course_code")])
+                    ).lower()
+                    linked = (
+                        self.repo.get_course(ch["nexus_course_code"])
+                        if ch.get("nexus_course_code")
+                        else None
+                    )
+                    linked_desc = (linked.get("description") or "").lower() if linked else ""
+                    phrase_low = phrase.lower()
+                    phrase_tokens = [t for t in re.findall(r"[a-z0-9]{2,}", phrase_low)]
+                    strong_ch = (
+                        phrase_low in ch_name
+                        or phrase_low in ch_codes
+                        or phrase_low in linked_desc
+                        or (len(phrase_tokens) > 1 and all(tok in ch_name for tok in phrase_tokens))
+                    )
+                    if not strong_ch:
+                        continue
+                    coursehub_matches.setdefault(ch["id"], ch)
+                    if linked and linked["code"] not in matched_courses:
                         matched_courses[linked["code"]] = linked
+                        ch_score = 75 if phrase_low in ch_name or phrase_low in ch_codes else 45
+                        course_scores[linked["code"]] = max(course_scores.get(linked["code"], 0), ch_score)
+
+        # Run high-specificity phrases first; only fall back to individual words
+        # if fewer than 2 course/CourseHub hits were found (prevents "machine" -> Turbomachinery).
+        _collect_hits(primary_phrases)
+        if len(matched_courses) < 2 and len(coursehub_matches) < 2 and fallback_phrases:
+            _collect_hits(fallback_phrases)
+
+        # Rank matched courses by relevance and trim tangential description-only hits
+        # when strong title/code matches exist.
+        ranked_courses = sorted(
+            matched_courses.values(),
+            key=lambda c: (-course_scores.get(c["code"], 0), c["code"]),
+        )
+        strong_courses = [c for c in ranked_courses if course_scores.get(c["code"], 0) >= 55]
+        if len(strong_courses) >= 3:
+            courses_list = strong_courses[:8]
+        else:
+            courses_list = ranked_courses[:8]
 
         # 3. Also check program mentions
         for prog in self.repo.get_all_programs():
@@ -252,7 +314,6 @@ class AcademicAgent:
                 matched_programs[prog["id"]] = prog
 
         # 4. Inspect matched courses: prerequisites, unit provenance, CourseHub links, and gaps
-        courses_list = list(matched_courses.values())[:8]
         for c in courses_list:
             code = c["code"]
             title = c.get("name") or c.get("title") or "Untitled Course"
@@ -318,7 +379,7 @@ class AcademicAgent:
         code = course["code"]
         title = course.get("name") or course.get("title") or "Untitled Course"
         info = self.graph.get_course_prerequisites(code)
-        direct = info.get("direct_prerequisites", [])
+        direct = [p for p in info.get("direct_prerequisites", []) if p.get("status") != "unresolved"]
         unresolved = info.get("unresolved_prerequisites", [])
         if not direct and not unresolved:
             return f"Prerequisites for {code} ({title}): none are listed in the catalog."
@@ -386,35 +447,48 @@ class ResearchAgent:
         non_expanded = [t for t in single_terms if t not in TOPIC_ACRONYMS.values()]
         # Multi-word topic ("machine learning") is the most specific signal
         topic_phrase = " ".join(non_expanded) if len(non_expanded) > 1 else None
-        query_phrases = list(dict.fromkeys(([topic_phrase] if topic_phrase else []) + single_terms))
-        if not query_phrases and question.strip():
-            query_phrases = [question.strip()]
+        strong_phrases = list(
+            dict.fromkeys(
+                ([topic_phrase] if topic_phrase else [])
+                + [t for t in single_terms if t in TOPIC_ACRONYMS.values()]
+            )
+        )
+        fallback_terms = [t for t in single_terms if t not in strong_phrases]
+        if not strong_phrases:
+            strong_phrases = fallback_terms
+            fallback_terms = []
+        if not strong_phrases and question.strip():
+            strong_phrases = [question.strip()]
 
-        # Search faculty & research areas across expanded terms
-        for phrase in query_phrases[:6]:
-            for hit in self.repo.search_academic(phrase, limit=12):
-                etype = hit.get("entity_type")
-                data = hit.get("data", {})
-                if etype == "faculty" and data.get("id"):
-                    matched_faculty.setdefault(data["id"], data)
-                elif etype == "research_area" and data.get("id"):
-                    matched_areas.setdefault(data["id"], data)
-                    for fid in data.get("faculty_ids", [])[:6]:
-                        fac = self.repo.get_faculty(fid)
+        def _collect_research_hits(phrases: List[str]) -> None:
+            for phrase in phrases[:6]:
+                for hit in self.repo.search_academic(phrase, limit=15):
+                    etype = hit.get("entity_type")
+                    data = hit.get("data", {})
+                    if etype == "faculty" and data.get("id"):
+                        matched_faculty.setdefault(data["id"], data)
+                    elif etype == "research_area" and data.get("id"):
+                        matched_areas.setdefault(data["id"], data)
+                        for fid in data.get("faculty_ids", []):
+                            fac = self.repo.get_faculty(fid)
+                            if fac:
+                                matched_faculty.setdefault(fac["id"], fac)
+
+                # Publication citation keyword search
+                p_hits = [
+                    p for p in self.repo.publications
+                    if phrase in (p.get("citation") or "").lower()
+                ][:5]
+                for p in p_hits:
+                    if p not in matched_pubs:
+                        matched_pubs.append(p)
+                        fac = self.repo.get_faculty(p.get("faculty_id", ""))
                         if fac:
                             matched_faculty.setdefault(fac["id"], fac)
 
-            # Publication citation keyword search
-            p_hits = [
-                p for p in self.repo.publications
-                if phrase in (p.get("citation") or "").lower()
-            ][:5]
-            for p in p_hits:
-                if p not in matched_pubs:
-                    matched_pubs.append(p)
-                    fac = self.repo.get_faculty(p.get("faculty_id", ""))
-                    if fac:
-                        matched_faculty.setdefault(fac["id"], fac)
+        _collect_research_hits(strong_phrases)
+        if len(matched_faculty) < 2 and not matched_areas and fallback_terms:
+            _collect_research_hits(fallback_terms)
 
         # Also check CourseHub suggested/ambiguous instructor matches if a name is queried
         q_lower = question.lower()
@@ -428,18 +502,20 @@ class ResearchAgent:
                     )
 
         # Rank by how well each profile matches the topic, not by discovery order
-        strong_phrases = [p for p in query_phrases if p == topic_phrase or p in TOPIC_ACRONYMS.values()]
         scored = [
             (self._relevance(f, strong_phrases, single_terms, matched_areas, matched_pubs), f)
             for f in matched_faculty.values()
         ]
         if any(s > 0 for s, _ in scored):
             scored = [(s, f) for s, f in scored if s > 0]
+        if len([s for s, _ in scored if s >= 6]) >= 2:
+            scored = [(s, f) for s, f in scored if s >= 6]
         scored.sort(
             key=lambda sf: (sf[0], bool(sf[1].get("verified")), len(self.repo.get_faculty_publications(sf[1]["id"]))),
             reverse=True,
         )
-        faculty_list = [f for _, f in scored][:8]
+        total_matching_faculty = len(scored)
+        faculty_list = [f for _, f in scored][:15]
         for f in faculty_list:
             fid = f["id"]
             desig = f.get("preferred_designation") or f.get("designation") or "Faculty Member"
@@ -479,6 +555,7 @@ class ResearchAgent:
         return {
             "agent": "Research Agent",
             "faculty_ranked_by": "topic relevance",
+            "total_matching_faculty": total_matching_faculty,
             "faculty": faculty_list,
             "research_areas": list(matched_areas.values())[:6],
             "publications": matched_pubs[:8],
@@ -512,9 +589,9 @@ class ResearchAgent:
         for term in single_terms:
             if term in strong_phrases:
                 continue
-            if re.search(rf"\b{re.escape(term)}", interests):
+            if re.search(rf"\b{re.escape(term)}s?\b", interests):
                 score += 3
-            elif re.search(rf"\b{re.escape(term)}", summary):
+            elif re.search(rf"\b{re.escape(term)}s?\b", summary):
                 score += 1
         for area in matched_areas.values():
             if fid in (area.get("faculty_ids") or []):
@@ -586,7 +663,7 @@ class AcademicAssistantService:
 
         # Build clickable citations and CourseHub links
         citations: List[Dict[str, Any]] = []
-        for c in acad_data.get("courses", [])[:5]:
+        for c in acad_data.get("courses", [])[:6]:
             citations.append({
                 "entity_type": "course",
                 "id": c["code"],
@@ -600,7 +677,7 @@ class AcademicAssistantService:
                 "label": p["name"],
                 "internal_path": f"/programs/{p['id']}",
             })
-        for f in res_data.get("faculty", [])[:5]:
+        for f in res_data.get("faculty", [])[:10]:
             citations.append({
                 "entity_type": "faculty",
                 "id": f["id"],
@@ -615,26 +692,80 @@ class AcademicAssistantService:
                 "internal_path": f"/research?search={ra.get('label') or ra['id']}",
             })
 
-        coursehub_links = [
-            {
+        # Deduplicate CourseHub links by URL and prefer links belonging to the
+        # selected courses_list or matching the query topic in their title.
+        selected_course_codes = {c["code"].upper() for c in acad_data.get("courses", [])}
+        topic_phrases = [t.lower() for t in routing.get("search_terms", []) if len(t) >= 3]
+        multi_word_topics = [
+            " ".join(t for t in topic_phrases if t not in TOPIC_ACRONYMS.values())
+        ] if len([t for t in topic_phrases if t not in TOPIC_ACRONYMS.values()]) > 1 else []
+        expanded_topics = [t for t in topic_phrases if t in TOPIC_ACRONYMS.values()]
+        strong_ch_topics = [p for p in (multi_word_topics + expanded_topics) if p]
+        seen_urls = set()
+        prioritized_ch: List[Dict[str, Any]] = []
+        secondary_ch: List[Dict[str, Any]] = []
+        for ch in acad_data.get("coursehub_resources", []):
+            url = ch.get("coursehub_url")
+            if not url or url in seen_urls:
+                continue
+            seen_urls.add(url)
+            nexus_code = (ch.get("nexus_course_code") or "").upper()
+            ch_name_low = (ch.get("name") or "").lower()
+            is_primary = (
+                (nexus_code and nexus_code in selected_course_codes)
+                or (
+                    any(tp in ch_name_low for tp in strong_ch_topics)
+                    if strong_ch_topics
+                    else any(re.search(rf"\b{re.escape(tp)}s?\b", ch_name_low) for tp in topic_phrases)
+                )
+            )
+            entry = {
                 "id": ch["id"],
                 "code": ch["code"],
                 "alt_code": ch.get("alt_code"),
                 "name": ch["name"],
                 "program_name": ch.get("program_name") or ch.get("faculty"),
                 "nexus_course_code": ch.get("nexus_course_code"),
-                "coursehub_url": ch["coursehub_url"],
+                "coursehub_url": url,
             }
-            for ch in acad_data.get("coursehub_resources", [])[:6]
-        ]
+            if is_primary:
+                prioritized_ch.append(entry)
+            else:
+                secondary_ch.append(entry)
+        coursehub_links = (prioritized_ch if prioritized_ch else secondary_ch)[:6]
+
+        code_set = {c.lower() for c in routing.get("course_codes", [])}
+        topic_only_terms = [t for t in routing.get("search_terms", []) if t not in code_set]
+        is_narrow_prereq = routing.get("wants_prereqs") and bool(code_set) and not topic_only_terms
+        is_narrow_teaching = routing.get("wants_teaching_info") and bool(code_set) and not topic_only_terms
+
+        online_resources: Dict[str, Any] = {"topics": [], "resources": []}
+        if not is_narrow_prereq and not is_narrow_teaching:
+            online_resources = recommend_online_resources(
+                question=clean_q,
+                search_terms=routing.get("search_terms", []),
+                matched_courses=acad_data.get("courses", []),
+                matched_areas=res_data.get("research_areas", []),
+            )
+
+        faculty_groups = self._group_faculty_by_unit(
+            res_data.get("faculty", []),
+            routing.get("search_terms", []),
+        )
 
         grounding_context = self._build_grounding_context(
-            clean_q, routing, acad_data, res_data, verified_facts, missing_or_uncertain, coursehub_links
+            clean_q,
+            routing,
+            acad_data,
+            res_data,
+            coursehub_links,
+            faculty_groups,
+            online_resources,
         )
 
         llm_result = self._synthesize_with_llm(clean_q, grounding_context, history or [])
         if llm_result:
-            answer = llm_result.text
+            answer = self._sanitize_llm_answer(llm_result.text)
             llm_info = {
                 "provider": llm_result.provider,
                 "model": llm_result.model,
@@ -642,7 +773,13 @@ class AcademicAssistantService:
             }
         else:
             answer = self._deterministic_grounded_response(
-                clean_q, routing, acad_data, res_data, verified_facts, missing_or_uncertain, coursehub_links
+                clean_q,
+                routing,
+                acad_data,
+                res_data,
+                coursehub_links,
+                faculty_groups,
+                online_resources,
             )
             llm_info = {
                 "provider": "local",
@@ -663,8 +800,92 @@ class AcademicAssistantService:
             "missing_or_uncertain": missing_or_uncertain[:10],
             "citations": citations,
             "coursehub_links": coursehub_links,
+            "online_resources": online_resources.get("resources", []),
             "llm_info": llm_info,
         }
+
+    @staticmethod
+    def _clean_designation(raw: Optional[str], units: List[str]) -> str:
+        desig = (raw or "Faculty Member").strip()
+        desig = re.sub(r"\bAssisstant\b", "Assistant", desig, flags=re.IGNORECASE)
+        for u in units:
+            desig = re.sub(rf"\s*,?\s*\b{re.escape(u)}\b\s*$", "", desig, flags=re.IGNORECASE).strip()
+        return desig or "Faculty Member"
+
+    @staticmethod
+    def _clean_interests(interests: List[str], search_terms: List[str]) -> List[str]:
+        noise = {
+            "earlier", "abha", "kingdom of saudi arabia", "saudi arabia", "pakistan",
+            "islamabad", "lahore", "karachi", "peshawar", "malaysia", "china", "uk", "usa",
+        }
+        cleaned: List[str] = []
+        for item in interests or []:
+            text = (item or "").strip()
+            low = text.lower()
+            if not text or len(text) > 70 or low in noise:
+                continue
+            if text not in cleaned:
+                cleaned.append(text)
+
+        terms_low = [t.lower() for t in search_terms if len(t) >= 3]
+        if terms_low:
+            cleaned = [
+                item
+                for _, item in sorted(
+                    enumerate(cleaned),
+                    key=lambda idx_val: (
+                        -sum(1 for t in terms_low if t in idx_val[1].lower()),
+                        idx_val[0],
+                    ),
+                )
+            ]
+        return cleaned[:5]
+
+    def _group_faculty_by_unit(
+        self, faculty_list: List[Dict[str, Any]], search_terms: List[str]
+    ) -> List[Dict[str, Any]]:
+        grouped: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+        unit_order: List[str] = []
+
+        for f in faculty_list:
+            units = f.get("units") or ["other"]
+            primary_u = units[0].lower()
+            if primary_u not in grouped:
+                unit_order.append(primary_u)
+            pubs = self.repo.get_faculty_publications(f["id"])
+            grouped[primary_u].append({
+                "id": f["id"],
+                "name": f["name"],
+                "internal_path": f"/faculty/{f['id']}",
+                "designation": self._clean_designation(
+                    f.get("preferred_designation") or f.get("designation"), units
+                ),
+                "units": [u.upper() for u in units],
+                "focus_areas": self._clean_interests(f.get("research_interests") or [], search_terms),
+                "email": f.get("email"),
+                "publications_count": len(pubs),
+            })
+
+        result: List[Dict[str, Any]] = []
+        for u_id in unit_order:
+            u_obj = self.repo.get_unit(u_id)
+            unit_short = (u_obj.get("short") if u_obj else u_id).upper()
+            unit_name = (u_obj.get("name") if u_obj else "") or ""
+            result.append({
+                "unit_code": unit_short,
+                "unit_name": unit_name,
+                "members": grouped[u_id],
+            })
+        return result
+
+    @staticmethod
+    def _shorten_text(text: Optional[str], limit: int = 190) -> Optional[str]:
+        if not text:
+            return None
+        clean = " ".join(text.split())
+        if len(clean) <= limit:
+            return clean
+        return clean[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
     def _build_grounding_context(
         self,
@@ -672,57 +893,91 @@ class AcademicAssistantService:
         routing: Dict[str, Any],
         acad_data: Dict[str, Any],
         res_data: Dict[str, Any],
-        verified_facts: List[str],
-        missing_or_uncertain: List[str],
         coursehub_links: List[Dict[str, Any]],
+        faculty_groups: List[Dict[str, Any]],
+        online_resources: Dict[str, Any],
     ) -> str:
+        requested_codes = routing.get("course_codes", [])
+        not_found_codes = [
+            c for c in requested_codes if not self.repo.get_course(c)
+        ]
+        prereq_details: List[Dict[str, Any]] = []
+        for c_info in acad_data.get("prerequisites", [])[:4]:
+            if not c_info.get("found"):
+                continue
+            resolved = [
+                f"{p['code']} ({p.get('name')})" if p.get("name") else p["code"]
+                for p in c_info.get("direct_prerequisites", [])
+                if p.get("status") != "unresolved"
+            ]
+            unresolved = c_info.get("unresolved_prerequisites", [])
+            prereq_details.append({
+                "course_code": c_info.get("course_code"),
+                "direct_prerequisites": resolved + unresolved,
+                "prerequisite_chain": c_info.get("prerequisite_chain", []),
+            })
+
         compact = {
             "question": question,
             "question_type": routing["question_type"],
-            "verified_facts": verified_facts[:10],
+            "intent": {
+                "wants_teaching_info": routing.get("wants_teaching_info", False),
+                "wants_prereqs": routing.get("wants_prereqs", False),
+                "requested_course_codes": requested_codes,
+                "not_found_course_codes": not_found_codes,
+            },
+            "teaching_note": (
+                "Live semester instructor/teaching assignments are not published in GIKI Nexus; "
+                "those are stored privately on CourseHub."
+                if routing.get("wants_teaching_info")
+                else None
+            ),
             "courses": [
                 {
                     "code": c["code"],
                     "name": c.get("name"),
+                    "internal_path": f"/courses/{c['code']}",
+                    "unit": (c.get("unit") or "").upper() or None,
                     "credits": c.get("credits"),
-                    "unit": c.get("unit"),
-                    "unit_mapping_source": c.get("unit_mapping_source"),
-                    "prerequisites": c.get("prerequisites", []),
-                    "unresolved_prerequisites": c.get("unresolved_prerequisites", []),
-                    "description": (c.get("description") or "")[:350] or None,
+                    "prerequisites": c.get("prerequisites", []) + c.get("unresolved_prerequisites", []),
+                    "description": self._shorten_text(c.get("description"), 260),
                     "offered_in": [o.get("program_id") for o in c.get("offered_in", [])[:4]],
                 }
-                for c in acad_data.get("courses", [])[:5]
+                for c in acad_data.get("courses", [])[:6]
             ],
+            "prerequisite_details": prereq_details,
             "coursehub_links": coursehub_links,
-            "faculty": [
-                {
-                    "id": f["id"],
-                    "name": f["name"],
-                    "designation": f.get("preferred_designation") or f.get("designation"),
-                    "units": f.get("units", []),
-                    "verified": f.get("verified"),
-                    "research_interests": f.get("research_interests", [])[:6],
-                    "email": f.get("email"),
-                    "missing_fields": f.get("missing_fields", []),
-                }
-                for f in res_data.get("faculty", [])[:5]
-            ],
-            "research_areas": [
-                {
-                    "label": ra.get("label"),
-                    "faculty_count": ra.get("faculty_count"),
-                    "units": ra.get("units", []),
-                }
-                for ra in res_data.get("research_areas", [])[:5]
-            ],
+            "total_matching_faculty": res_data.get("total_matching_faculty", 0),
+            "faculty_by_unit": faculty_groups,
             "sample_publications": [
                 {"faculty_id": p.get("faculty_id"), "year": p.get("year"), "citation": p.get("citation")}
                 for p in res_data.get("publications", [])[:4]
             ],
-            "missing_or_uncertain": missing_or_uncertain[:10],
+            "online_courses_and_youtube": online_resources.get("resources", []),
         }
         return json.dumps(compact, ensure_ascii=False, indent=2)
+
+    @staticmethod
+    def _sanitize_llm_answer(text: str) -> str:
+        """Strip any legacy Missing/Uncertain or Verified Information boilerplate if emitted by an LLM."""
+        if not text:
+            return text
+        normalized = text.replace("\r\n", "\n")
+        # Remove any "Missing or Uncertain Information" section (and any preceding horizontal rule)
+        # up to the next markdown heading or end of string.
+        cleaned = re.sub(
+            r"(?im)(?:^\s*---+\s*\n+)?^\s*(?:#{1,4}\s*|\*{1,2})?missing\s+or\s+uncertain\s+information\s*:?(?:\*{1,2})?\s*:?\s*\n[\s\S]*?(?=^\s*#{1,4}\s+\S|\Z)",
+            "",
+            normalized,
+        )
+        # Remove standalone "Verified Information" header line if emitted
+        cleaned = re.sub(
+            r"(?im)^\s*(?:#{1,4}\s*|\*{1,2})?verified\s+information\s*:?(?:\*{1,2})?\s*:?\s*\n+",
+            "",
+            cleaned,
+        )
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+        return cleaned or normalized
 
     def _synthesize_with_llm(
         self,
@@ -732,24 +987,40 @@ class AcademicAssistantService:
     ):
         system_prompt = (
             "You are the GIKI Nexus AI Academic Assistant for Ghulam Ishaq Khan Institute (GIKI). "
-            "You must answer ONLY from the provided GROUNDED_DATA JSON. "
-            "Follow these strict rules:\n"
-            "1. Never invent courses, prerequisites, faculty names, emails, instructors, or citations.\n"
-            "2. Clearly organize your response into two explicit sections:\n"
-            "   **Verified Information** — facts directly supported by the retrieved records.\n"
-            "   **Missing or Uncertain Information** — explicit gaps, unverified records (verified=false), "
-            "prefix-mapped units awaiting confirmation, unresolved prerequisite codes, or data not in the snapshot "
-            "(such as which instructor teaches a specific course).\n"
-            "3. When `coursehub_links` are present, include the exact markdown link(s) to CourseHub "
-            "(e.g., `[CourseHub: AI361 - Natural Language Processing](https://www.gikicoursehub.app/course/2727)`) "
-            "so the student can access past papers, lecture notes, and slides.\n"
-            "4. Keep the tone concise, helpful, and student-friendly."
+            "Your job is to give a clear, well-organized, genuinely helpful answer like a knowledgeable academic advisor.\n\n"
+            "STRICT RULES:\n"
+            "1. GIKI Grounding: All GIKI-specific facts (GIKI course codes, course titles, credits, prerequisites, "
+            "CourseHub links, faculty names, departments, emails, publications) MUST come strictly from GROUNDED_DATA. "
+            "Never invent GIKI courses, GIKI instructors, or CourseHub URLs.\n"
+            "2. NO Audit Noise or Missing-Info Blocks: NEVER output sections titled 'Missing or Uncertain Information' "
+            "or 'Verified Information'. NEVER mention database snapshots, 'verified=false', missing fields, "
+            "prefix-based mappings, or 'not all profiles are detailed'. Present the information naturally and cleanly.\n"
+            "   - If `intent.wants_teaching_info` is true, state politely in one sentence that live semester teaching "
+            "assignments aren't published in GIKI Nexus (they are managed internally on CourseHub).\n"
+            "   - If `intent.not_found_course_codes` is non-empty, note concisely that those code(s) weren't found in the GIKI catalog.\n"
+            "3. Clean Organization:\n"
+            "   - Start with a concise 1-2 sentence direct answer.\n"
+            "   - For GIKI courses: use a `### GIKI Courses` heading. List each course cleanly with a clickable link "
+            "`[CODE — Title](internal_path)`, department/unit and credits (omit any missing fields cleanly), "
+            "prerequisites (if any), and a crisp 1-line summary of what the course covers.\n"
+            "   - For CourseHub: when `coursehub_links` are present, include a `### CourseHub Study Materials` section "
+            "with clickable markdown links for past papers, notes, and slides.\n"
+            "   - For GIKI Faculty: use a `### GIKI Faculty` heading and **organize members grouped by Department/Unit** "
+            "(e.g. `#### FCSE — Faculty of Computer Science and Engineering`). For each faculty member, show a clickable "
+            "link `[Name](internal_path)`, designation, focused research areas, email (if available), and publication count "
+            "(only mention publications when > 0).\n"
+            "   - For Online Learning (`online_courses_and_youtube`): Whenever `online_courses_and_youtube` is non-empty, "
+            "include a `### Popular Online Courses & YouTube Resources` section alongside the GIKI results. Present the "
+            "curated courses and YouTube playlists/channels cleanly with clickable links from `online_courses_and_youtube` "
+            "(you may also mention 1-2 other famous, widely recognized courses/YouTube series for the topic without fabricating specific URLs).\n"
+            "4. Formatting: Use clean headings (`###`, `####`), bold labels, and bullet lists. Keep prose crisp and scannable."
         )
         history_snippet = ""
         if history:
             recent = history[-4:]
             history_snippet = "Recent context:\n" + "\n".join(
-                f"- {m.get('role', 'user')}: {(m.get('content') or '')[:200]}" for m in recent
+                f"- {m.get('role', 'user')}: {self._sanitize_llm_answer(m.get('content') or '')[:200]}"
+                for m in recent
             ) + "\n\n"
 
         user_prompt = (
@@ -762,39 +1033,164 @@ class AcademicAssistantService:
             user_prompt=user_prompt,
             role="synthesis",
             temperature=0.2,
-            max_tokens=1100,
+            max_tokens=1500,
         )
 
-    @staticmethod
     def _deterministic_grounded_response(
+        self,
         question: str,
         routing: Dict[str, Any],
         acad_data: Dict[str, Any],
         res_data: Dict[str, Any],
-        verified_facts: List[str],
-        missing_or_uncertain: List[str],
         coursehub_links: List[Dict[str, Any]],
+        faculty_groups: List[Dict[str, Any]],
+        online_resources: Dict[str, Any],
     ) -> str:
-        lines: List[str] = ["### Verified Information"]
-        if verified_facts:
-            for fact in verified_facts[:8]:
-                lines.append(f"- {fact}")
-        else:
-            lines.append("- No directly matching records were found in the GIKI Nexus catalog or research dataset.")
+        sections: List[str] = []
+        courses = acad_data.get("courses", [])[:6]
+        requested_codes = routing.get("course_codes", [])
+        not_found_codes = [c for c in requested_codes if not self.repo.get_course(c)]
 
-        if coursehub_links:
-            lines.append("\n### CourseHub Resource Links")
-            for ch in coursehub_links[:5]:
-                alt = f" (alt: {ch['alt_code']})" if ch.get("alt_code") else ""
-                lines.append(
-                    f"- [{ch['code']}{alt} — {ch['name']} ({ch['program_name']})]({ch['coursehub_url']})"
+        # 1. Direct opening summary
+        intro_parts: List[str] = []
+        if routing.get("wants_teaching_info"):
+            intro_parts.append(
+                "Live semester instructor assignments aren't published in GIKI Nexus (those are managed privately on CourseHub)."
+            )
+        if not_found_codes:
+            intro_parts.append(
+                f"Course code(s) {', '.join(not_found_codes)} were not found in the GIKI Nexus catalog."
+            )
+        has_online = bool(online_resources.get("resources"))
+        if not intro_parts:
+            if routing.get("wants_prereqs") and requested_codes:
+                intro_parts.append(
+                    "Here are the prerequisite details for your requested course(s) in the GIKI catalog."
                 )
+            elif courses and faculty_groups:
+                intro_parts.append(
+                    "Here are the relevant GIKI courses, faculty members"
+                    + (", and popular online resources" if has_online else "")
+                    + " for your query."
+                )
+            elif courses:
+                extras: List[str] = []
+                if coursehub_links:
+                    extras.append("CourseHub study materials")
+                if has_online:
+                    extras.append("popular online learning resources")
+                if extras:
+                    intro_parts.append(
+                        f"Here are the relevant GIKI courses along with {' and '.join(extras)}."
+                    )
+                else:
+                    intro_parts.append("Here are the relevant GIKI courses for your query.")
+            elif faculty_groups:
+                total_f = res_data.get("total_matching_faculty") or sum(len(g["members"]) for g in faculty_groups)
+                shown_f = sum(len(g["members"]) for g in faculty_groups)
+                intro_parts.append(
+                    f"Here are GIKI faculty members working in this area (showing {shown_f} of {total_f} matching profiles), organized by department"
+                    + (", along with popular online learning resources." if has_online else ".")
+                )
+            else:
+                intro_parts.append(
+                    "No directly matching GIKI courses or faculty profiles were found for that query, so here are recommended online learning resources to explore."
+                )
+        sections.append(" ".join(intro_parts))
 
-        lines.append("\n### Missing or Uncertain Information")
-        if missing_or_uncertain:
-            for gap in missing_or_uncertain[:6]:
-                lines.append(f"- {gap}")
-        else:
-            lines.append("- No missing fields or unresolved gaps detected in the retrieved records.")
+        # 2. Direct prerequisite breakdown when explicitly asked
+        if routing.get("wants_prereqs") and requested_codes:
+            prereq_lines: List[str] = ["### Prerequisites"]
+            for c_info in acad_data.get("prerequisites", [])[:4]:
+                if not c_info.get("found"):
+                    continue
+                c_code = c_info["course_code"]
+                course_obj = self.repo.get_course(c_code) or {}
+                c_name = course_obj.get("name") or ""
+                resolved = [
+                    f"**[{p['code']}](/courses/{p['code']})** ({p['name']})" if p.get("name") else f"**{p['code']}**"
+                    for p in c_info.get("direct_prerequisites", [])
+                    if p.get("status") != "unresolved"
+                ]
+                unresolved = [f"**{u}**" for u in c_info.get("unresolved_prerequisites", [])]
+                all_p = resolved + unresolved
+                if all_p:
+                    line = f"- **[{c_code} — {c_name}](/courses/{c_code})**: requires {', '.join(all_p)}"
+                    chain = c_info.get("prerequisite_chain", [])
+                    if len(chain) > len(resolved):
+                        line += f" *(Full chain: {' → '.join(chain)})*"
+                    prereq_lines.append(line)
+                else:
+                    prereq_lines.append(f"- **[{c_code} — {c_name}](/courses/{c_code})**: No prerequisites listed.")
+            if len(prereq_lines) > 1:
+                sections.append("\n".join(prereq_lines))
 
-        return "\n".join(lines)
+        # 3. GIKI Courses
+        if courses:
+            c_lines: List[str] = ["### GIKI Courses"]
+            for c in courses:
+                code = c["code"]
+                title = c.get("name") or c.get("title") or "Course"
+                meta: List[str] = []
+                if c.get("unit"):
+                    meta.append(c["unit"].upper())
+                if c.get("credits"):
+                    meta.append(f"{c['credits']} credits")
+                all_prereqs = list(dict.fromkeys((c.get("prerequisites") or []) + (c.get("unresolved_prerequisites") or [])))
+                if all_prereqs:
+                    meta.append(f"Prereqs: {', '.join(all_prereqs)}")
+                meta_str = f" *({' · '.join(meta)})*" if meta else ""
+                desc = self._shorten_text(c.get("description"), 165)
+                if desc:
+                    c_lines.append(f"- **[{code} — {title}](/courses/{code})**{meta_str}\n  {desc}")
+                else:
+                    c_lines.append(f"- **[{code} — {title}](/courses/{code})**{meta_str}")
+            sections.append("\n".join(c_lines))
+
+        # 4. CourseHub Study Materials
+        if coursehub_links:
+            ch_lines: List[str] = ["### CourseHub Study Materials (Past Papers, Notes & Slides)"]
+            for ch in coursehub_links[:5]:
+                alt = f" / {ch['alt_code']}" if ch.get("alt_code") else ""
+                prog = f" — {ch['program_name']}" if ch.get("program_name") else ""
+                ch_lines.append(
+                    f"- [{ch['code']}{alt}: {ch['name']}]({ch['coursehub_url']}){prog}"
+                )
+            sections.append("\n".join(ch_lines))
+
+        # 5. GIKI Faculty organized by Department/Unit
+        if faculty_groups:
+            f_lines: List[str] = ["### GIKI Faculty"]
+            for group in faculty_groups:
+                header = (
+                    f"#### {group['unit_code']} — {group['unit_name']}"
+                    if group["unit_name"] and group["unit_name"].upper() != group["unit_code"]
+                    else f"#### {group['unit_code']}"
+                )
+                f_lines.append(header)
+                for m in group["members"]:
+                    details: List[str] = []
+                    if m["focus_areas"]:
+                        details.append(f"**Focus:** {', '.join(m['focus_areas'])}")
+                    if m["publications_count"] > 0:
+                        details.append(f"**Publications:** {m['publications_count']}")
+                    if m["email"]:
+                        details.append(f"**Email:** `{m['email']}`")
+                    line = f"- **[{m['name']}]({m['internal_path']})** — {m['designation']}"
+                    if details:
+                        line += f"\n  {' · '.join(details)}"
+                    f_lines.append(line)
+            sections.append("\n".join(f_lines))
+
+        # 6. Popular Online Courses & YouTube Resources
+        online_items = online_resources.get("resources") or []
+        if online_items:
+            o_lines: List[str] = ["### Popular Online Courses & YouTube Resources"]
+            for item in online_items:
+                note = f" — {item['note']}" if item.get("note") else ""
+                o_lines.append(
+                    f"- **[{item['title']}]({item['url']})** (*{item['provider']}*){note}"
+                )
+            sections.append("\n".join(o_lines))
+
+        return "\n\n".join(sections)

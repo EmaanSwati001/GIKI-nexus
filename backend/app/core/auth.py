@@ -22,8 +22,12 @@ import hashlib
 import hmac
 import json
 import logging
+import re
+import secrets
+import smtplib
 import time
 from dataclasses import dataclass
+from email.message import EmailMessage
 from typing import Callable, Optional
 
 import httpx
@@ -35,10 +39,78 @@ logger = logging.getLogger(__name__)
 
 GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
 GOOGLE_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PBKDF2_ITERATIONS = 210_000
 
 
 class AuthError(Exception):
-    """Sign-in failed (bad token, wrong domain, expired session)."""
+    """Sign-in failed (bad credentials, invalid reset code, expired session)."""
+
+
+def normalize_email(raw: str) -> str:
+    email = (raw or "").strip().lower()
+    if not EMAIL_RE.match(email):
+        raise AuthError("Please enter a valid email address.")
+    domain = settings.ALLOWED_EMAIL_DOMAIN
+    if domain and not email.endswith("@" + domain):
+        raise AuthError(f"Please use your @{domain} email address.")
+    return email
+
+
+def hash_password(password: str) -> str:
+    if not password or len(password) < 8:
+        raise AuthError("Password must be at least 8 characters long.")
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS)
+    return (
+        f"pbkdf2_sha256${PBKDF2_ITERATIONS}$"
+        f"{base64.urlsafe_b64encode(salt).decode()}$"
+        f"{base64.urlsafe_b64encode(digest).decode()}"
+    )
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    if not password or not stored_hash:
+        return False
+    try:
+        algo, iter_str, salt_b64, digest_b64 = stored_hash.split("$", 3)
+        if algo != "pbkdf2_sha256":
+            return False
+        iterations = int(iter_str)
+        salt = base64.urlsafe_b64decode(salt_b64.encode())
+        expected = base64.urlsafe_b64decode(digest_b64.encode())
+    except Exception:
+        return False
+    computed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return hmac.compare_digest(computed, expected)
+
+
+def hash_reset_code(code: str) -> str:
+    return hashlib.sha256((code or "").strip().upper().encode("utf-8")).hexdigest()
+
+
+def send_reset_email(recipient: str, code: str) -> bool:
+    """
+    Send a password-reset code via SMTP if SMTP_HOST is configured.
+    Returns True if delivered via SMTP, False if SMTP is not configured.
+    """
+    if not settings.SMTP_HOST:
+        return False
+    msg = EmailMessage()
+    msg["Subject"] = "GIKI Nexus — Password Reset Code"
+    msg["From"] = settings.SMTP_FROM or settings.SMTP_USER or "noreply@gikinexus.local"
+    msg["To"] = recipient
+    msg.set_content(
+        f"Your GIKI Nexus password reset code is: {code}\n\n"
+        "This code expires in 15 minutes and can only be used once.\n"
+        "If you did not request a password reset, you can ignore this email."
+    )
+    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as smtp:
+        smtp.starttls()
+        if settings.SMTP_USER and settings.SMTP_PASSWORD:
+            smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+        smtp.send_message(msg)
+    return True
 
 
 @dataclass(frozen=True)

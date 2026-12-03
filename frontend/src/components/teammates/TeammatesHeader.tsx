@@ -5,8 +5,8 @@ import { PageHeader } from '../ui/Page';
 /** Shared title, tabs and actions for the Teammates section (projects and students). */
 export const TeammatesHeader: React.FC = () => (
   <PageHeader
-    title="Teammates"
-    description="Find a team for your project, or find a project that needs your skills. Profiles are voluntary, and contact details are only shared after both sides agree."
+    title="Teammates & Collaborators"
+    description="Find collaborators for FYPs, research, courses, or hackathons — open to students, MS/PhD scholars, researchers, and faculty across GIKI. Contact details are only shared after both sides agree."
     actions={
       <>
         <Link to="/profiles/new" className="btn-secondary">
@@ -20,8 +20,9 @@ export const TeammatesHeader: React.FC = () => (
   >
     <nav className="mt-6 flex gap-6 border-b border-slate-200" aria-label="Teammates">
       {[
+        { to: '/feed', label: 'Project Feed' },
         { to: '/projects', label: 'Projects' },
-        { to: '/profiles', label: 'Students' },
+        { to: '/profiles', label: 'Contributors' },
       ].map((t) => (
         <NavLink
           key={t.to}

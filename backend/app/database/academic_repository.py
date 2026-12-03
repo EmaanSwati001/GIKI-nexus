@@ -32,6 +32,7 @@ class AcademicRepository:
         self.other_personnel: List[Dict[str, Any]] = []
         self.coursehub_links: List[Dict[str, Any]] = []
         self.coursehub_resources: List[Dict[str, Any]] = []
+        self.coursehub_course_instructors: Dict[str, Dict[str, Any]] = {}
         self.curation_queue: List[Dict[str, Any]] = []
         
         # Metadata containers
@@ -154,6 +155,15 @@ class AcademicRepository:
         self._coursehub_resources_by_id = {
             r["id"]: r for r in self.coursehub_resources if "id" in r
         }
+
+        # 11. CourseHub Course Instructors snapshot (optional, if file present)
+        try:
+            ch_inst_raw = self._load_json_file("coursehub_course_instructors.json")
+            self.coursehub_course_instructors = {
+                k.upper(): v for k, v in (ch_inst_raw.get("by_course") or {}).items()
+            }
+        except (FileNotFoundError, ValueError):
+            self.coursehub_course_instructors = {}
 
         # Build secondary inverted indexes for high-speed queries
         self._build_secondary_indexes()
@@ -465,6 +475,39 @@ class AcademicRepository:
             return []
         key = course_code.strip().upper().replace(" ", "")
         return list(self._coursehub_resources_by_course.get(key, []))
+
+    def get_course_instructors(self, course_code: str) -> Dict[str, List[Dict[str, Any]]]:
+        """Return CourseHub course_instructors and file_instructors for a course code."""
+        if not course_code:
+            return {"course_instructors": [], "file_instructors": [], "all_instructors": []}
+        key = course_code.strip().upper().replace(" ", "")
+        bucket = self.coursehub_course_instructors.get(key)
+        c_insts: List[Dict[str, Any]] = list(bucket.get("course_instructors", [])) if bucket else []
+        f_insts: List[Dict[str, Any]] = list(bucket.get("file_instructors", [])) if bucket else []
+
+        # Also harvest directly from coursehub_resources if by_course file wasn't loaded
+        if not bucket:
+            for r in self.get_coursehub_resources_for_course(key):
+                for inst in r.get("course_instructors") or []:
+                    c_insts.append({**inst, "program_name": r.get("program_name"), "coursehub_url": r.get("coursehub_url")})
+                for inst in r.get("file_instructors") or []:
+                    f_insts.append({**inst, "program_name": r.get("program_name"), "coursehub_url": r.get("coursehub_url")})
+
+        # Deduplicate merged summary list preserving course_instructor priority
+        merged: List[Dict[str, Any]] = []
+        seen = set()
+        for item in c_insts + f_insts:
+            dedup_key = ((item.get("name") or "").strip().lower(), item.get("program_name") or "")
+            if dedup_key in seen:
+                continue
+            seen.add(dedup_key)
+            merged.append(item)
+
+        return {
+            "course_instructors": c_insts,
+            "file_instructors": f_insts,
+            "all_instructors": merged,
+        }
 
     def search_coursehub_resources(
         self,

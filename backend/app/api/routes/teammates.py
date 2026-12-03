@@ -24,9 +24,11 @@ from backend.app.core.auth import get_current_user, load_session
 from backend.app.core.config import settings
 from backend.app.database.session import get_db
 from backend.app.services.teammate_service import TeammateService, OwnershipError
+from backend.app.services.fyp_rules import FYP_HANDBOOK_RULES
 from backend.app.models.teammates import (
     ProfileVisibility,
     ProjectStatus,
+    ProjectType,
     InterestStatus,
 )
 from backend.app.schemas.teammates import (
@@ -46,6 +48,11 @@ from backend.app.schemas.teammates import (
     ProjectRecommendation,
     NotificationListResponse,
     NotificationMarkReadRequest,
+    FeedPostCreate,
+    FeedReplyCreate,
+    FeedLikeRequest,
+    FeedPostResponse,
+    FeedReplyResponse,
 )
 
 # load_session reads an optional `Authorization: Bearer <token>` (GIKI sign-in);
@@ -95,6 +102,7 @@ def create_profile(
         display_name=profile.display_name,
         email=profile.email,
         ownership_key=profile.ownership_key,
+        contributor_role=getattr(profile, "contributor_role", "UNDERGRAD"),
         programme=profile.programme,
         academic_year=profile.academic_year,
         technical_skills=profile.technical_skills or [],
@@ -117,11 +125,12 @@ def create_profile(
 @router.get(
     "/profiles",
     response_model=Dict[str, Any],
-    summary="Discover active student profiles",
+    summary="Discover active contributor profiles",
 )
 def list_profiles(
-    programme: Optional[str] = Query(None, description="Filter by degree programme"),
-    academic_year: Optional[int] = Query(None, ge=1, le=4, description="Filter by year (1-4)"),
+    contributor_role: Optional[str] = Query(None, description="Filter by role (UNDERGRAD, MS_SCHOLAR, PHD_SCHOLAR, FACULTY, RESEARCHER)"),
+    programme: Optional[str] = Query(None, description="Filter by degree programme or department"),
+    academic_year: Optional[int] = Query(None, ge=0, le=10, description="Filter by year"),
     skill: Optional[str] = Query(None, description="Filter by technical skill"),
     domain: Optional[str] = Query(None, description="Filter by domain interest"),
     role: Optional[str] = Query(None, description="Filter by preferred role"),
@@ -130,9 +139,10 @@ def list_profiles(
     limit: int = Query(50, ge=1, le=100),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    """Retrieve discoverable student profiles. UNLISTED and inactive profiles are excluded."""
+    """Retrieve discoverable contributor profiles. UNLISTED and inactive profiles are excluded."""
     return service.list_discoverable_profiles(
         db,
+        contributor_role=contributor_role,
         programme=programme,
         academic_year=academic_year,
         skill=skill,
@@ -300,6 +310,16 @@ def create_project(
 
 
 @router.get(
+    "/fyp-rules",
+    response_model=Dict[str, Any],
+    summary="Get official GIKI FYP Handbook rules and rubric metadata",
+)
+def get_fyp_rules() -> Dict[str, Any]:
+    """Return official GIKI FCSE FYP Handbook policies, team limits, assessments, and poster guidelines."""
+    return FYP_HANDBOOK_RULES
+
+
+@router.get(
     "/projects",
     response_model=Dict[str, Any],
     summary="List recruitment projects",
@@ -308,6 +328,7 @@ def list_projects(
     domain: Optional[str] = Query(None),
     skill: Optional[str] = Query(None),
     role: Optional[str] = Query(None),
+    project_type: Optional[ProjectType] = Query(None, description="Filter by project category"),
     status: Optional[ProjectStatus] = Query(ProjectStatus.OPEN),
     search: Optional[str] = Query(None),
     skip: int = Query(0, ge=0),
@@ -317,7 +338,7 @@ def list_projects(
     """Retrieve recruiting projects looking for teammates."""
     return service.list_projects(
         db, domain=domain, skill=skill, role=role,
-        status=status, search=search, skip=skip, limit=limit,
+        project_type=project_type, status=status, search=search, skip=skip, limit=limit,
     )
 
 
@@ -353,6 +374,8 @@ def update_project(
         project = service.update_project(db, project_id, data, owner_key=x_ownership_key)
     except OwnershipError as exc:
         raise _ownership_error_to_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     if not project:
         raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found.")
     return service.format_project_response(project)
@@ -671,3 +694,163 @@ def mark_notifications_read(
     if changed is None:
         raise HTTPException(status_code=404, detail=f"Student profile '{profile_id}' not found.")
     return {"marked_read": changed}
+
+
+# -------------------------------------------------------------------------
+# Project Feed (Twitter / Threads-style stream)
+# -------------------------------------------------------------------------
+
+@router.get(
+    "/feed",
+    response_model=Dict[str, Any],
+    summary="List project feed posts (Twitter/Threads style)",
+)
+def list_feed_posts(
+    project_type: Optional[ProjectType] = Query(None),
+    post_kind: Optional[str] = Query(None),
+    search: Optional[str] = Query(None),
+    tag: Optional[str] = Query(None),
+    sort: str = Query("latest", pattern="^(latest|popular)$"),
+    voter_key: Optional[str] = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=50),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    return service.list_feed_posts(
+        db,
+        project_type=project_type,
+        post_kind=post_kind,
+        search=search,
+        tag=tag,
+        sort=sort,
+        voter_key=voter_key,
+        skip=skip,
+        limit=limit,
+    )
+
+
+@router.post(
+    "/feed",
+    response_model=FeedPostResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a project feed post",
+)
+def create_feed_post(
+    data: FeedPostCreate,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> FeedPostResponse:
+    try:
+        post = service.create_feed_post(db, data, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return service.format_feed_post(post, voter_key=data.author_profile_id, db=db)
+
+
+@router.delete(
+    "/feed/{post_id}",
+    status_code=status.HTTP_200_OK,
+    summary="Delete a project feed post (author only)",
+)
+def delete_feed_post(
+    post_id: str,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> Dict[str, str]:
+    try:
+        deleted = service.delete_feed_post(db, post_id, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    if not deleted:
+        raise HTTPException(status_code=404, detail=f"Feed post '{post_id}' not found.")
+    return {"status": "deleted", "post_id": post_id}
+
+
+@router.post(
+    "/feed/{post_id}/like",
+    summary="Toggle like on a project feed post",
+)
+def toggle_feed_like(
+    post_id: str,
+    data: FeedLikeRequest,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    res = service.toggle_feed_like(db, post_id, data.voter_key)
+    if res is None:
+        raise HTTPException(status_code=404, detail=f"Feed post '{post_id}' not found.")
+    return res
+
+
+@router.get(
+    "/feed/{post_id}/replies",
+    response_model=List[FeedReplyResponse],
+    summary="List replies on a project feed post",
+)
+def list_feed_replies(
+    post_id: str,
+    voter_key: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+) -> List[FeedReplyResponse]:
+    replies = service.list_feed_replies(db, post_id, voter_key=voter_key)
+    if replies is None:
+        raise HTTPException(status_code=404, detail=f"Feed post '{post_id}' not found.")
+    return replies
+
+
+@router.post(
+    "/feed/{post_id}/replies",
+    response_model=FeedReplyResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Reply to a project feed post",
+)
+def create_feed_reply(
+    post_id: str,
+    data: FeedReplyCreate,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> FeedReplyResponse:
+    try:
+        reply = service.create_feed_reply(db, post_id, data, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if reply is None:
+        raise HTTPException(status_code=404, detail=f"Feed post '{post_id}' not found.")
+    return service.format_feed_reply(reply, voter_key=reply.author_profile_id, db=db)
+
+
+@router.post(
+    "/feed/replies/{reply_id}/like",
+    summary="Toggle like on a comment/reply",
+)
+def toggle_feed_reply_like(
+    reply_id: str,
+    data: FeedLikeRequest,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    res = service.toggle_reply_like(db, reply_id, data.voter_key)
+    if res is None:
+        raise HTTPException(status_code=404, detail=f"Reply '{reply_id}' not found.")
+    return res
+
+
+@router.delete(
+    "/feed/replies/{reply_id}",
+    status_code=status.HTTP_200_OK,
+    summary="Delete a comment/reply (author only)",
+)
+def delete_feed_reply(
+    reply_id: str,
+    x_ownership_key: Optional[str] = Header(None, alias="X-Ownership-Key"),
+    db: Session = Depends(get_db),
+) -> Dict[str, str]:
+    try:
+        deleted = service.delete_feed_reply(db, reply_id, owner_key=x_ownership_key)
+    except OwnershipError as exc:
+        raise _ownership_error_to_http(exc)
+    if not deleted:
+        raise HTTPException(status_code=404, detail=f"Reply '{reply_id}' not found.")
+    return {"status": "deleted", "reply_id": reply_id}

@@ -51,6 +51,7 @@ from sqlalchemy import (
     ForeignKey,
     JSON,
     Index,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -73,6 +74,14 @@ class ProjectStatus(str, enum.Enum):
     OPEN = "OPEN"              # Actively recruiting
     CLOSED = "CLOSED"          # Team full / recruitment ended
     COMPLETED = "COMPLETED"    # Project finished
+
+
+class ProjectType(str, enum.Enum):
+    FYP = "FYP"                # Final Year Design Project (6 Cr, 7th & 8th sem)
+    RESEARCH = "RESEARCH"      # Research / Paper / Lab Project
+    HACKATHON = "HACKATHON"    # Hackathon / Competition
+    COURSE = "COURSE"          # Course / Semester Project
+    GENERAL = "GENERAL"        # General / Side / Startup / Society Project
 
 
 class InterestStatus(str, enum.Enum):
@@ -122,8 +131,9 @@ class StudentProfile(Base):
     id = Column(String(36), primary_key=True, default=lambda: generate_uuid("std"))
     display_name = Column(String(100), nullable=False)
     email = Column(String(150), nullable=False, index=True)
+    contributor_role = Column(String(40), nullable=False, default="UNDERGRAD", index=True)
     programme = Column(String(100), nullable=False, index=True)
-    academic_year = Column(Integer, nullable=False, index=True)  # 1, 2, 3, or 4
+    academic_year = Column(Integer, nullable=False, default=0, index=True)  # 1-4 UG, 1-3 MS, 1-6 PhD, 0 = Faculty/Staff
 
     # Technical qualifications & preferences (stored as structured JSON lists)
     technical_skills = Column(JSON, default=list, nullable=False)
@@ -191,6 +201,8 @@ class Project(Base):
 
     title = Column(String(150), nullable=False, index=True)
     description = Column(Text, nullable=False)
+    project_type = Column(Enum(ProjectType), default=ProjectType.GENERAL, nullable=False, index=True)
+    details = Column(JSON, default=dict, nullable=False)
 
     domains = Column(JSON, default=list, nullable=False)
     required_skills = Column(JSON, default=list, nullable=False)
@@ -274,3 +286,142 @@ class Notification(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     profile = relationship("StudentProfile", back_populates="notifications")
+
+
+class ProjectFeedPost(Base):
+    """Twitter/Threads-style project feed post (pitch, update, milestone, showcase, or recruiting)."""
+    __tablename__ = "project_feed_posts"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("post"))
+    author_profile_id = Column(
+        String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    project_id = Column(
+        String(36), ForeignKey("projects.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    project_type = Column(Enum(ProjectType), default=ProjectType.GENERAL, nullable=False, index=True)
+    post_kind = Column(String(30), default="SHOWCASE", nullable=False, index=True)
+    content = Column(Text, nullable=False)
+    tags = Column(JSON, default=list, nullable=False)
+    likes_count = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+    updated_at = Column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    author = relationship("StudentProfile")
+    project = relationship("Project")
+    replies = relationship(
+        "ProjectFeedReply",
+        back_populates="post",
+        cascade="all, delete-orphan",
+        order_by="ProjectFeedReply.created_at.asc()",
+    )
+    likes = relationship(
+        "ProjectFeedLike",
+        back_populates="post",
+        cascade="all, delete-orphan",
+    )
+
+
+class ProjectFeedReply(Base):
+    """Threaded reply on a project feed post."""
+    __tablename__ = "project_feed_replies"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("rep"))
+    post_id = Column(
+        String(36), ForeignKey("project_feed_posts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    author_profile_id = Column(
+        String(36), ForeignKey("student_profiles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    content = Column(Text, nullable=False)
+    likes_count = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    post = relationship("ProjectFeedPost", back_populates="replies")
+    author = relationship("StudentProfile")
+    likes = relationship(
+        "ProjectFeedReplyLike",
+        back_populates="reply",
+        cascade="all, delete-orphan",
+    )
+
+
+class ProjectFeedReplyLike(Base):
+    """Like toggle record per reply and voter key."""
+    __tablename__ = "project_feed_reply_likes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    reply_id = Column(
+        String(36), ForeignKey("project_feed_replies.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    voter_key = Column(String(100), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    reply = relationship("ProjectFeedReply", back_populates="likes")
+
+    __table_args__ = (
+        UniqueConstraint("reply_id", "voter_key", name="uq_feed_reply_voter"),
+    )
+
+
+class ProjectFeedLike(Base):
+    """Like toggle record per post and voter key."""
+    __tablename__ = "project_feed_likes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    post_id = Column(
+        String(36), ForeignKey("project_feed_posts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    voter_key = Column(String(100), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    post = relationship("ProjectFeedPost", back_populates="likes")
+
+    __table_args__ = (
+        UniqueConstraint("post_id", "voter_key", name="uq_feed_post_voter"),
+    )
+
+
+class UserAccount(Base):
+    """Email + password account for GIKI Nexus users."""
+    __tablename__ = "user_accounts"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("usr"))
+    email = Column(String(150), unique=True, nullable=False, index=True)
+    name = Column(String(100), nullable=False)
+    password_hash = Column(String(255), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = Column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    reset_tokens = relationship(
+        "PasswordResetToken",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+class PasswordResetToken(Base):
+    """Single-use, expiring password reset code (stored hashed with SHA-256)."""
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("prt"))
+    user_id = Column(
+        String(36), ForeignKey("user_accounts.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash = Column(String(64), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    user = relationship("UserAccount", back_populates="reset_tokens")

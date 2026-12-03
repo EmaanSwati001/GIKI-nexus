@@ -57,20 +57,68 @@ export const Markdown: React.FC<{ text: string; className?: string }> = ({ text,
       i++;
       continue;
     }
+    if (/^\s*---+\s*$/.test(line)) {
+      blocks.push(<hr key={k++} className="my-4 border-slate-200" />);
+      i++;
+      continue;
+    }
     const heading = /^(#{1,4})\s+(.*)$/.exec(line);
     if (heading) {
       const level = heading[1].length;
-      const cls = level <= 2 ? 'font-display text-lg font-semibold text-slate-900 mt-5 first:mt-0' : 'font-semibold text-slate-900 mt-4 first:mt-0';
+      const cls =
+        level <= 2
+          ? 'font-display text-lg font-semibold text-slate-900 mt-5 first:mt-0'
+          : level === 3
+          ? 'font-semibold text-base text-slate-900 mt-4 first:mt-0'
+          : 'text-sm font-semibold text-slate-800 mt-3 first:mt-0';
       blocks.push(<p key={k++} className={cls}>{inline(heading[2], `h${k}`)}</p>);
       i++;
       continue;
     }
     if (/^\s*([-*•])\s+/.test(line)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\s*([-*•])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*•]\s+/, ''));
+      type ListItem = { text: string; details: string[]; subitems: string[] };
+      const items: ListItem[] = [];
+      const baseIndent = (line.match(/^(\s*)/)?.[1] || '').length;
+      while (i < lines.length) {
+        const cur = lines[i];
+        const bulletMatch = /^(\s*)([-*•])\s+(.*)$/.exec(cur);
+        if (bulletMatch) {
+          const indent = bulletMatch[1].length;
+          if (indent > baseIndent && items.length > 0) {
+            items[items.length - 1].subitems.push(bulletMatch[3]);
+          } else {
+            items.push({ text: bulletMatch[3], details: [], subitems: [] });
+          }
+          i++;
+          continue;
+        }
+        // Indented continuation line belonging to the preceding bullet
+        if (/^\s{2,}\S/.test(cur) && !/^\s*(#{1,4}\s|\d+[.)]\s|---+\s*$)/.test(cur) && items.length > 0) {
+          items[items.length - 1].details.push(cur.trim());
+          i++;
+          continue;
+        }
+        break;
+      }
       blocks.push(
-        <ul key={k++} className="list-disc pl-5 space-y-1 mt-2">
-          {items.map((it, j) => <li key={j}>{inline(it, `u${k}-${j}`)}</li>)}
+        <ul key={k++} className="list-disc pl-5 space-y-2 mt-2">
+          {items.map((it, j) => (
+            <li key={j}>
+              <div>{inline(it.text, `u${k}-${j}`)}</div>
+              {it.details.map((d, dIdx) => (
+                <p key={dIdx} className="text-sm text-slate-600 mt-0.5">
+                  {inline(d, `ud${k}-${j}-${dIdx}`)}
+                </p>
+              ))}
+              {it.subitems.length > 0 && (
+                <ul className="list-disc pl-5 space-y-1 mt-1 text-sm text-slate-600">
+                  {it.subitems.map((sub, sIdx) => (
+                    <li key={sIdx}>{inline(sub, `us${k}-${j}-${sIdx}`)}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
         </ul>
       );
       continue;
@@ -79,14 +127,14 @@ export const Markdown: React.FC<{ text: string; className?: string }> = ({ text,
       const items: string[] = [];
       while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ''));
       blocks.push(
-        <ol key={k++} className="list-decimal pl-5 space-y-1 mt-2">
+        <ol key={k++} className="list-decimal pl-5 space-y-1.5 mt-2">
           {items.map((it, j) => <li key={j}>{inline(it, `o${k}-${j}`)}</li>)}
         </ol>
       );
       continue;
     }
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s)/.test(lines[i])) para.push(lines[i++].trim());
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\s*[-*•]\s|\s*\d+[.)]\s|\s*---+\s*$)/.test(lines[i])) para.push(lines[i++].trim());
     blocks.push(<p key={k++} className="mt-2 first:mt-0">{inline(para.join(' '), `p${k}`)}</p>);
   }
   return <div className={`text-slate-700 leading-relaxed ${className}`}>{blocks}</div>;

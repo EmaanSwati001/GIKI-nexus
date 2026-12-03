@@ -1,5 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getAuthConfig, getMe, setAuthToken, signInWithGoogle } from '../services/api';
+import {
+  getAuthConfig,
+  getMe,
+  loginAccount,
+  registerAccount,
+  setAuthToken,
+} from '../services/api';
 import type { AuthConfig, AuthMe } from '../types';
 
 const TOKEN_STORAGE_KEY = 'giki_nexus_session';
@@ -9,9 +15,10 @@ interface AuthContextType {
   config: AuthConfig | null;
   /** Signed-in user (with their profiles), or null. */
   user: AuthMe | null;
-  signIn: (googleCredential: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<AuthMe | null>;
+  register: (name: string, email: string, password: string) => Promise<AuthMe | null>;
   signOut: () => void;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<AuthMe | null>;
   /** True when the signed-in user owns this profile (no ownership key needed). */
   ownsProfile: (profileId?: string | null) => boolean;
 }
@@ -39,41 +46,63 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [config, setConfig] = useState<AuthConfig | null>(null);
   const [user, setUser] = useState<AuthMe | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<AuthMe | null> => {
     const token = readToken();
     setAuthToken(token);
     if (!token) {
       setUser(null);
-      return;
+      return null;
     }
     try {
-      setUser(await getMe());
+      const me = await getMe();
+      setUser(me);
+      return me;
     } catch {
-      // Expired or invalid session
       writeToken(null);
       setAuthToken(null);
       setUser(null);
+      return null;
     }
   }, []);
 
   useEffect(() => {
     getAuthConfig()
       .then(setConfig)
-      .catch(() => setConfig({ enabled: false, google_client_id: null, allowed_domain: null, require_sign_in: false }));
+      .catch(() =>
+        setConfig({
+          enabled: false,
+          password_enabled: true,
+          smtp_configured: false,
+          google_client_id: null,
+          allowed_domain: null,
+          require_sign_in: false,
+        })
+      );
     refresh();
   }, [refresh]);
 
-  const signIn = useCallback(async (credential: string) => {
-    const session = await signInWithGoogle(credential);
-    writeToken(session.token);
-    await refresh();
-  }, [refresh]);
+  const login = useCallback(
+    async (email: string, password: string): Promise<AuthMe | null> => {
+      const session = await loginAccount({ email, password });
+      writeToken(session.token);
+      return refresh();
+    },
+    [refresh]
+  );
+
+  const register = useCallback(
+    async (name: string, email: string, password: string): Promise<AuthMe | null> => {
+      const session = await registerAccount({ name, email, password });
+      writeToken(session.token);
+      return refresh();
+    },
+    [refresh]
+  );
 
   const signOut = useCallback(() => {
     writeToken(null);
     setAuthToken(null);
     setUser(null);
-    window.google?.accounts?.id?.disableAutoSelect?.();
   }, []);
 
   const ownsProfile = useCallback(
@@ -83,7 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   return (
-    <AuthContext.Provider value={{ config, user, signIn, signOut, refresh, ownsProfile }}>
+    <AuthContext.Provider value={{ config, user, login, register, signOut, refresh, ownsProfile }}>
       {children}
     </AuthContext.Provider>
   );
