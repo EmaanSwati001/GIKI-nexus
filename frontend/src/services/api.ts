@@ -518,6 +518,33 @@ export interface AssistantResponse {
     model: string;
     mode: string;
   };
+  conversation_id?: string | null;
+  conversation_title?: string | null;
+}
+
+export interface AssistantConversationSummary {
+  id: string;
+  title: string;
+  message_count: number;
+  preview: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AssistantConversationMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  meta?: Partial<AssistantResponse> | null;
+  created_at: string;
+}
+
+export interface AssistantConversationDetail {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  messages: AssistantConversationMessage[];
 }
 
 export async function getAssistantStatus(): Promise<any> {
@@ -526,11 +553,46 @@ export async function getAssistantStatus(): Promise<any> {
 
 export async function askAssistant(
   question: string,
-  history: { role: 'user' | 'assistant'; content: string }[] = []
+  history: { role: 'user' | 'assistant'; content: string }[] = [],
+  conversationId?: string | null
 ): Promise<AssistantResponse> {
   return fetchJson<AssistantResponse>(`${BASE_URL}/assistant/ask`, {
     method: 'POST',
-    body: JSON.stringify({ question, history }),
+    body: JSON.stringify({
+      question,
+      history,
+      ...(conversationId ? { conversation_id: conversationId } : {}),
+    }),
+  });
+}
+
+export async function getAssistantConversations(): Promise<AssistantConversationSummary[]> {
+  return fetchJson<AssistantConversationSummary[]>(`${BASE_URL}/assistant/conversations`);
+}
+
+export async function getAssistantConversation(
+  conversationId: string
+): Promise<AssistantConversationDetail> {
+  return fetchJson<AssistantConversationDetail>(
+    `${BASE_URL}/assistant/conversations/${encodeURIComponent(conversationId)}`
+  );
+}
+
+export async function renameAssistantConversation(
+  conversationId: string,
+  title: string
+): Promise<{ id: string; title: string; updated_at: string }> {
+  return fetchJson(`${BASE_URL}/assistant/conversations/${encodeURIComponent(conversationId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ title }),
+  });
+}
+
+export async function deleteAssistantConversation(
+  conversationId: string
+): Promise<{ deleted: boolean; id: string }> {
+  return fetchJson(`${BASE_URL}/assistant/conversations/${encodeURIComponent(conversationId)}`, {
+    method: 'DELETE',
   });
 }
 

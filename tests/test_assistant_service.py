@@ -86,10 +86,16 @@ class TestAcademicAssistant(unittest.TestCase):
         self.assertTrue(any("AI321" in item for item in resp["missing_or_uncertain"]))
 
     def test_teaching_assignment_gap_explicitly_reported(self):
-        """Asking who teaches a course must never hallucinate an instructor."""
-        resp = self.assistant.ask("Who teaches CS101 this semester?")
+        """Asking who teaches returns CourseHub instructors where listed and reports gaps honestly."""
+        resp_cs = self.assistant.ask("Who teaches CS101 or AI351 this semester?")
         self.assertTrue(
-            any("NOT present in public GIKI data" in item for item in resp["missing_or_uncertain"])
+            any("CourseHub instructors for CS101" in item for item in resp_cs["verified_facts"])
+        )
+        self.assertIn("Qasim Riaz", resp_cs["answer"])
+
+        resp_gap = self.assistant.ask("Who teaches AF451 this semester?")
+        self.assertTrue(
+            any("NOT present in public GIKI data" in item for item in resp_gap["missing_or_uncertain"])
         )
 
     def test_research_agent_retrieves_verified_faculty_and_publications(self):
@@ -206,6 +212,83 @@ class TestAcademicAssistant(unittest.TestCase):
         self.assertNotIn("Missing or Uncertain Information", cleaned_colon)
         self.assertFalse(cleaned_colon.endswith("---"))
         self.assertIn("### GIKI Faculty", cleaned_colon)
+
+    def test_per_user_chat_history_persistence_and_isolation(self):
+        """Signed-in user chats save automatically, isolate across accounts, rename, and delete."""
+        from fastapi import HTTPException
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+        from backend.app.core import auth as core_auth
+        from backend.app.database.session import Base, init_db
+
+        engine = create_engine("sqlite:///:memory:", echo=False)
+        init_db(engine)
+        SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+        db = SessionLocal()
+        try:
+            # Signed out cannot access conversation history
+            core_auth.set_current_user(None)
+            with self.assertRaises(HTTPException) as ctx_unauth:
+                assistant_routes.list_conversations(db=db)
+            self.assertEqual(ctx_unauth.exception.status_code, 401)
+
+            # Signed-in User A sends first turn -> creates conversation
+            core_auth.set_current_user(
+                core_auth.AuthUser(email="alice@gmail.com", name="Alice", expires_at=9_999_999_999)
+            )
+            r1 = assistant_routes.ask_assistant(
+                payload=assistant_routes.AssistantAskRequest(question="Who teaches CS101?"),
+                service=self.assistant,
+                db=db,
+            )
+            conv_id = r1["conversation_id"]
+            self.assertIsNotNone(conv_id)
+
+            # Follow-up turn appends to same conversation
+            r2 = assistant_routes.ask_assistant(
+                payload=assistant_routes.AssistantAskRequest(
+                    question="What are the prerequisites for CS222?",
+                    conversation_id=conv_id,
+                ),
+                service=self.assistant,
+                db=db,
+            )
+            self.assertEqual(r2["conversation_id"], conv_id)
+
+            convs_a = assistant_routes.list_conversations(db=db)
+            self.assertEqual(len(convs_a), 1)
+            self.assertEqual(convs_a[0]["message_count"], 4)
+
+            detail = assistant_routes.get_conversation(conv_id, db=db)
+            self.assertEqual([m["role"] for m in detail["messages"]], ["user", "assistant", "user", "assistant"])
+
+            renamed = assistant_routes.rename_conversation(
+                conv_id,
+                payload=assistant_routes.ConversationRenameRequest(title="CS101 & Prereqs"),
+                db=db,
+            )
+            self.assertEqual(renamed["title"], "CS101 & Prereqs")
+
+            # User B cannot see or access User A's chat
+            core_auth.set_current_user(
+                core_auth.AuthUser(email="bob@gmail.com", name="Bob", expires_at=9_999_999_999)
+            )
+            self.assertEqual(assistant_routes.list_conversations(db=db), [])
+            with self.assertRaises(HTTPException) as ctx_iso:
+                assistant_routes.get_conversation(conv_id, db=db)
+            self.assertEqual(ctx_iso.exception.status_code, 404)
+
+            # User A deletes their chat cleanly
+            core_auth.set_current_user(
+                core_auth.AuthUser(email="alice@gmail.com", name="Alice", expires_at=9_999_999_999)
+            )
+            deleted = assistant_routes.delete_conversation(conv_id, db=db)
+            self.assertTrue(deleted["deleted"])
+            self.assertEqual(assistant_routes.list_conversations(db=db), [])
+        finally:
+            core_auth.set_current_user(None)
+            db.close()
+            Base.metadata.drop_all(bind=engine)
 
 
 if __name__ == "__main__":

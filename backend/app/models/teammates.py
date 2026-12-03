@@ -425,3 +425,45 @@ class PasswordResetToken(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     user = relationship("UserAccount", back_populates="reset_tokens")
+
+
+class AssistantConversation(Base):
+    """Saved AI Academic Assistant chat thread owned by a logged-in user email."""
+    __tablename__ = "assistant_conversations"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("chat"))
+    user_email = Column(String(150), nullable=False, index=True)
+    title = Column(String(160), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = Column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    messages = relationship(
+        "AssistantMessage",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        order_by="AssistantMessage.created_at.asc()",
+    )
+
+
+class AssistantMessage(Base):
+    """Individual turn inside a saved AI Academic Assistant conversation."""
+    __tablename__ = "assistant_messages"
+
+    id = Column(String(36), primary_key=True, default=lambda: generate_uuid("msg"))
+    conversation_id = Column(
+        String(36),
+        ForeignKey("assistant_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    role = Column(String(20), nullable=False)
+    content = Column(Text, nullable=False)
+    meta = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    conversation = relationship("AssistantConversation", back_populates="messages")

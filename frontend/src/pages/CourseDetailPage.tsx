@@ -78,6 +78,7 @@ export const CourseDetailPage: React.FC = () => {
   const dependents: CourseRef[] = related?.dependent_courses || [];
   const programs: any[] = related?.programs || [];
   const resources: any[] = related?.coursehub_resources || [];
+  const instructors: any[] = related?.coursehub_instructors?.all_instructors || [];
   const sources = [course.description_source, course.credits_source]
     .map(sourceLabel)
     .filter((s, i, a): s is string => !!s && a.indexOf(s) === i);
@@ -122,6 +123,32 @@ export const CourseDetailPage: React.FC = () => {
           <p className="text-slate-500">No course description is published in the prospectus or on giki.edu.pk.</p>
         )}
       </Section>
+
+      {instructors.length > 0 && (
+        <Section title="Instructors" action={<span className="text-slate-500">via CourseHub</span>}>
+          <ul className="list">
+            {instructors.map((inst, idx) => (
+              <li key={`${inst.name}-${inst.program_name || idx}`} className="list-row flex items-baseline justify-between gap-4">
+                <div>
+                  {inst.faculty_id ? (
+                    <Link to={`/faculty/${encodeURIComponent(inst.faculty_id)}`} className="link font-medium">
+                      {inst.faculty_name || inst.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-slate-900">{inst.name}</span>
+                  )}
+                  {inst.designation && (
+                    <span className="ml-2 text-sm text-slate-500">· {inst.designation}</span>
+                  )}
+                </div>
+                <span className="text-xs text-slate-500 shrink-0">
+                  {inst.program_name || inst.faculty || 'CourseHub'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       <Section title="Prerequisites">
         {direct.length === 0 && unresolved.length === 0 ? (

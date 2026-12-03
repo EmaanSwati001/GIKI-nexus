@@ -313,7 +313,9 @@ class AcademicAgent:
             if pname in q_lower or pid in q_lower or any(tok in pname for tok in search_terms if len(tok) >= 4):
                 matched_programs[prog["id"]] = prog
 
-        # 4. Inspect matched courses: prerequisites, unit provenance, CourseHub links, and gaps
+        # 4. Inspect matched courses: prerequisites, unit provenance, CourseHub links/instructors, and gaps
+        course_instructors_map: Dict[str, Dict[str, Any]] = {}
+        wants_teaching = any(kw in q_lower for kw in ("teach", "teaches", "instructor", "who takes"))
         for c in courses_list:
             code = c["code"]
             title = c.get("name") or c.get("title") or "Untitled Course"
@@ -327,6 +329,25 @@ class AcademicAgent:
             ch_links = self.repo.get_coursehub_resources_for_course(code)
             for ch in ch_links:
                 coursehub_matches.setdefault(ch["id"], ch)
+
+            inst_info = self.repo.get_course_instructors(code)
+            if inst_info.get("all_instructors"):
+                course_instructors_map[code] = inst_info
+                if wants_teaching:
+                    names = list(
+                        dict.fromkeys(
+                            f"{i.get('faculty_name') or i['name']}"
+                            + (f" ({i['program_name']})" if i.get("program_name") else "")
+                            for i in inst_info["all_instructors"][:8]
+                        )
+                    )
+                    requested_facts.append(
+                        f"CourseHub instructors for {code} ({title}): {', '.join(names)}."
+                    )
+            elif wants_teaching:
+                missing_or_uncertain.append(
+                    f"No instructors are currently listed for {code} ({title}) on CourseHub or in public GIKI records (NOT present in public GIKI data)."
+                )
 
             desc_note = "syllabus available" if c.get("description") else "no syllabus description in catalog"
             verified_facts.append(
@@ -348,7 +369,7 @@ class AcademicAgent:
                     f"{code} lists prerequisite '{unres}', which does not exist as a standalone course in the active catalog."
                 )
 
-        # 5. Note CourseHub-only courses & explicit teaching-assignment limitation
+        # 5. Note CourseHub-only courses & fallback teaching-assignment limitation
         for ch in list(coursehub_matches.values())[:8]:
             if ch.get("match_status") == "coursehub_only":
                 missing_or_uncertain.append(
@@ -356,10 +377,9 @@ class AcademicAgent:
                     "which is present on CourseHub but not in the 2025 GIKI Prospectus snapshot."
                 )
 
-        if "teach" in q_lower or "instructor" in q_lower or "who takes" in q_lower:
+        if wants_teaching and not courses_list:
             missing_or_uncertain.append(
-                "Course-to-instructor teaching assignments (which faculty member teaches a specific course this semester) "
-                "are NOT present in public GIKI data or GIKI Nexus; they live only in CourseHub's private operational database."
+                "Course-to-instructor teaching assignments are NOT present in public GIKI data for that query."
             )
 
         return {
@@ -369,6 +389,7 @@ class AcademicAgent:
             "programs": list(matched_programs.values())[:5],
             "units": list(matched_units.values())[:5],
             "coursehub_resources": list(coursehub_matches.values())[:8],
+            "course_instructors": course_instructors_map,
             # Direct answers for the codes the student asked about come first
             "verified_facts": list(dict.fromkeys(requested_facts + verified_facts)),
             "missing_or_uncertain": list(dict.fromkeys(missing_or_uncertain)),
@@ -917,6 +938,12 @@ class AcademicAssistantService:
                 "prerequisite_chain": c_info.get("prerequisite_chain", []),
             })
 
+        course_instructors_map = acad_data.get("course_instructors") or {}
+        has_any_instructors = any(
+            bool((course_instructors_map.get(c["code"]) or {}).get("all_instructors"))
+            for c in acad_data.get("courses", [])[:6]
+        )
+
         compact = {
             "question": question,
             "question_type": routing["question_type"],
@@ -927,8 +954,12 @@ class AcademicAssistantService:
                 "not_found_course_codes": not_found_codes,
             },
             "teaching_note": (
-                "Live semester instructor/teaching assignments are not published in GIKI Nexus; "
-                "those are stored privately on CourseHub."
+                (
+                    "CourseHub instructor records are included under courses[].coursehub_instructors; "
+                    "courses with an empty list currently have no assigned instructor listed on CourseHub."
+                    if has_any_instructors
+                    else "No semester instructor assignments are currently listed on CourseHub or GIKI Nexus for the matched course(s)."
+                )
                 if routing.get("wants_teaching_info")
                 else None
             ),
@@ -942,6 +973,18 @@ class AcademicAssistantService:
                     "prerequisites": c.get("prerequisites", []) + c.get("unresolved_prerequisites", []),
                     "description": self._shorten_text(c.get("description"), 260),
                     "offered_in": [o.get("program_id") for o in c.get("offered_in", [])[:4]],
+                    "coursehub_instructors": [
+                        {
+                            "name": inst.get("faculty_name") or inst.get("name"),
+                            "coursehub_name": inst.get("name"),
+                            "faculty_id": inst.get("faculty_id"),
+                            "internal_path": f"/faculty/{inst['faculty_id']}" if inst.get("faculty_id") else None,
+                            "designation": inst.get("designation"),
+                            "program_name": inst.get("program_name"),
+                            "source_kind": inst.get("source_kind"),
+                        }
+                        for inst in (course_instructors_map.get(c["code"]) or {}).get("all_instructors", [])[:8]
+                    ],
                 }
                 for c in acad_data.get("courses", [])[:6]
             ],
@@ -995,8 +1038,8 @@ class AcademicAssistantService:
             "2. NO Audit Noise or Missing-Info Blocks: NEVER output sections titled 'Missing or Uncertain Information' "
             "or 'Verified Information'. NEVER mention database snapshots, 'verified=false', missing fields, "
             "prefix-based mappings, or 'not all profiles are detailed'. Present the information naturally and cleanly.\n"
-            "   - If `intent.wants_teaching_info` is true, state politely in one sentence that live semester teaching "
-            "assignments aren't published in GIKI Nexus (they are managed internally on CourseHub).\n"
+            "   - If `intent.wants_teaching_info` is true, present the instructors listed in `courses[].coursehub_instructors` "
+            "(under a `### Course Instructors (via CourseHub)` heading, linking `[Name](internal_path)` when matched), and state concisely if any requested course currently has no instructor listed on CourseHub.\n"
             "   - If `intent.not_found_course_codes` is non-empty, note concisely that those code(s) weren't found in the GIKI catalog.\n"
             "3. Clean Organization:\n"
             "   - Start with a concise 1-2 sentence direct answer.\n"
@@ -1053,10 +1096,19 @@ class AcademicAssistantService:
 
         # 1. Direct opening summary
         intro_parts: List[str] = []
+        course_inst_map = acad_data.get("course_instructors") or {}
+        courses_with_insts = [
+            c for c in courses if (course_inst_map.get(c["code"]) or {}).get("all_instructors")
+        ]
         if routing.get("wants_teaching_info"):
-            intro_parts.append(
-                "Live semester instructor assignments aren't published in GIKI Nexus (those are managed privately on CourseHub)."
-            )
+            if courses_with_insts:
+                intro_parts.append(
+                    "Here are the course instructor records synced from GIKI CourseHub."
+                )
+            else:
+                intro_parts.append(
+                    "No semester instructor assignments are currently listed on CourseHub or GIKI Nexus for those courses."
+                )
         if not_found_codes:
             intro_parts.append(
                 f"Course code(s) {', '.join(not_found_codes)} were not found in the GIKI Nexus catalog."
@@ -1124,6 +1176,47 @@ class AcademicAssistantService:
                     prereq_lines.append(f"- **[{c_code} — {c_name}](/courses/{c_code})**: No prerequisites listed.")
             if len(prereq_lines) > 1:
                 sections.append("\n".join(prereq_lines))
+
+        # 2b. Course Instructors (via CourseHub) when asked who teaches
+        if routing.get("wants_teaching_info") and courses:
+            inst_lines: List[str] = ["### Course Instructors (via CourseHub)"]
+            for c in courses[:6]:
+                c_code = c["code"]
+                c_title = c.get("name") or c.get("title") or c_code
+                insts = (course_inst_map.get(c_code) or {}).get("all_instructors", [])
+                if insts:
+                    formatted_names: List[str] = []
+                    seen_names = set()
+                    for inst in insts:
+                        disp = inst.get("faculty_name") or inst.get("name")
+                        if not disp:
+                            continue
+                        key_low = disp.lower()
+                        if key_low in seen_names:
+                            continue
+                        seen_names.add(key_low)
+                        label = (
+                            f"**[{disp}](/faculty/{inst['faculty_id']})**"
+                            if inst.get("faculty_id")
+                            else f"**{disp}**"
+                        )
+                        extra: List[str] = []
+                        if inst.get("designation"):
+                            extra.append(inst["designation"])
+                        if inst.get("program_name"):
+                            extra.append(inst["program_name"])
+                        if extra:
+                            label += f" ({', '.join(extra[:2])})"
+                        formatted_names.append(label)
+                    inst_lines.append(
+                        f"- **[{c_code} — {c_title}](/courses/{c_code})**: {', '.join(formatted_names)}"
+                    )
+                else:
+                    inst_lines.append(
+                        f"- **[{c_code} — {c_title}](/courses/{c_code})**: No instructors are currently listed on CourseHub."
+                    )
+            if len(inst_lines) > 1:
+                sections.append("\n".join(inst_lines))
 
         # 3. GIKI Courses
         if courses:
