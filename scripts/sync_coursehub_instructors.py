@@ -148,6 +148,14 @@ def _write_outputs(
         "by_course": dict(sorted(mappings_by_course.items())),
     }
     out_path.write_text(json.dumps(out_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    seed_dir = PROJECT_ROOT / "GIKI_Nexus_dataset" / "out"
+    if seed_dir.exists():
+        (seed_dir / "coursehub_resources.json").write_text(
+            json.dumps(resources_raw, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (seed_dir / "coursehub_course_instructors.json").write_text(
+            json.dumps(out_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     return out_payload
 
 

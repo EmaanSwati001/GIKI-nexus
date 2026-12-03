@@ -611,6 +611,8 @@ def process_coursehub_resources(
             "curriculum": normalize_text(rec.get("curriculum")),
             "coursehub_url": rec.get("coursehub_url") or f"https://www.gikicoursehub.app/course/{ch_id}",
             "match_status": status,
+            "course_instructors": rec.get("course_instructors") or [],
+            "file_instructors": rec.get("file_instructors") or [],
         })
 
     return cleaned, stats

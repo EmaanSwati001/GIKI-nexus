@@ -21,31 +21,33 @@ async function createProfileViaApi(request: APIRequestContext, name: string) {
 async function createProfileViaUi(page: Page, name: string): Promise<string> {
   await page.goto('/profiles/new');
   await page.getByPlaceholder('e.g. Sarah Khan').fill(name);
-  await page.getByPlaceholder('u2023123@giki.edu.pk').fill(`owner.${Date.now()}@giki.edu.pk`);
+  await page.getByPlaceholder('name@example.com or user@giki.edu.pk').fill(`owner.${Date.now()}@giki.edu.pk`);
   await page.getByPlaceholder('Python, PyTorch, React, Embedded C, ROS2, Figma...').fill('Python, ROS2');
   await page.getByRole('button', { name: 'Publish Profile' }).click();
-  const idText = await page.getByText(/^Profile ID:/).textContent();
-  const id = idText?.replace('Profile ID:', '').trim();
+  await expect(page.getByText('Profile Created!')).toBeVisible();
+  const href = await page.getByRole('link', { name: 'View Your Profile' }).getAttribute('href');
+  const id = href?.split('/').pop()?.trim();
   expect(id).toMatch(/^std_/);
   return id!;
 }
 
 test.describe('Teammate Finder', () => {
   test('full flow: profile, project, apply, approve, notifications, remove member', async ({ page, request }) => {
-    // 1. Owner creates a profile in the UI (key is saved in this browser)
+    // 1. Owner creates a profile in the UI (key is silently saved in this browser)
     const ownerId = await createProfileViaUi(page, 'E2E Owner');
 
-    // 2. Owner posts a project; the saved profile key is used automatically
+    // 2. Owner posts a project; the saved profile is selected automatically without key prompts
     await page.goto('/projects/new');
-    await expect(page.locator('input[type=password]')).toHaveCount(0); // no key prompt for a saved profile
-    await page.getByPlaceholder('std_...').fill(ownerId);
+    await expect(page.locator('input[type=password]')).toHaveCount(0);
+    await expect(page.getByLabel('Publishing profile')).toHaveValue(ownerId);
     await page.getByPlaceholder('e.g. Autonomous Campus Delivery Rover').fill('E2E Rover Project');
     await page
       .getByPlaceholder('Describe the problem, technologies used, planned milestones, and what your team aims to achieve...')
       .fill('A project created by the browser test suite.');
     await page.getByRole('button', { name: 'Publish Project' }).click();
-    await expect(page.getByText('Project Published Successfully!')).toBeVisible();
-    const projectId = (await page.getByText(/^Project ID:/).textContent())!.replace('Project ID:', '').trim();
+    await expect(page.getByText('Project Published!')).toBeVisible();
+    const projHref = await page.getByRole('link', { name: 'View Project Workspace' }).getAttribute('href');
+    const projectId = projHref!.split('/').pop()!.trim();
 
     // 3. Another student applies (with their own profile key)
     const applicant = await createProfileViaApi(request, 'E2E Applicant');
@@ -122,8 +124,7 @@ test.describe('Teammate Finder', () => {
         localStorage.setItem('giki_nexus_keys', JSON.stringify({ profiles: [{ id, key, label: 'Legacy Key' }] })),
       [prof.id, prof.ownership_key]
     );
-    await page.goto('/my-space');
-    await page.getByRole('button', { name: /Ownership Keys/ }).click();
-    await expect(page.getByText('Legacy Key').first()).toBeVisible();
+    await page.goto(`/profiles/${prof.id}`);
+    await expect(page.getByRole('button', { name: 'Edit Profile' })).toBeVisible();
   });
 });

@@ -227,6 +227,13 @@ class DataPipeline:
                 "resources": coursehub_resources,
             },
         )
+        # Preserve optional CourseHub course-to-instructor mapping snapshot if present
+        ch_inst_path = self.raw_dir / "coursehub_course_instructors.json"
+        if not ch_inst_path.exists():
+            ch_inst_path = settings.SEED_DATASET_DIR / "coursehub_course_instructors.json"
+        if ch_inst_path.exists():
+            with open(ch_inst_path, "r", encoding="utf-8") as f:
+                self.save_json("coursehub_course_instructors.json", json.load(f))
         self.save_json(
             "needs_review.json",
             {
