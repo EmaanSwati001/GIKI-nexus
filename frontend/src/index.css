@@ -20,6 +20,12 @@
 ::-webkit-scrollbar-thumb { background: #d4d4d0; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #a8a8a2; }
 
+/* SearchInput renders its own clear button; hide the duplicate native WebKit clear icon */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 @layer components {
   /* Typography */
   .page-title { @apply font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900; }

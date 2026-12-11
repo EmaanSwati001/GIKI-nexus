@@ -27,8 +27,33 @@ const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> 
   unit: { bg: '#4f46e5', border: '#4338ca', text: '#ffffff' },
   program: { bg: '#d97706', border: '#b45309', text: '#ffffff' },
   publication: { bg: '#e11d48', border: '#be123c', text: '#ffffff' },
-  coursehubresource: { bg: '#0ea5e9', border: '#0284c7', text: '#ffffff' },
+  coursehub_resource: { bg: '#0ea5e9', border: '#0284c7', text: '#ffffff' },
 };
+
+const NODE_LABELS: Record<string, string> = {
+  course: 'Course',
+  faculty: 'Faculty Member',
+  research_area: 'Research Area',
+  unit: 'Academic Unit',
+  program: 'Degree Program',
+  publication: 'Publication',
+  coursehub_resource: 'CourseHub Resource',
+};
+
+const ENTITY_TYPE_ALIASES: Record<string, string> = {
+  academicunit: 'unit',
+  facultymember: 'faculty',
+  researcharea: 'research_area',
+  coursehubresource: 'coursehub_resource',
+  coursehubinstructorlink: 'coursehub_link',
+};
+
+function getCanonicalNodeKind(node: GraphNode): string {
+  const prefix = node.id.includes(':') ? node.id.split(':')[0].toLowerCase() : '';
+  if (prefix && NODE_COLORS[prefix]) return prefix;
+  const raw = (node.entity_type || node.type || 'entity').toLowerCase();
+  return ENTITY_TYPE_ALIASES[raw] || raw;
+}
 
 export const KnowledgeGraphPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -194,7 +219,7 @@ export const KnowledgeGraphPage: React.FC = () => {
       const nx = node.x || 0;
       const ny = node.y || 0;
       const isSelected = selectedNode?.id === node.id;
-      const rawType = (node.entity_type || node.type || 'unknown').toLowerCase();
+      const rawType = getCanonicalNodeKind(node);
       const colors = NODE_COLORS[rawType] || { bg: '#64748b', border: '#475569', text: '#fff' };
       const radius = isSelected ? 24 : 18;
 
@@ -321,6 +346,7 @@ export const KnowledgeGraphPage: React.FC = () => {
               <option value="research_area">Research Area</option>
               <option value="unit">Academic Unit</option>
               <option value="program">Degree Program</option>
+              <option value="coursehub_resource">CourseHub Resource</option>
             </select>
           </div>
 
@@ -413,7 +439,7 @@ export const KnowledgeGraphPage: React.FC = () => {
             {Object.entries(NODE_COLORS).map(([type, c]) => (
               <div key={type} className="flex items-center gap-2 text-sm text-slate-600">
                 <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: c.bg }} />
-                <span className="capitalize">{type.replace('_', ' ')}</span>
+                <span>{NODE_LABELS[type] || type.replace(/_/g, ' ')}</span>
               </div>
             ))}
           </div>
@@ -483,8 +509,9 @@ export const KnowledgeGraphPage: React.FC = () => {
 
           {/* Node Inspector Drawer / Box */}
           {selectedNode && (() => {
-            const nodeKind = (selectedNode.entity_type || selectedNode.type || 'entity').toLowerCase();
-            const rawId = selectedNode.id.includes(':') ? selectedNode.id.split(':')[1] : selectedNode.id;
+            const nodeKind = getCanonicalNodeKind(selectedNode);
+            const colonIdx = selectedNode.id.indexOf(':');
+            const rawId = colonIdx >= 0 ? selectedNode.id.slice(colonIdx + 1) : selectedNode.id;
 
             return (
               <div className="card p-4 bg-slate-50 border-slate-200">
@@ -492,7 +519,7 @@ export const KnowledgeGraphPage: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <Badge variant="default" size="sm">
-                        {nodeKind}
+                        {NODE_LABELS[nodeKind] || nodeKind}
                       </Badge>
                       <span className="font-mono text-sm font-semibold text-slate-700">
                         ID: {selectedNode.id}

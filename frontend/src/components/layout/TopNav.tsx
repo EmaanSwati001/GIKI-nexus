@@ -39,20 +39,20 @@ export const TopNav: React.FC<{ onSearch: () => void }> = ({ onSearch }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-6">
-        <Link to="/" className="flex items-center gap-2 shrink-0" aria-label="GIKI Nexus home">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3 xl:gap-4">
+        <Link to="/" className="flex items-center gap-2 shrink-0 whitespace-nowrap" aria-label="GIKI Nexus home">
           <span className="w-7 h-7 rounded bg-accent-700 text-white grid place-items-center font-display font-semibold text-sm">N</span>
           <span className="font-display font-semibold text-slate-900 text-[17px]">GIKI Nexus</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0" aria-label="Main">
           {NAV.map((item) => {
             const active = isActive(item, pathname);
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`px-2.5 py-1.5 text-sm rounded-md transition-colors ${
+                className={`px-1.5 xl:px-2.5 py-1.5 text-[13px] xl:text-sm rounded-md whitespace-nowrap transition-colors ${
                   active ? 'text-slate-900 font-medium bg-slate-900/5' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -62,15 +62,15 @@ export const TopNav: React.FC<{ onSearch: () => void }> = ({ onSearch }) => {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={onSearch}
-            className="hidden sm:flex items-center gap-2 w-56 px-3 py-1.5 text-sm text-slate-500 bg-white border border-slate-300 rounded-md hover:border-slate-400"
+            className="hidden sm:flex items-center gap-2 lg:w-auto xl:w-44 w-44 px-2.5 xl:px-3 py-1.5 text-sm text-slate-500 bg-white border border-slate-300 rounded-md hover:border-slate-400 whitespace-nowrap"
             aria-label="Search"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4 shrink-0" />
             <span className="flex-1 text-left">Search</span>
-            <kbd className="text-[11px] text-slate-400">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+            <kbd className="lg:hidden xl:inline text-[11px] text-slate-400 whitespace-nowrap">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
           <button onClick={onSearch} className="sm:hidden btn-ghost px-2" aria-label="Search">
             <Search className="w-5 h-5" />
