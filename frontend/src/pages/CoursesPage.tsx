@@ -50,7 +50,7 @@ export const CoursesPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        back={unit ? { to: `/units?unit=${encodeURIComponent(unit)}`, label: 'Departments' } : undefined}
+        back={unit ? { to: `/units?unit=${encodeURIComponent(unit)}`, label: 'Departments' } : { to: '/', label: 'Home' }}
         title={unit ? `${short(unit)} Courses` : 'Courses'}
         description="Every course in the GIKI catalog, from the 2025 prospectus, department pages and CourseHub."
       />
@@ -93,17 +93,25 @@ export const CoursesPage: React.FC = () => {
             {list.items.map((c) => (
               <li key={c.code}>
                 <Link to={`/courses/${encodeURIComponent(c.code)}`} className="list-row flex items-baseline gap-4">
-                  <span className="code w-20 shrink-0">{c.code}</span>
+                  <span className="inline-flex items-center justify-center font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-accent-50 text-accent-800 border border-accent-200 w-24 shrink-0">
+                    {c.code}
+                  </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-slate-900 font-medium">{c.name || c.title}</span>
+                    <span className="block text-navy-900 font-medium">{c.name || c.title}</span>
                     {c.description && (
-                      <span className="block text-sm text-slate-500 truncate">{c.description}</span>
+                      <span className="block text-sm text-slate-500 truncate mt-0.5">{c.description}</span>
                     )}
                   </span>
-                  <span className="hidden sm:flex items-baseline gap-4 shrink-0 text-sm text-slate-500">
-                    {c.level === 'graduate' && <span>Graduate</span>}
-                    <span className="w-14 text-right">{c.credits || (c.credit_hours != null ? `${c.credit_hours} cr` : '—')}</span>
-                    <span className="w-12 text-right">{short(c.unit)}</span>
+                  <span className="hidden sm:flex items-center gap-2 shrink-0 text-xs">
+                    {c.level === 'graduate' && (
+                      <span className="badge bg-gold-50 text-gold-800 border border-gold-200">Graduate</span>
+                    )}
+                    <span className="badge bg-slate-100 text-slate-700 font-mono">
+                      {c.credits || (c.credit_hours != null ? `${c.credit_hours} cr` : '—')}
+                    </span>
+                    <span className="badge bg-accent-50 text-accent-800 border border-accent-100">
+                      {short(c.unit)}
+                    </span>
                   </span>
                 </Link>
               </li>

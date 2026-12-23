@@ -60,7 +60,7 @@ export const SearchResultsPage: React.FC = () => {
 
   return (
     <div>
-      <PageHeader title={q ? `Results for “${q}”` : 'Search'} />
+      <PageHeader back={{ to: '/', label: 'Home' }} title={q ? `Results for “${q}”` : 'Search'} />
       <div className="mb-8 flex gap-2 max-w-2xl">
         <SearchInput value={query} onChange={setQuery} onSubmit={submit} placeholder="Search courses, faculty, research…" autoFocus={!q} />
         <button onClick={submit} className="btn-primary">

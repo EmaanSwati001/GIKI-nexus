@@ -135,7 +135,19 @@ export const FacultyDetailPage: React.FC = () => {
                   ))
                 : null,
             },
-            { label: 'GIKI Email', value: email ? <a href={`mailto:${email}`} className="link font-medium">{email}</a> : null },
+            {
+              label: 'Reach Out (GIKI Email)',
+              value: email ? (
+                <a
+                  href={`mailto:${email}`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-accent-50 hover:bg-accent-100 text-accent-800 border border-accent-200 font-medium transition-colors"
+                  title={`Open Outlook / email app to reach ${person.name}`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  {email}
+                </a>
+              ) : null,
+            },
             { label: 'Office', value: person.office },
             { label: 'Phone', value: person.phone_or_ext },
           ]}

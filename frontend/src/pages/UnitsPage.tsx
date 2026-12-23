@@ -46,6 +46,7 @@ export const UnitsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
+        back={{ to: '/', label: 'Home' }}
         title="Departments"
         description="GIKI's faculties and departments, with their programs, courses and people."
       />
@@ -62,42 +63,70 @@ export const UnitsPage: React.FC = () => {
               <article
                 key={u.id}
                 id={`unit-${u.id}`}
-                className={`panel scroll-mt-20 ${u.parent ? 'border-l-4 border-l-accent-200' : ''} ${focus === u.id ? 'ring-2 ring-accent-500' : ''}`}
+                className={`panel scroll-mt-20 border-t-4 transition-all hover:shadow-card-hover ${
+                  u.parent ? 'border-t-gold-400' : 'border-t-accent-600'
+                } ${focus === u.id ? 'ring-2 ring-accent-500' : ''}`}
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 className="section-title">{u.name}</h2>
-                  <span className="text-sm text-slate-500">
-                    {u.short}
-                    {u.faculty_count ? ` · ${u.faculty_count} faculty` : ''}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <h2 className="section-title text-navy-900">{u.name}</h2>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className={`badge ${u.parent ? 'bg-gold-50 text-gold-800 border border-gold-200' : 'bg-accent-50 text-accent-800 border border-accent-200'}`}>
+                      {u.short}
+                    </span>
+                    {u.faculty_count ? (
+                      <span className="badge bg-slate-100 text-slate-700">
+                        {u.faculty_count} faculty
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
                 {parentUnit && (
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-1 text-xs font-medium text-gold-700">
                     Department under {parentUnit.short || parentUnit.name}
                   </p>
                 )}
-                {head && <p className="mt-1 text-sm text-slate-600">{head}</p>}
-                {u.description && <p className="mt-3 text-slate-700 line-clamp-3">{u.description}</p>}
+                {head && <p className="mt-1 text-sm font-medium text-slate-600">{head}</p>}
+                {u.description && <p className="mt-3 text-slate-700 leading-relaxed line-clamp-3">{u.description}</p>}
 
                 {unitPrograms.length > 0 && (
-                  <p className="mt-3 text-sm text-slate-600">
-                    <span className="text-slate-500">Programs: </span>
-                    {unitPrograms.map((p, i) => (
-                      <React.Fragment key={p.id}>
-                        {i > 0 && ', '}
-                        <Link to={`/programs/${encodeURIComponent(p.id)}`} className="link">
+                  <div className="mt-4">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1.5">
+                      Programs
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {unitPrograms.map((p) => (
+                        <Link
+                          key={p.id}
+                          to={`/programs/${encodeURIComponent(p.id)}`}
+                          className="tag hover:bg-accent-100 hover:border-accent-200 transition-colors"
+                        >
                           {p.name}
                         </Link>
-                      </React.Fragment>
-                    ))}
-                  </p>
+                      ))}
+                    </div>
+                  </div>
                 )}
 
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  <Link to={`/courses?unit=${encodeURIComponent(u.id)}`} className="link">Courses</Link>
-                  <Link to={`/faculty?unit=${encodeURIComponent(u.id)}`} className="link">Faculty</Link>
+                <div className="mt-5 pt-3 border-t border-slate-100 flex flex-wrap gap-2 text-sm">
+                  <Link
+                    to={`/courses?unit=${encodeURIComponent(u.id)}`}
+                    className="btn-secondary text-xs py-1.5 px-3"
+                  >
+                    Browse Courses
+                  </Link>
+                  <Link
+                    to={`/faculty?unit=${encodeURIComponent(u.id)}`}
+                    className="btn-secondary text-xs py-1.5 px-3"
+                  >
+                    View Faculty
+                  </Link>
                   {u.website && (
-                    <a href={u.website} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
+                    <a
+                      href={u.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost text-xs py-1.5 px-3 inline-flex items-center gap-1 ml-auto"
+                    >
                       giki.edu.pk <ExternalLink className="w-3 h-3" />
                     </a>
                   )}

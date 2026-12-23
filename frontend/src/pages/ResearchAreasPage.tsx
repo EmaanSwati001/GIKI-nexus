@@ -34,6 +34,7 @@ export const ResearchAreasPage: React.FC = () => {
   return (
     <div>
       <PageHeader
+        back={{ to: '/', label: 'Home' }}
         title="Research"
         description="Research topics drawn from faculty profiles, with the people working on each."
         actions={
@@ -62,25 +63,40 @@ export const ResearchAreasPage: React.FC = () => {
         <EmptyState title="No topics match" description="Try a broader term." />
       ) : (
         <>
-          <ul className="list">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {list.items.map((a) => {
               const unitIds: string[] = (a as any).units || a.unit_ids || [];
               const count = a.faculty_count || 0;
               return (
-                <li key={a.id}>
-                  <Link to={`/faculty?research_area=${encodeURIComponent(a.id)}`} className="list-row flex items-baseline gap-4">
-                    <span className="flex-1 min-w-0 font-medium text-slate-900">{a.label || a.name}</span>
-                    <span className="hidden sm:block text-sm text-slate-500 truncate max-w-[14rem]">
-                      {unitIds.map((u) => short(u)).join(', ')}
+                <Link
+                  key={a.id}
+                  to={`/faculty?research_area=${encodeURIComponent(a.id)}`}
+                  className="card-hover p-4 border-t-4 border-t-accent-600 flex flex-col justify-between gap-3 group"
+                >
+                  <div>
+                    <h3 className="font-medium text-navy-900 group-hover:text-accent-700 transition-colors leading-snug">
+                      {a.label || a.name}
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div className="flex flex-wrap gap-1 min-w-0">
+                      {unitIds.slice(0, 3).map((u) => (
+                        <span key={u} className="badge bg-accent-50 text-accent-800 border border-accent-100">
+                          {short(u)}
+                        </span>
+                      ))}
+                      {unitIds.length > 3 && (
+                        <span className="badge bg-slate-100 text-slate-600">+{unitIds.length - 3}</span>
+                      )}
+                    </div>
+                    <span className="badge bg-gold-50 text-gold-800 border border-gold-200 shrink-0">
+                      {count} {count === 1 ? 'faculty' : 'faculty'}
                     </span>
-                    <span className="text-sm text-slate-500 w-24 text-right shrink-0">
-                      {count} {count === 1 ? 'person' : 'people'}
-                    </span>
-                  </Link>
-                </li>
+                  </div>
+                </Link>
               );
             })}
-          </ul>
+          </div>
           <ShowMore shown={list.items.length} total={list.total} onMore={list.more} loading={list.loadingMore} />
         </>
       )}

@@ -38,6 +38,7 @@ export const ProgramsPage: React.FC = () => {
   return (
     <div>
       <PageHeader
+        back={{ to: '/', label: 'Home' }}
         title="Programs"
         description="Undergraduate and graduate degrees offered by GIKI's faculties and departments."
       />
@@ -62,28 +63,46 @@ export const ProgramsPage: React.FC = () => {
           if (!group.length) return null;
           return (
             <Section key={level} title={title}>
-              <ul className="list">
+              <div className="grid md:grid-cols-2 gap-3.5">
                 {group.map((p) => {
                   const unitId = p.unit_id || (p as any).unit;
+                  const topBorder =
+                    level === 'BS' ? 'border-t-accent-600' : level === 'MS' ? 'border-t-gold-500' : 'border-t-navy-700';
                   return (
-                    <li key={p.id}>
-                      <Link to={`/programs/${encodeURIComponent(p.id)}`} className="list-row flex items-baseline gap-4">
-                        <span className="flex-1 min-w-0">
-                          <span className="block font-medium text-slate-900">{p.name}</span>
-                          <span className="block text-sm text-slate-500 truncate" title={name(unitId)}>
-                            {name(unitId)}
-                          </span>
+                    <Link
+                      key={p.id}
+                      to={`/programs/${encodeURIComponent(p.id)}`}
+                      className={`card-hover p-4 border-t-4 ${topBorder} flex flex-col justify-between gap-3 group`}
+                    >
+                      <div>
+                        <span className="block font-semibold text-navy-900 group-hover:text-accent-700 transition-colors leading-snug">
+                          {p.name}
                         </span>
-                        <span className="hidden sm:block text-sm text-slate-500 shrink-0 text-right">
-                          {level === 'BS' && p.course_count ? `${p.course_count} courses in roadmap` : ''}
-                          {level !== 'BS' && p.specializations?.length ? `${p.specializations.length} specializations` : ''}
+                        <span className="block text-xs text-slate-500 mt-1 truncate" title={name(unitId)}>
+                          {name(unitId)}
                         </span>
-                        <span className="text-sm text-slate-500 w-12 text-right shrink-0">{short(unitId)}</span>
-                      </Link>
-                    </li>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <span className="badge bg-accent-50 text-accent-800 border border-accent-100">
+                          {short(unitId)}
+                        </span>
+                        <span className="text-xs font-medium text-slate-600">
+                          {level === 'BS' && p.course_count ? (
+                            <span className="badge bg-gold-50 text-gold-800 border border-gold-200">
+                              {p.course_count} courses
+                            </span>
+                          ) : null}
+                          {level !== 'BS' && p.specializations?.length ? (
+                            <span className="badge bg-slate-100 text-slate-700">
+                              {p.specializations.length} specializations
+                            </span>
+                          ) : null}
+                        </span>
+                      </div>
+                    </Link>
                   );
                 })}
-              </ul>
+              </div>
             </Section>
           );
         })

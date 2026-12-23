@@ -63,7 +63,7 @@ export const KnowledgeGraphPage: React.FC = () => {
   const [stats, setStats] = useState<GraphStats | null>(null);
   const [entityType, setEntityType] = useState(initialType);
   const [entityId, setEntityId] = useState(initialId);
-  const [depth, setDepth] = useState<number>(1);
+  const [depth] = useState<number>(1);
   const [graphData, setGraphData] = useState<GraphData | null>(null);
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const [loading, setLoading] = useState(false);
@@ -428,36 +428,6 @@ export const KnowledgeGraphPage: React.FC = () => {
                 className="btn-primary text-sm py-1.5 px-3 flex-shrink-0"
               >
                 Go
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="eyebrow block mb-1">
-              Traversal Depth
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setDepth(1)}
-                className={`py-1 text-sm font-semibold rounded-lg border transition-all ${
-                  depth === 1
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                1 Hop (Direct)
-              </button>
-              <button
-                type="button"
-                onClick={() => setDepth(2)}
-                className={`py-1 text-sm font-semibold rounded-lg border transition-all ${
-                  depth === 2
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                2 Hops (Network)
               </button>
             </div>
           </div>

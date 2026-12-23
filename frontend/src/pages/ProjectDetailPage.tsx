@@ -853,15 +853,18 @@ export const ProjectDetailPage: React.FC = () => {
 
                       {/* Submitted or revealed Email (Outlook/Mail) & WhatsApp contact */}
                       {(interest.shared_contact_email || interest.contact_email || interest.shared_contact_phone || interest.contact_phone) && (
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            Reach out:
+                          </span>
                           {(interest.shared_contact_email || interest.contact_email) && (
                             <a
                               href={`mailto:${interest.shared_contact_email || interest.contact_email}?subject=${encodeURIComponent(`GIKI Nexus Collaboration: ${project.title}`)}`}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200 transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent-50 hover:bg-accent-100 text-accent-800 text-xs font-semibold border border-accent-300 shadow-sm transition-colors"
                               title="Open in Outlook / default email app"
                             >
                               <Mail className="w-3.5 h-3.5" />
-                              <span>{interest.shared_contact_email || interest.contact_email}</span>
+                              <span>Email: {interest.shared_contact_email || interest.contact_email}</span>
                             </a>
                           )}
                           {(interest.shared_contact_phone || interest.contact_phone) && (() => {
@@ -875,8 +878,8 @@ export const ProjectDetailPage: React.FC = () => {
                                 href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hi! Reaching out regarding "${project.title}" on GIKI Nexus.`)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-green-50 hover:bg-green-100 text-green-800 text-xs font-medium border border-green-200 transition-colors"
-                                title="Chat on WhatsApp"
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+                                title="Chat directly on WhatsApp"
                               >
                                 <span>WhatsApp: {rawPhone}</span>
                               </a>

@@ -83,7 +83,7 @@ export const FacultyPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        back={unit ? { to: `/units?unit=${encodeURIComponent(unit)}`, label: 'Departments' } : undefined}
+        back={unit ? { to: `/units?unit=${encodeURIComponent(unit)}`, label: 'Departments' } : { to: '/', label: 'Home' }}
         title={unit ? `${short(unit)} Faculty` : 'Faculty'}
         description="Faculty listed on giki.edu.pk, with their research interests and publications."
       />
@@ -117,31 +117,51 @@ export const FacultyPage: React.FC = () => {
         <EmptyState title="No one matches" description="Try a different name or topic." />
       ) : (
         <>
-          <ul className="list">
+          <div className="grid md:grid-cols-2 gap-3.5">
             {list.items.map((f) => {
               const pubs = f.publication_count_on_profile ?? f.publications_count;
               return (
-                <li key={f.id}>
-                  <Link to={`/faculty/${encodeURIComponent(f.id)}`} className="list-row flex items-center gap-4">
-                    <Avatar name={f.name} src={f.photo_url} />
-                    <span className="flex-1 min-w-0">
-                      <span className="block font-medium text-slate-900">{f.name}</span>
-                      <span className="block text-sm text-slate-500 truncate">
-                        {[f.designation, (f.units || []).map((u) => short(u)).join(', ')].filter(Boolean).join(' · ')}
+                <Link
+                  key={f.id}
+                  to={`/faculty/${encodeURIComponent(f.id)}`}
+                  className="card-hover p-4 border-t-4 border-t-accent-600 flex items-start gap-4 group"
+                >
+                  <Avatar name={f.name} src={f.photo_url} size={48} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-semibold text-navy-900 group-hover:text-accent-700 transition-colors leading-snug">
+                        {f.name}
                       </span>
-                      {f.research_interests?.length > 0 && (
-                        <span className="block text-sm text-slate-600 truncate">{f.research_interests.slice(0, 4).join(' · ')}</span>
-                      )}
-                    </span>
-                    <span className="hidden sm:block text-right text-sm text-slate-500 shrink-0 w-28">
-                      {pubs ? `${pubs} publications` : ''}
-                      {!f.verified && <span className="block text-amber-700">Profile incomplete</span>}
-                    </span>
-                  </Link>
-                </li>
+                      {pubs ? (
+                        <span className="badge bg-gold-50 text-gold-800 border border-gold-200 shrink-0">
+                          {pubs} pubs
+                        </span>
+                      ) : null}
+                    </div>
+                    {f.designation && (
+                      <p className="text-xs font-medium text-slate-600 mt-0.5 truncate">{f.designation}</p>
+                    )}
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {(f.units || []).map((u) => (
+                        <span key={u} className="badge bg-accent-50 text-accent-800 border border-accent-100">
+                          {short(u)}
+                        </span>
+                      ))}
+                    </div>
+                    {f.research_interests?.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {f.research_interests.slice(0, 3).map((ri) => (
+                          <span key={ri} className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] truncate max-w-[14rem]">
+                            {ri}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Link>
               );
             })}
-          </ul>
+          </div>
           <ShowMore shown={list.items.length} total={list.total} onMore={list.more} loading={list.loadingMore} />
         </>
       )}

@@ -36,7 +36,10 @@ export const GikiSignIn: React.FC = () => {
 
   if (!user) {
     return (
-      <Link to="/login" className="btn-primary px-3.5 py-1.5 text-xs sm:text-sm">
+      <Link
+        to="/login"
+        className="inline-flex items-center justify-center gap-1.5 rounded-md bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold px-3.5 py-1.5 text-xs sm:text-sm transition-colors shadow-sm"
+      >
         <LogIn className="w-4 h-4" />
         Login
       </Link>
@@ -55,21 +58,21 @@ export const GikiSignIn: React.FC = () => {
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
-        className="inline-flex items-center gap-2 px-2 py-1 rounded-md hover:bg-slate-900/5 transition-colors text-sm"
+        className="inline-flex items-center gap-2 px-2 py-1 rounded-md hover:bg-white/10 transition-colors text-sm"
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         title={user.email}
       >
         <span
-          className="w-7 h-7 rounded-full bg-accent-100 text-accent-800 grid place-items-center text-xs font-semibold"
+          className="w-7 h-7 rounded-full bg-gold-500/90 text-navy-950 grid place-items-center text-xs font-bold"
           aria-hidden
         >
           {initials || 'U'}
         </span>
-        <span className="hidden xl:inline text-slate-700 font-medium max-w-[10rem] truncate">
+        <span className="hidden xl:inline text-white font-medium max-w-[10rem] truncate">
           {user.name}
         </span>
-        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+        <ChevronDown className="w-3.5 h-3.5 text-slate-300" />
       </button>
 
       {menuOpen && (

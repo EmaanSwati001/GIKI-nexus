@@ -179,27 +179,40 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-14 sm:space-y-16">
       {/* HERO */}
-      <section className="relative pt-2 sm:pt-4">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <section className="relative rounded-3xl bg-gradient-to-br from-navy-950 via-[#0f1f3d] to-[#112a46] text-white p-6 sm:p-10 lg:p-12 overflow-hidden shadow-xl border border-navy-800/80">
+        {/* Ambient decorative glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 -left-24 w-96 h-96 rounded-full bg-accent-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 right-0 w-96 h-96 rounded-full bg-teal-400/15 blur-3xl"
+        />
+
+        <div className="relative grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left: Narrative & Search */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-700 mb-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-xs font-medium text-accent-100 mb-6">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  health?.status === 'healthy' ? 'bg-teal-500' : 'bg-accent-500'
+                  health?.status === 'healthy' ? 'bg-teal-400 animate-pulse' : 'bg-accent-300'
                 }`}
               />
               <span>Ghulam Ishaq Khan Institute · Academic &amp; Research Hub</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.08]">
-              Courses, research, and project teammates at GIKI — unified.
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-tight text-white leading-[1.08]">
+              Courses, research, and project teammates at GIKI —{' '}
+              <span className="bg-gradient-to-r from-gold-300 via-amber-200 to-gold-400 bg-clip-text text-transparent">
+                unified.
+              </span>
             </h1>
 
-            <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-              GIKI Nexus brings together GIKI’s academic catalog, prerequisite chains, faculty
-              publications, and knowledge graph in one place—paired with an explainable Teammate
-              Finder and a dataset-grounded AI Assistant.
+            <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+              Explore GIKI’s entire course catalog, prerequisite chains, faculty publications, and
+              interactive knowledge graph—paired with an FYP Teammate Finder and a grounded AI
+              Academic Assistant.
             </p>
 
             {/* Unified Search */}
@@ -209,25 +222,28 @@ export const HomePage: React.FC = () => {
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Try “CS222”, “robotics”, or a professor’s name"
+                  placeholder="Try “AI331”, “robotics”, or a professor’s name"
                   aria-label="Search GIKI Nexus"
-                  className="input-field pl-11 py-3 text-base shadow-card"
+                  className="w-full rounded-xl bg-white text-slate-900 placeholder:text-slate-400 pl-11 pr-4 py-3 text-base shadow-lg border-0 focus:outline-none focus:ring-2 focus:ring-teal-400"
                 />
               </div>
-              <button type="submit" className="btn-primary px-6 py-3 text-sm sm:text-base shrink-0">
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-semibold px-6 py-3 text-sm sm:text-base shrink-0 shadow-lg transition-colors"
+              >
                 Search
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
 
             {/* Quick search suggestions */}
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 text-xs text-slate-300">
               <span>Quick try:</span>
               {QUICK_SEARCHES.map((term) => (
                 <Link
                   key={term}
                   to={`/search?q=${encodeURIComponent(term)}`}
-                  className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:border-accent-300 hover:text-accent-800 transition-colors"
+                  className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-slate-100 hover:bg-white/20 transition-colors"
                 >
                   {term}
                 </Link>
@@ -236,25 +252,47 @@ export const HomePage: React.FC = () => {
 
             {/* Primary CTAs */}
             <div className="mt-7 flex flex-wrap gap-2.5">
-              <Link to="/courses" className="btn-primary px-4 py-2.5 text-sm">
+              <Link
+                to="/courses"
+                className="inline-flex items-center gap-2 rounded-xl bg-white text-navy-950 hover:bg-slate-100 font-semibold px-4 py-2.5 text-sm shadow transition-colors"
+              >
                 <Compass className="w-4 h-4" />
                 Explore Courses
               </Link>
-              <Link to="/projects" className="btn-secondary px-4 py-2.5 text-sm">
+              <Link
+                to="/graph"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-4 py-2.5 text-sm transition-colors"
+              >
+                <Share2 className="w-4 h-4 text-teal-300" />
+                Knowledge Graph
+              </Link>
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-4 py-2.5 text-sm transition-colors"
+              >
                 <Users className="w-4 h-4" />
                 Teammate Finder
               </Link>
-              <Link to="/assistant" className="btn-secondary px-4 py-2.5 text-sm">
-                <Sparkles className="w-4 h-4 text-accent-700" />
-                Ask AI Assistant
+              <Link
+                to="/assistant"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-4 py-2.5 text-sm transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                AI Assistant
               </Link>
               {!user ? (
-                <Link to="/login" className="btn-secondary px-4 py-2.5 text-sm border-accent-300 text-accent-800 hover:bg-accent-50">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-4 py-2.5 text-sm transition-colors"
+                >
                   <LogIn className="w-4 h-4" />
                   Login
                 </Link>
               ) : (
-                <Link to="/my-space" className="btn-secondary px-4 py-2.5 text-sm border-teal-300 text-teal-800 hover:bg-teal-50">
+                <Link
+                  to="/my-space"
+                  className="inline-flex items-center gap-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-400/40 font-medium px-4 py-2.5 text-sm transition-colors"
+                >
                   <CheckCircle2 className="w-4 h-4" />
                   {user.name}
                 </Link>
@@ -264,15 +302,11 @@ export const HomePage: React.FC = () => {
 
           {/* Right: Institutional Index Snapshot Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl bg-navy-950 text-white border border-navy-800 p-6 sm:p-7 relative overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-accent-500/20 blur-2xl"
-              />
+            <div className="rounded-2xl bg-white/5 backdrop-blur-md text-white border border-white/15 p-6 sm:p-7 relative overflow-hidden shadow-2xl">
               <div className="relative">
-                <div className="flex items-center justify-between gap-2 pb-4 border-b border-navy-800">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
                   <div>
-                    <p className="text-[11px] font-mono uppercase tracking-widest text-accent-200">
+                    <p className="text-[11px] font-mono uppercase tracking-widest text-teal-300">
                       Nexus Live Index
                     </p>
                     <h2 className="font-display text-lg font-semibold text-white mt-0.5">
@@ -284,7 +318,7 @@ export const HomePage: React.FC = () => {
                     className="inline-flex items-center gap-1 text-xs font-medium text-teal-300 hover:text-teal-200"
                   >
                     <Share2 className="w-3.5 h-3.5" />
-                    Graph
+                    Open Graph
                   </Link>
                 </div>
 
@@ -293,7 +327,7 @@ export const HomePage: React.FC = () => {
                     <Link
                       key={m.label}
                       to={m.to}
-                      className="group rounded-xl bg-navy-900/80 border border-navy-800 hover:border-accent-400/60 p-3.5 transition-colors"
+                      className="group rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-400/50 p-3.5 transition-all"
                     >
                       <span className="block font-display text-2xl font-semibold text-white tracking-tight">
                         {m.value !== undefined ? m.value.toLocaleString() : '—'}
@@ -306,7 +340,7 @@ export const HomePage: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-navy-800 flex items-center justify-between gap-3 text-xs">
+                <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-xs">
                   <div className="text-slate-300 flex items-center gap-2">
                     <GitBranch className="w-4 h-4 text-teal-400 shrink-0" />
                     <span>
@@ -319,7 +353,7 @@ export const HomePage: React.FC = () => {
                   </div>
                   <Link
                     to="/graph"
-                    className="text-accent-200 hover:text-white font-medium inline-flex items-center gap-1 shrink-0"
+                    className="text-teal-300 hover:text-white font-medium inline-flex items-center gap-1 shrink-0"
                   >
                     Inspect <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

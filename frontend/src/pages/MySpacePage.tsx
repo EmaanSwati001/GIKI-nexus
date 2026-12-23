@@ -52,6 +52,7 @@ export const MySpacePage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <PageHeader
+        back={{ to: '/', label: 'Home' }}
         title="My Space"
         description="Your notifications, saved items, and recently viewed pages."
       />

@@ -36,27 +36,27 @@ input[type="search"]::-webkit-search-cancel-button {
 
   /* Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent-700 rounded-md hover:bg-accent-800 active:bg-accent-900 transition-colors disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent-700 rounded-lg hover:bg-accent-800 active:bg-accent-900 shadow-sm transition-all disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-md hover:bg-slate-50 transition-colors disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-accent-50 hover:border-accent-200 hover:text-accent-800 shadow-sm transition-all disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 rounded-md hover:bg-slate-900/5 hover:text-slate-900 transition-colors;
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm font-medium text-slate-600 rounded-lg hover:bg-accent-50 hover:text-accent-800 transition-colors;
   }
 
-  /* Surfaces: flat, hairline borders, no shadows */
-  .card { @apply bg-white border border-slate-200 rounded-lg; }
-  .card-hover { @apply card hover:border-slate-300 transition-colors; }
-  .panel { @apply bg-white border border-slate-200 rounded-lg p-5; }
+  /* Surfaces: crisp light cards with gentle depth & subtle hover lift */
+  .card { @apply bg-white border border-slate-200/90 rounded-xl shadow-card; }
+  .card-hover { @apply card hover:border-accent-300 hover:shadow-card-hover transition-all; }
+  .panel { @apply bg-white border border-slate-200/90 rounded-xl p-5 sm:p-6 shadow-card; }
 
-  /* Lists: rows separated by hairlines */
-  .list { @apply bg-white border border-slate-200 rounded-lg divide-y divide-slate-200 overflow-hidden; }
-  .list-row { @apply block px-4 py-3 hover:bg-slate-50 transition-colors; }
+  /* Lists: rows separated by crisp hairlines inside an elevated surface */
+  .list { @apply bg-white border border-slate-200/90 rounded-xl divide-y divide-slate-100 overflow-hidden shadow-card; }
+  .list-row { @apply block px-4 py-3.5 hover:bg-accent-50/50 transition-colors; }
 
   /* Small labels */
-  .badge { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium; }
-  .tag { @apply inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs; }
+  .badge { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium; }
+  .tag { @apply inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-50 text-accent-800 border border-accent-100 text-xs font-medium; }
 
   /* Forms */
   .input-field {
