@@ -84,6 +84,7 @@ export const CourseDetailPage: React.FC = () => {
   const programs: any[] = related?.programs || [];
   const resources: any[] = related?.coursehub_resources || [];
   const instructors: any[] = related?.coursehub_instructors?.all_instructors || [];
+  const relatedFaculty: any[] = related?.related_faculty || [];
   const sources = [course.description_source, course.credits_source]
     .map(sourceLabel)
     .filter((s, i, a): s is string => !!s && a.indexOf(s) === i);
@@ -148,6 +149,36 @@ export const CourseDetailPage: React.FC = () => {
                 </div>
                 <span className="text-xs text-slate-500 shrink-0">
                   {inst.program_name || inst.faculty || 'CourseHub'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {relatedFaculty.length > 0 && (
+        <Section
+          title={instructors.length > 0 ? 'Related Faculty' : 'Faculty & Subject Experts'}
+          action={<span className="text-slate-500">by research area</span>}
+        >
+          <ul className="list">
+            {relatedFaculty.map((f) => (
+              <li key={f.id} className="list-row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <div className="min-w-0">
+                  <Link to={`/faculty/${encodeURIComponent(f.id)}`} className="link font-medium">
+                    {f.name}
+                  </Link>
+                  {f.designation && (
+                    <span className="ml-2 text-sm text-slate-500">· {f.designation}</span>
+                  )}
+                  {f.research_interests?.length > 0 && (
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      {f.research_interests.join(' · ')}
+                    </p>
+                  )}
+                </div>
+                <span className="text-xs text-slate-500 shrink-0">
+                  {(f.units || []).map((u: string) => short(u)).join(', ')}
                 </span>
               </li>
             ))}

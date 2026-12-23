@@ -200,11 +200,92 @@ class AcademicService:
         return self.graph.get_course_prerequisites(course_code)
 
     def get_course_related_entities(self, course_code: str) -> Dict[str, Any]:
-        """Return all entities connected to this course (unit, programs, prereqs, CourseHub instructors)."""
+        """Return all entities connected to this course (unit, programs, prereqs, CourseHub instructors, related faculty)."""
         related = self.graph.get_course_relationships(course_code)
         if related.get("found"):
-            related["coursehub_instructors"] = self.repo.get_course_instructors(course_code)
+            inst_data = self.repo.get_course_instructors(course_code)
+            related["coursehub_instructors"] = inst_data
+            # Also find department faculty whose research/qualifications match this course topic
+            course = self.repo.get_course(course_code) or {}
+            related["related_faculty"] = self._find_related_faculty_for_course(course, inst_data)
         return related
+
+    def _find_related_faculty_for_course(
+        self,
+        course: Dict[str, Any],
+        inst_data: Dict[str, Any],
+        limit: int = 6,
+    ) -> List[Dict[str, Any]]:
+        """Rank faculty whose research interests or qualifications match the course title/topic."""
+        import re
+
+        title = (course.get("name") or course.get("title") or "").lower()
+        unit = (course.get("unit") or "").lower()
+        if not title:
+            return []
+
+        stop = {
+            "introduction", "intro", "fundamentals", "basic", "basics", "advanced",
+            "applied", "principles", "concepts", "engineering", "science", "sciences",
+            "system", "systems", "analysis", "design", "lab", "laboratory", "methods",
+            "theory", "topics", "special", "project", "seminar", "techniques", "and",
+            "for", "the", "with", "into", "from", "iii", "ii",
+        }
+        tokens = [
+            w for w in re.findall(r"[a-z]{3,}", title)
+            if w not in stop
+        ]
+        # Strip trailing "lab" if comparing lecture/lab titles
+        clean_title = re.sub(r"\s+lab\s*$", "", title).strip()
+        existing_fids = {
+            i.get("faculty_id")
+            for i in (inst_data.get("all_instructors") or [])
+            if i.get("faculty_id")
+        }
+
+        scored: List[tuple] = []
+        for f in self.repo.faculty:
+            fid = f.get("id") or ""
+            if fid in existing_fids:
+                continue
+            interests = " | ".join(f.get("research_interests") or []).lower()
+            summary = (f.get("research_summary") or "").lower()
+            quals = " | ".join(f.get("qualifications") or []).lower()
+            f_units = [u.lower() for u in (f.get("units") or [])]
+
+            score = 0
+            if clean_title and len(clean_title) >= 6:
+                if clean_title in interests:
+                    score += 12
+                elif clean_title in summary:
+                    score += 8
+                elif clean_title in quals:
+                    score += 6
+            for t in tokens:
+                pat = rf"\b{re.escape(t)}s?\b"
+                if re.search(pat, interests):
+                    score += 4
+                elif re.search(pat, summary):
+                    score += 2
+                elif re.search(pat, quals):
+                    score += 2
+            if score > 0 and unit and unit in f_units:
+                score += 3  # Prefer same department
+            if score >= 4:
+                scored.append((score, bool(f.get("verified")), f))
+
+        scored.sort(key=lambda x: (-x[0], -int(x[1]), (x[2].get("name") or "").lower()))
+        results: List[Dict[str, Any]] = []
+        for _, _, f in scored[:limit]:
+            results.append({
+                "id": f.get("id"),
+                "name": f.get("name"),
+                "designation": f.get("preferred_designation") or f.get("designation"),
+                "units": f.get("units") or [],
+                "email": f.get("email"),
+                "research_interests": (f.get("research_interests") or [])[:4],
+            })
+        return results
 
     # ---------------------------------------------------------------------
     # Research Areas
