@@ -140,11 +140,6 @@ export const FacultyDetailPage: React.FC = () => {
             { label: 'Phone', value: person.phone_or_ext },
           ]}
         />
-        {!person.verified && (
-          <p className="mt-4 text-sm text-amber-800">
-            This profile is incomplete on giki.edu.pk, so some details may be missing.
-          </p>
-        )}
       </PageHeader>
 
       {(areas.length > 0 || person.research_interests?.length > 0 || person.research_summary) && (
@@ -166,12 +161,8 @@ export const FacultyDetailPage: React.FC = () => {
         </Section>
       )}
 
-      <Section title={`Courses Taught${person.courses_taught?.length ? ` (${person.courses_taught.length})` : ''}`}>
-        {!person.courses_taught || person.courses_taught.length === 0 ? (
-          <p className="text-slate-500">
-            No courses are currently listed for this faculty member on CourseHub.
-          </p>
-        ) : (
+      {person.courses_taught && person.courses_taught.length > 0 && (
+        <Section title={`Courses Taught (${person.courses_taught.length})`}>
           <ul className="list">
             {person.courses_taught.map((c) => {
               const isFileOnly =
@@ -219,8 +210,8 @@ export const FacultyDetailPage: React.FC = () => {
               );
             })}
           </ul>
-        )}
-      </Section>
+        </Section>
+      )}
 
       {person.qualifications?.length > 0 && (
         <Section title="Qualifications">
@@ -232,11 +223,8 @@ export const FacultyDetailPage: React.FC = () => {
         </Section>
       )}
 
-      <Section title={`Publications${pubs.length ? ` (${pubs.length})` : ''}`}>
-        {pubs.length === 0 ? (
-          <p className="text-slate-500">No publications are listed on this person’s giki.edu.pk profile.</p>
-        ) : (
-          <>
+      {pubs.length > 0 && (
+        <Section title={`Publications (${pubs.length})`}>
             <ol className="list">
               {shownPubs.map((p) => {
                 const parsed = parseCitation(p.citation);
@@ -301,9 +289,8 @@ export const FacultyDetailPage: React.FC = () => {
                 {showAllPubs ? 'Show fewer' : `Show all ${sortedPubs.length}`}
               </button>
             )}
-          </>
-        )}
-      </Section>
+        </Section>
+      )}
     </div>
   );
 };

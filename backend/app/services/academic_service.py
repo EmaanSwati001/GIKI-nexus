@@ -96,6 +96,24 @@ class AcademicService:
                 or any(q in u.lower() for u in f.get("units", []))
             ]
 
+        # Place complete/richer faculty profiles first and incomplete ones at the very end
+        def _completeness_key(f: Dict[str, Any]):
+            fid = f.get("id", "")
+            has_research = bool(f.get("research_interests") or f.get("research_summary"))
+            has_quals = bool(f.get("qualifications"))
+            has_pubs = bool(self.repo.get_faculty_publications(fid))
+            has_courses = bool(self.repo.get_faculty_courses(fid))
+            score = (
+                (4 if has_research else 0)
+                + (2 if has_pubs else 0)
+                + (2 if has_courses else 0)
+                + (1 if has_quals else 0)
+                + (1 if f.get("verified") else 0)
+            )
+            return (-score, (f.get("name") or "").lower())
+
+        all_fac = sorted(all_fac, key=_completeness_key)
+
         total = len(all_fac)
         paginated = all_fac[skip : skip + limit]
 
