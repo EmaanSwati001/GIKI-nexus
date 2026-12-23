@@ -99,6 +99,8 @@ class NotificationKind(str, enum.Enum):
     MEMBER_REMOVED = "MEMBER_REMOVED"          # to removed member
     MEMBER_LEFT = "MEMBER_LEFT"                # to project owner
     PROJECT_FILLED = "PROJECT_FILLED"          # to project owner (auto-closed)
+    POST_COMMENTED = "POST_COMMENTED"          # to feed post author
+    POST_LIKED = "POST_LIKED"                  # to feed post author
 
 
 def generate_uuid(prefix: str = "") -> str:
@@ -131,6 +133,7 @@ class StudentProfile(Base):
     id = Column(String(36), primary_key=True, default=lambda: generate_uuid("std"))
     display_name = Column(String(100), nullable=False)
     email = Column(String(150), nullable=False, index=True)
+    phone_number = Column(String(30), nullable=True)
     contributor_role = Column(String(40), nullable=False, default="UNDERGRAD", index=True)
     programme = Column(String(100), nullable=False, index=True)
     academic_year = Column(Integer, nullable=False, default=0, index=True)  # 1-4 UG, 1-3 MS, 1-6 PhD, 0 = Faculty/Staff
@@ -258,6 +261,8 @@ class ProjectInterest(Base):
 
     proposed_role = Column(String(100), nullable=True)
     message = Column(Text, nullable=True)
+    contact_email = Column(String(150), nullable=True)
+    contact_phone = Column(String(30), nullable=True)
     status = Column(Enum(InterestStatus), default=InterestStatus.PENDING, nullable=False, index=True)
 
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)

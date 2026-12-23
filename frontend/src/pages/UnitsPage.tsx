@@ -57,11 +57,12 @@ export const UnitsPage: React.FC = () => {
           {ordered.map((u) => {
             const unitPrograms = programs.filter((p) => (p.unit_id || (p as any).unit) === u.id);
             const head = headName(u.head);
+            const parentUnit = u.parent ? units.find((p) => p.id === u.parent) : undefined;
             return (
               <article
                 key={u.id}
                 id={`unit-${u.id}`}
-                className={`panel scroll-mt-20 ${u.parent ? 'sm:ml-8' : ''} ${focus === u.id ? 'ring-2 ring-accent-500' : ''}`}
+                className={`panel scroll-mt-20 ${u.parent ? 'border-l-4 border-l-accent-200' : ''} ${focus === u.id ? 'ring-2 ring-accent-500' : ''}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h2 className="section-title">{u.name}</h2>
@@ -70,6 +71,11 @@ export const UnitsPage: React.FC = () => {
                     {u.faculty_count ? ` · ${u.faculty_count} faculty` : ''}
                   </span>
                 </div>
+                {parentUnit && (
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Department under {parentUnit.short || parentUnit.name}
+                  </p>
+                )}
                 {head && <p className="mt-1 text-sm text-slate-600">{head}</p>}
                 {u.description && <p className="mt-3 text-slate-700 line-clamp-3">{u.description}</p>}
 

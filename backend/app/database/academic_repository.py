@@ -57,6 +57,8 @@ class AcademicRepository:
         self._courses_by_program: Dict[str, List[Dict[str, Any]]] = {}
         self._programs_by_unit: Dict[str, List[Dict[str, Any]]] = {}
         self._coursehub_resources_by_course: Dict[str, List[Dict[str, Any]]] = {}
+        self._courses_by_faculty: Dict[str, List[Dict[str, Any]]] = {}
+        self._domain_vocab: Set[str] = set()
 
     def _load_json_file(self, filename: str) -> Dict[str, Any]:
         """Safely read and parse a JSON dataset file."""
@@ -225,6 +227,120 @@ class AcademicRepository:
                 keys.add(res["alt_code"].upper())
             for k in keys:
                 self._coursehub_resources_by_course.setdefault(k, []).append(res)
+
+        # Courses taught by each faculty member (derived from CourseHub instructor links)
+        self._courses_by_faculty.clear()
+        fac_course_map: Dict[str, Dict[str, Dict[str, Any]]] = {}
+
+        def _record_faculty_course(
+            fid: str,
+            course_code: str,
+            course_name: str,
+            source_kind: str,
+            program_name: Optional[str],
+            coursehub_url: Optional[str],
+        ) -> None:
+            if not fid or not course_code:
+                return
+            code_u = course_code.strip().upper().replace(" ", "")
+            nexus_course = self.get_course(code_u)
+            display_code = nexus_course["code"] if nexus_course else code_u
+            display_name = (
+                (nexus_course.get("name") or nexus_course.get("title")) if nexus_course else None
+            ) or (course_name or display_code)
+            unit_id = nexus_course.get("unit") if nexus_course else None
+            credits = nexus_course.get("credits") if nexus_course else None
+
+            bucket = fac_course_map.setdefault(fid, {})
+            entry = bucket.get(display_code)
+            if not entry:
+                entry = {
+                    "code": display_code,
+                    "name": display_name,
+                    "unit": unit_id,
+                    "credits": credits,
+                    "has_nexus_course": nexus_course is not None,
+                    "source_kinds": [],
+                    "programs": [],
+                    "coursehub_url": coursehub_url,
+                }
+                bucket[display_code] = entry
+            if source_kind and source_kind not in entry["source_kinds"]:
+                entry["source_kinds"].append(source_kind)
+            if program_name and program_name not in entry["programs"]:
+                entry["programs"].append(program_name)
+            if coursehub_url and not entry.get("coursehub_url"):
+                entry["coursehub_url"] = coursehub_url
+
+        if self.coursehub_course_instructors:
+            for c_code, bucket in self.coursehub_course_instructors.items():
+                c_name = bucket.get("course_name") or ""
+                for inst in bucket.get("course_instructors") or []:
+                    _record_faculty_course(
+                        inst.get("faculty_id") or "",
+                        bucket.get("course_code") or c_code,
+                        c_name,
+                        inst.get("source_kind") or "course_instructor",
+                        inst.get("program_name"),
+                        inst.get("coursehub_url"),
+                    )
+                for inst in bucket.get("file_instructors") or []:
+                    _record_faculty_course(
+                        inst.get("faculty_id") or "",
+                        bucket.get("course_code") or c_code,
+                        c_name,
+                        inst.get("source_kind") or "file_instructor",
+                        inst.get("program_name"),
+                        inst.get("coursehub_url"),
+                    )
+        else:
+            for r in self.coursehub_resources:
+                c_code = r.get("nexus_course_code") or r.get("code") or ""
+                c_name = r.get("name") or ""
+                for inst in r.get("course_instructors") or []:
+                    _record_faculty_course(
+                        inst.get("faculty_id") or "",
+                        c_code,
+                        c_name,
+                        "course_instructor",
+                        r.get("program_name"),
+                        r.get("coursehub_url"),
+                    )
+                for inst in r.get("file_instructors") or []:
+                    _record_faculty_course(
+                        inst.get("faculty_id") or "",
+                        c_code,
+                        c_name,
+                        "file_instructor",
+                        r.get("program_name"),
+                        r.get("coursehub_url"),
+                    )
+
+        for fid, cmap in fac_course_map.items():
+            # Sort: direct course_instructor entries first, then by course code
+            entries = sorted(
+                cmap.values(),
+                key=lambda e: (0 if "course_instructor" in e["source_kinds"] else 1, e["code"]),
+            )
+            self._courses_by_faculty[fid] = entries
+
+        # Lightweight domain vocabulary for typo correction (e.g. "softwarre" -> "software")
+        import re as _re
+        vocab: Set[str] = set()
+        for c in self.courses:
+            for w in _re.findall(r"[a-z]{4,}", (c.get("name") or "").lower()):
+                vocab.add(w)
+        for ra in self.research_areas:
+            for w in _re.findall(r"[a-z]{4,}", (ra.get("label") or "").lower()):
+                vocab.add(w)
+        for f in self.faculty:
+            for ri in f.get("research_interests") or []:
+                for w in _re.findall(r"[a-z]{4,}", (ri or "").lower()):
+                    vocab.add(w)
+            for q in f.get("qualifications") or []:
+                for w in _re.findall(r"[a-z]{4,}", (q or "").lower()):
+                    vocab.add(w)
+        self._domain_vocab = vocab
 
     # ---------------------------------------------------------------------
     # Academic Units
@@ -476,6 +592,25 @@ class AcademicRepository:
         key = course_code.strip().upper().replace(" ", "")
         return list(self._coursehub_resources_by_course.get(key, []))
 
+    def get_faculty_courses(self, faculty_id: str) -> List[Dict[str, Any]]:
+        """Return deduplicated courses taught by a faculty member (via CourseHub)."""
+        if not faculty_id:
+            return []
+        return list(self._courses_by_faculty.get(faculty_id.strip(), []))
+
+    def correct_term_typo(self, term: str) -> str:
+        """
+        Best-effort typo correction against the repository's academic vocabulary
+        (e.g. 'softwarre' -> 'software', 'machne' -> 'machine').
+        Only corrects single alphabetic words of length >= 5 that are not already known.
+        """
+        import difflib
+        t = (term or "").strip().lower()
+        if not t or " " in t or len(t) < 5 or not t.isalpha() or t in self._domain_vocab:
+            return t
+        matches = difflib.get_close_matches(t, self._domain_vocab, n=1, cutoff=0.80)
+        return matches[0] if matches else t
+
     def get_course_instructors(self, course_code: str) -> Dict[str, List[Dict[str, Any]]]:
         """Return CourseHub course_instructors and file_instructors for a course code."""
         if not course_code:
@@ -709,22 +844,37 @@ class AcademicRepository:
                     "data": c,
                 })
 
-        # 2. Match Faculty (name, designation, email, qualifications, research interests)
+        # 2. Match Faculty (name, designation, research interests/summary, qualifications, courses taught)
         for f in self.faculty:
+            fid = f.get("id", "")
+            fid_low = fid.lower()
             name = (f.get("name") or "").lower()
-            fid = f.get("id", "").lower()
             desig = (f.get("preferred_designation") or f.get("designation") or "").lower()
             interests = " ".join(f.get("research_interests", [])).lower()
-            
+            summary = (f.get("research_summary") or "").lower()
+            quals = " ".join(f.get("qualifications") or []).lower()
+            taught = self.get_faculty_courses(fid)
+            taught_text = " ".join(f"{c.get('code', '')} {c.get('name', '')}" for c in taught).lower()
+
             score = 0
-            if q == fid or q == name:
+            if q == fid_low or q == name:
                 score = 100
             elif q in name:
                 score = 85
+            elif any(p in taught_text for p in phrases if len(p) >= 3):
+                score = 72
             elif q in desig:
                 score = 50
-            elif q in interests:
-                score = 40
+            elif any(p in interests for p in phrases if len(p) >= 3):
+                score = 65
+            elif any(p in summary for p in phrases if len(p) >= 3):
+                score = 50
+            elif any(p in quals for p in phrases if len(p) >= 3):
+                score = 45
+            elif tokens and len(tokens) > 1:
+                combined = f"{interests} {summary} {quals} {taught_text}"
+                if all(t in combined for t in tokens):
+                    score = 55
 
             if score > 0:
                 results.append({

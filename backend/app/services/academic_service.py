@@ -107,15 +107,20 @@ class AcademicService:
         }
 
     def get_faculty_member(self, faculty_id: str) -> Optional[Dict[str, Any]]:
-        """Return single faculty member details enriched with graph relationships."""
+        """Return single faculty member details enriched with graph relationships and courses taught."""
         fac = self.repo.get_faculty(faculty_id)
         if not fac:
             return None
         item = dict(fac)
-        # Enrich with graph relationships
+        # Enrich with graph relationships and CourseHub courses taught
         rels = self.graph.get_faculty_relationships(faculty_id)
         item["graph_relationships"] = rels
+        item["courses_taught"] = self.repo.get_faculty_courses(faculty_id)
         return item
+
+    def get_faculty_courses(self, faculty_id: str) -> List[Dict[str, Any]]:
+        """Return courses taught by a specific faculty member (via CourseHub)."""
+        return self.repo.get_faculty_courses(faculty_id)
 
     def get_faculty_publications(self, faculty_id: str) -> List[Dict[str, Any]]:
         """Return all publications for a specific faculty member."""

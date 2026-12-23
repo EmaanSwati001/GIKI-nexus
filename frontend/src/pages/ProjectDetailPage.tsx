@@ -101,6 +101,11 @@ export const ProjectDetailPage: React.FC = () => {
     availableProfiles.find((p) => p.id === effectiveProfileId)?.key || '';
   const [proposedRole, setProposedRole] = useState('');
   const [interestMessage, setInterestMessage] = useState('');
+  const [interestEmail, setInterestEmail] = useState(user?.email || '');
+  const [interestPhone, setInterestPhone] = useState('');
+  useEffect(() => {
+    if (user?.email && !interestEmail) setInterestEmail(user.email);
+  }, [user, interestEmail]);
   const [interestSubmitting, setInterestSubmitting] = useState(false);
   const [interestSuccess, setInterestSuccess] = useState<string | null>(null);
   const [interestError, setInterestError] = useState<string | null>(null);
@@ -204,6 +209,8 @@ export const ProjectDetailPage: React.FC = () => {
         profile_id: effectiveProfileId,
         proposed_role: proposedRole.trim() || undefined,
         message: interestMessage.trim() || undefined,
+        contact_email: interestEmail.trim() || undefined,
+        contact_phone: interestPhone.trim() || undefined,
       }, myProfileKey);
       if (effectiveProfileId === 'auto') {
         await refresh();
@@ -844,11 +851,37 @@ export const ProjectDetailPage: React.FC = () => {
                         </p>
                       )}
 
-                      {/* Revealed Contact Email upon approval */}
-                      {interest.shared_contact_email && (
-                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 text-sm font-medium border border-emerald-200">
-                          <Mail className="w-3.5 h-3.5" />
-                          <span>Contact Email: {interest.shared_contact_email}</span>
+                      {/* Submitted or revealed Email (Outlook/Mail) & WhatsApp contact */}
+                      {(interest.shared_contact_email || interest.contact_email || interest.shared_contact_phone || interest.contact_phone) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {(interest.shared_contact_email || interest.contact_email) && (
+                            <a
+                              href={`mailto:${interest.shared_contact_email || interest.contact_email}?subject=${encodeURIComponent(`GIKI Nexus Collaboration: ${project.title}`)}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200 transition-colors"
+                              title="Open in Outlook / default email app"
+                            >
+                              <Mail className="w-3.5 h-3.5" />
+                              <span>{interest.shared_contact_email || interest.contact_email}</span>
+                            </a>
+                          )}
+                          {(interest.shared_contact_phone || interest.contact_phone) && (() => {
+                            const rawPhone = interest.shared_contact_phone || interest.contact_phone || '';
+                            let digits = rawPhone.replace(/\D/g, '');
+                            if (digits.startsWith('0') && digits.length === 11) {
+                              digits = '92' + digits.slice(1);
+                            }
+                            return (
+                              <a
+                                href={`https://wa.me/${digits}?text=${encodeURIComponent(`Hi! Reaching out regarding "${project.title}" on GIKI Nexus.`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-green-50 hover:bg-green-100 text-green-800 text-xs font-medium border border-green-200 transition-colors"
+                                title="Chat on WhatsApp"
+                              >
+                                <span>WhatsApp: {rawPhone}</span>
+                              </a>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>
@@ -975,9 +1008,37 @@ export const ProjectDetailPage: React.FC = () => {
               />
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-sm font-semibold text-slate-700 block mb-1">
+                  Contact Email <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  type="email"
+                  value={interestEmail}
+                  onChange={(e) => setInterestEmail(e.target.value)}
+                  placeholder="you@giki.edu.pk"
+                  className="input-field text-sm py-2"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-semibold text-slate-700 block mb-1">
+                  WhatsApp / Phone <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  type="tel"
+                  value={interestPhone}
+                  onChange={(e) => setInterestPhone(e.target.value)}
+                  placeholder="+92 300 1234567"
+                  className="input-field text-sm py-2"
+                />
+              </div>
+            </div>
+
             <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500 leading-relaxed">
-              <strong>Privacy Protection:</strong> Your institutional email is never disclosed
-              until the project owner explicitly approves your interest request.
+              <strong>Privacy Protection:</strong> Any contact email or WhatsApp number you enter
+              above is shared only with the project owner for review, and opens directly in Outlook/Mail
+              or WhatsApp once connected.
             </div>
 
             {interestError && <p className="text-sm text-rose-600">{interestError}</p>}

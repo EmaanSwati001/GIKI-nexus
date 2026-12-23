@@ -37,6 +37,17 @@ export interface Course {
   credits_source?: string;
 }
 
+export interface FacultyCourse {
+  code: string;
+  name: string;
+  unit?: string | null;
+  credits?: string | null;
+  has_nexus_course?: boolean;
+  source_kinds?: string[];
+  programs?: string[];
+  coursehub_url?: string | null;
+}
+
 export interface Faculty {
   id: string;
   name: string;
@@ -58,6 +69,7 @@ export interface Faculty {
   office?: string;
   phone_or_ext?: string;
   preferred_designation?: string;
+  courses_taught?: FacultyCourse[];
 }
 
 export interface Publication {
@@ -272,10 +284,13 @@ export interface ProjectInterest {
   requester_programme?: string;
   proposed_role?: string;
   message?: string;
+  contact_email?: string | null;
+  contact_phone?: string | null;
   status: InterestStatus;
   created_at: string;
   updated_at: string;
   shared_contact_email?: string | null;
+  shared_contact_phone?: string | null;
 }
 
 export interface SearchResult {
@@ -317,7 +332,9 @@ export type NotificationKind =
   | 'INTEREST_WITHDRAWN'
   | 'MEMBER_REMOVED'
   | 'MEMBER_LEFT'
-  | 'PROJECT_FILLED';
+  | 'PROJECT_FILLED'
+  | 'POST_COMMENTED'
+  | 'POST_LIKED';
 
 export interface AppNotification {
   id: string;

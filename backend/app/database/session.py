@@ -68,3 +68,20 @@ def init_db(engine_instance=None) -> None:
                 conn.execute(
                     text("ALTER TABLE student_profiles ADD COLUMN contributor_role VARCHAR(40) NOT NULL DEFAULT 'UNDERGRAD'")
                 )
+            if prof_cols and "phone_number" not in prof_cols:
+                conn.execute(
+                    text("ALTER TABLE student_profiles ADD COLUMN phone_number VARCHAR(30)")
+                )
+            int_cols = {
+                row[1]
+                for row in conn.execute(text("PRAGMA table_info(project_interests)")).fetchall()
+            }
+            if int_cols:
+                if "contact_email" not in int_cols:
+                    conn.execute(
+                        text("ALTER TABLE project_interests ADD COLUMN contact_email VARCHAR(150)")
+                    )
+                if "contact_phone" not in int_cols:
+                    conn.execute(
+                        text("ALTER TABLE project_interests ADD COLUMN contact_phone VARCHAR(30)")
+                    )

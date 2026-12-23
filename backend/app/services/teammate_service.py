@@ -266,24 +266,32 @@ class TeammateService:
         and the viewer is a direct participant (owner or applicant).
         Anonymous requester names are masked.
         """
-        contact_email = None
+        shared_email = None
+        shared_phone = None
+        submitted_email = None
+        submitted_phone = None
+        is_owner_view = bool(
+            not viewer_id or (interest.project and viewer_id == interest.project.owner_id)
+        )
+        if is_owner_view:
+            submitted_email = getattr(interest, "contact_email", None)
+            submitted_phone = getattr(interest, "contact_phone", None)
+
         if interest.status == InterestStatus.APPROVED:
-            if viewer_id and interest.project and viewer_id == interest.project.owner_id:
-                # Owner sees applicant's email unless applicant disabled contact sharing
+            if is_owner_view:
+                # Owner sees applicant's email & WhatsApp phone unless applicant disabled contact sharing
                 if interest.profile and interest.profile.contact_preference != ContactPreference.DISABLED:
-                    contact_email = interest.profile.email
+                    shared_email = getattr(interest, "contact_email", None) or interest.profile.email
+                    shared_phone = getattr(interest, "contact_phone", None) or getattr(interest.profile, "phone_number", None)
             elif viewer_id and viewer_id == interest.profile_id:
-                # Applicant sees project owner's email unless owner disabled contact sharing
+                # Applicant sees project owner's email & phone unless owner disabled contact sharing
                 if (
                     interest.project
                     and interest.project.owner
                     and interest.project.owner.contact_preference != ContactPreference.DISABLED
                 ):
-                    contact_email = interest.project.owner.email
-            elif not viewer_id:
-                # Fallback when viewer context not provided (e.g. owner viewing their interests list)
-                if interest.profile and interest.profile.contact_preference != ContactPreference.DISABLED:
-                    contact_email = interest.profile.email
+                    shared_email = interest.project.owner.email
+                    shared_phone = getattr(interest.project.owner, "phone_number", None)
 
         # Mask anonymous requester names
         requester_name = None
@@ -305,10 +313,13 @@ class TeammateService:
             requester_programme=interest.profile.programme if interest.profile else None,
             proposed_role=interest.proposed_role,
             message=interest.message,
+            contact_email=submitted_email,
+            contact_phone=submitted_phone,
             status=interest.status,
             created_at=interest.created_at,
             updated_at=interest.updated_at,
-            shared_contact_email=contact_email,
+            shared_contact_email=shared_email,
+            shared_contact_phone=shared_phone,
         )
 
     # ------------------------------------------------------------------
@@ -914,6 +925,8 @@ class TeammateService:
             profile_id=student.id,
             proposed_role=payload.proposed_role.strip() if payload.proposed_role else None,
             message=payload.message.strip() if payload.message else None,
+            contact_email=payload.contact_email.strip() if getattr(payload, "contact_email", None) else None,
+            contact_phone=payload.contact_phone.strip() if getattr(payload, "contact_phone", None) else None,
             status=InterestStatus.PENDING,
         )
         db.add(interest)
@@ -1490,6 +1503,14 @@ class TeammateService:
             db.add(ProjectFeedLike(post_id=post_id, voter_key=clean_voter))
             post.likes_count = (post.likes_count or 0) + 1
             liked = True
+            snippet = (post.content or "")[:60].strip()
+            self._notify(
+                db,
+                post.author_profile_id,
+                NotificationKind.POST_LIKED,
+                f"Someone liked your post: \"{snippet}{'…' if len(post.content or '') > 60 else ''}\"",
+                project_id=post.project_id,
+            )
         db.commit()
         db.refresh(post)
         return {"post_id": post.id, "liked": liked, "likes_count": post.likes_count}
@@ -1527,6 +1548,15 @@ class TeammateService:
             likes_count=0,
         )
         db.add(reply)
+        if post.author_profile_id and post.author_profile_id != author.id:
+            preview = (reply.content or "")[:80].strip()
+            self._notify(
+                db,
+                post.author_profile_id,
+                NotificationKind.POST_COMMENTED,
+                f"{self._public_name(author)} commented on your post: \"{preview}{'…' if len(reply.content or '') > 80 else ''}\"",
+                project_id=post.project_id,
+            )
         db.commit()
         db.refresh(reply)
         return reply

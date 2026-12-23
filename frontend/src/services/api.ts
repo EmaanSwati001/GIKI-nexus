@@ -422,7 +422,13 @@ export async function getStudentProjectRecommendations(profileId: string, limit 
 // `profileKey` is the ownership key of the applicant profile in `profile_id`.
 export async function expressInterest(
   projectId: string,
-  data: { profile_id: string; proposed_role?: string; message?: string },
+  data: {
+    profile_id: string;
+    proposed_role?: string;
+    message?: string;
+    contact_email?: string;
+    contact_phone?: string;
+  },
   profileKey: string
 ): Promise<ProjectInterest> {
   return fetchJson<ProjectInterest>(`${BASE_URL}/teammates/projects/${projectId}/interest`, {

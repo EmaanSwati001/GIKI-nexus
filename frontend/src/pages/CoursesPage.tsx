@@ -50,7 +50,8 @@ export const CoursesPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Courses"
+        back={unit ? { to: `/units?unit=${encodeURIComponent(unit)}`, label: 'Departments' } : undefined}
+        title={unit ? `${short(unit)} Courses` : 'Courses'}
         description="Every course in the GIKI catalog, from the 2025 prospectus, department pages and CourseHub."
       />
 

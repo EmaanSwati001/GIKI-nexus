@@ -83,7 +83,8 @@ export const FacultyPage: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Faculty"
+        back={unit ? { to: `/units?unit=${encodeURIComponent(unit)}`, label: 'Departments' } : undefined}
+        title={unit ? `${short(unit)} Faculty` : 'Faculty'}
         description="Faculty listed on giki.edu.pk, with their research interests and publications."
       />
 

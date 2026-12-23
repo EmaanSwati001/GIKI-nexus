@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Mail } from 'lucide-react';
 import { getFacultyDetail, getFacultyPublications, getFacultyResearchAreas } from '../services/api';
 import { useSaved } from '../context/SavedContext';
 import { useUnits } from '../hooks/useUnits';
@@ -12,6 +12,36 @@ import { Avatar } from './FacultyPage';
 import type { Faculty, Publication, ResearchArea } from '../types';
 
 const PUBS_INITIAL = 10;
+
+function cleanEmail(raw?: string | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/^email:\s*/i, '').replace(/[;,]+$/, '').trim();
+  const match = cleaned.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  return match ? match[0] : cleaned || null;
+}
+
+function parseCitation(raw: string): { title: string; authors: string; venue: string } {
+  const text = (raw || '').replace(/^\s*\d+[.)]\s*/, '').trim();
+  // Match quoted paper title: “Title” or "Title"
+  const quoted = text.match(/^([^“"]*)[“"]([^”"]+)[”"][.,\s]*(.*)$/);
+  if (quoted && quoted[2].trim().length >= 8) {
+    return {
+      authors: quoted[1].replace(/[.,;\s]+$/, '').trim(),
+      title: quoted[2].replace(/[.,;\s]+$/, '').trim(),
+      venue: quoted[3].replace(/^[.,;\s]+/, '').trim(),
+    };
+  }
+  // Fallback: split on sentence boundary where typical citation separates authors / title / venue
+  const parts = text.split(/\.\s+/);
+  if (parts.length >= 3 && parts[1].length >= 12) {
+    return {
+      authors: parts[0].trim(),
+      title: parts[1].trim(),
+      venue: parts.slice(2).join('. ').trim(),
+    };
+  }
+  return { title: text, authors: '', venue: '' };
+}
 
 export const FacultyDetailPage: React.FC = () => {
   const { facultyId } = useParams<{ facultyId: string }>();
@@ -57,6 +87,7 @@ export const FacultyDetailPage: React.FC = () => {
     );
 
   const units = person.units || [];
+  const email = cleanEmail(person.email);
   const shownPubs = showAllPubs ? sortedPubs : sortedPubs.slice(0, PUBS_INITIAL);
   const statusNote =
     person.status === 'on_leave' ? 'On leave' : person.status === 'on_study_leave' ? 'On study leave' : null;
@@ -74,6 +105,11 @@ export const FacultyDetailPage: React.FC = () => {
         description={[person.designation, statusNote].filter(Boolean).join(' · ')}
         actions={
           <>
+            {email && (
+              <a href={`mailto:${email}`} className="btn-primary" title={`Email ${person.name}`}>
+                <Mail className="w-3.5 h-3.5" /> Email
+              </a>
+            )}
             <SaveButton item={{ id: person.id, type: 'faculty', title: person.name, subtitle: person.designation, link: `/faculty/${person.id}` }} />
             {person.profile_url && (
               <a href={person.profile_url} target="_blank" rel="noopener noreferrer" className="btn-secondary">
@@ -99,7 +135,7 @@ export const FacultyDetailPage: React.FC = () => {
                   ))
                 : null,
             },
-            { label: 'Email', value: person.email ? <a href={`mailto:${person.email}`} className="link">{person.email}</a> : null },
+            { label: 'GIKI Email', value: email ? <a href={`mailto:${email}`} className="link font-medium">{email}</a> : null },
             { label: 'Office', value: person.office },
             { label: 'Phone', value: person.phone_or_ext },
           ]}
@@ -130,6 +166,62 @@ export const FacultyDetailPage: React.FC = () => {
         </Section>
       )}
 
+      <Section title={`Courses Taught${person.courses_taught?.length ? ` (${person.courses_taught.length})` : ''}`}>
+        {!person.courses_taught || person.courses_taught.length === 0 ? (
+          <p className="text-slate-500">
+            No courses are currently listed for this faculty member on CourseHub.
+          </p>
+        ) : (
+          <ul className="list">
+            {person.courses_taught.map((c) => {
+              const isFileOnly =
+                c.source_kinds?.length && !c.source_kinds.includes('course_instructor');
+              const metaParts = [
+                c.credits ? `${c.credits} cr` : null,
+                c.programs?.length ? c.programs.slice(0, 3).join(', ') : null,
+                isFileOnly ? 'via CourseHub materials' : null,
+              ].filter(Boolean);
+              return (
+                <li
+                  key={c.code}
+                  className="px-4 py-3 text-sm text-slate-700 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    {c.has_nexus_course ? (
+                      <Link
+                        to={`/courses/${encodeURIComponent(c.code)}`}
+                        className="font-medium text-slate-900 hover:underline"
+                      >
+                        <span className="font-mono text-xs text-slate-500 mr-2">{c.code}</span>
+                        {c.name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-slate-900">
+                        <span className="font-mono text-xs text-slate-500 mr-2">{c.code}</span>
+                        {c.name}
+                      </span>
+                    )}
+                    {metaParts.length > 0 && (
+                      <div className="text-xs text-slate-500 mt-0.5">{metaParts.join(' · ')}</div>
+                    )}
+                  </div>
+                  {c.coursehub_url && (
+                    <a
+                      href={c.coursehub_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link text-xs inline-flex items-center gap-1 shrink-0"
+                    >
+                      CourseHub <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
+
       {person.qualifications?.length > 0 && (
         <Section title="Qualifications">
           <ul className="space-y-1.5 text-slate-700">
@@ -146,19 +238,63 @@ export const FacultyDetailPage: React.FC = () => {
         ) : (
           <>
             <ol className="list">
-              {shownPubs.map((p) => (
-                <li key={p.id} className="px-4 py-3 text-sm text-slate-700 leading-relaxed flex gap-4">
-                  <span className="w-10 shrink-0 text-slate-500">{p.year || '—'}</span>
-                  <span className="flex-1">
-                    {p.citation.replace(/^\s*\d+[.)]\s*/, '')}
-                    {p.doi && (
-                      <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noopener noreferrer" className="link ml-1">
-                        DOI
-                      </a>
-                    )}
-                  </span>
-                </li>
-              ))}
+              {shownPubs.map((p) => {
+                const parsed = parseCitation(p.citation);
+                const scholarQuery = encodeURIComponent(
+                  p.title || parsed.title || p.citation.replace(/^\s*\d+[.)]\s*/, '')
+                );
+                const scholarUrl = `https://scholar.google.com/scholar?q=${scholarQuery}`;
+                const doiUrl = p.doi ? `https://doi.org/${p.doi.replace(/^https?:\/\/doi\.org\//i, '')}` : null;
+                return (
+                  <li key={p.id} className="px-4 py-3.5 text-sm leading-relaxed flex gap-4">
+                    <span className="w-11 shrink-0 font-mono text-xs text-slate-500 pt-0.5">
+                      {p.year || '—'}
+                    </span>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <p className="font-medium text-slate-900">
+                        {doiUrl || scholarUrl ? (
+                          <a
+                            href={doiUrl || scholarUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline hover:text-accent-700"
+                          >
+                            {p.title || parsed.title}
+                          </a>
+                        ) : (
+                          p.title || parsed.title
+                        )}
+                      </p>
+                      {parsed.authors && (
+                        <p className="text-xs text-slate-600">{parsed.authors}</p>
+                      )}
+                      {(p.venue || parsed.venue) && (
+                        <p className="text-xs text-slate-500 italic">{p.venue || parsed.venue}</p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs">
+                        {doiUrl && (
+                          <a
+                            href={doiUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link inline-flex items-center gap-1 font-medium"
+                          >
+                            Open Paper (DOI) <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                        <a
+                          href={scholarUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link inline-flex items-center gap-1"
+                        >
+                          Google Scholar <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
             {sortedPubs.length > PUBS_INITIAL && (
               <button onClick={() => setShowAllPubs((v) => !v)} className="btn-secondary mt-4">

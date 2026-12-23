@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Search, Menu, X, Bookmark } from 'lucide-react';
+import { Search, Menu, X, Bookmark, Bell } from 'lucide-react';
 import { useNotificationFeed } from '../../hooks/useNotificationFeed';
 import GikiSignIn from '../auth/GikiSignIn';
 
@@ -77,17 +77,26 @@ export const TopNav: React.FC<{ onSearch: () => void }> = ({ onSearch }) => {
           </button>
 
           <Link
-            to="/my-space"
+            to="/my-space?tab=notifications"
             className="relative btn-ghost px-2"
-            aria-label={unread > 0 ? `My Space, ${unread} unread notifications` : 'My Space'}
-            title="My Space"
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            title="Notifications"
           >
-            <Bookmark className="w-5 h-5" />
+            <Bell className="w-5 h-5" />
             {unread > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[11px] font-semibold grid place-items-center">
                 {unread > 9 ? '9+' : unread}
               </span>
             )}
+          </Link>
+
+          <Link
+            to="/my-space"
+            className="relative btn-ghost px-2"
+            aria-label="My Space"
+            title="My Space"
+          >
+            <Bookmark className="w-5 h-5" />
           </Link>
 
           <div className="hidden md:block">

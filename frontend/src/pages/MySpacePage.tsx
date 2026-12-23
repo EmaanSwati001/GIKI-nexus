@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageHeader } from '../components/ui/Page';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bookmark,
   Clock,
@@ -32,7 +32,21 @@ export const MySpacePage: React.FC = () => {
   } = useSaved();
   const { config, user, signOut } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'notifications' | 'saved' | 'recent'>('saved');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'notifications' | 'saved' | 'recent'>(
+    initialTab === 'notifications' || initialTab === 'recent' ? initialTab : 'saved'
+  );
+  useEffect(() => {
+    const t = searchParams.get('tab');
+    if (t === 'notifications' || t === 'saved' || t === 'recent') {
+      setActiveTab(t);
+    }
+  }, [searchParams]);
+  const selectTab = (tab: 'notifications' | 'saved' | 'recent') => {
+    setActiveTab(tab);
+    setSearchParams(tab === 'saved' ? {} : { tab }, { replace: true });
+  };
   const feed = useNotificationFeed(false);
 
   return (
@@ -112,7 +126,7 @@ export const MySpacePage: React.FC = () => {
       {/* Tabs */}
       <div className="flex items-center gap-6 border-b border-slate-200 text-sm" role="tablist">
         <button
-          onClick={() => setActiveTab('notifications')}
+          onClick={() => selectTab('notifications')}
           className={`-mb-px pb-2.5 border-b-2 transition-colors flex items-center gap-1.5 ${
             activeTab === 'notifications'
               ? 'border-accent-700 text-slate-900 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -130,7 +144,7 @@ export const MySpacePage: React.FC = () => {
         </button>
 
         <button
-          onClick={() => setActiveTab('saved')}
+          onClick={() => selectTab('saved')}
           className={`-mb-px pb-2.5 border-b-2 transition-colors flex items-center gap-1.5 ${
             activeTab === 'saved'
               ? 'border-accent-700 text-slate-900 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -144,7 +158,7 @@ export const MySpacePage: React.FC = () => {
         </button>
 
         <button
-          onClick={() => setActiveTab('recent')}
+          onClick={() => selectTab('recent')}
           className={`-mb-px pb-2.5 border-b-2 transition-colors flex items-center gap-1.5 ${
             activeTab === 'recent'
               ? 'border-accent-700 text-slate-900 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -198,7 +212,12 @@ export const MySpacePage: React.FC = () => {
                       <span>{new Date(n.created_at).toLocaleString()}</span>
                       {n.project_id && (
                         <Link to={`/projects/${n.project_id}`} className="text-sky-700 hover:underline font-medium">
-                          View project →
+                          {n.kind === 'INTEREST_RECEIVED' ? 'Review / Accept / Reject →' : 'View project →'}
+                        </Link>
+                      )}
+                      {(n.kind === 'POST_COMMENTED' || n.kind === 'POST_LIKED') && (
+                        <Link to="/feed" className="text-sky-700 hover:underline font-medium">
+                          View Feed →
                         </Link>
                       )}
                     </div>

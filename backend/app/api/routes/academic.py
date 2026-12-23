@@ -91,6 +91,17 @@ def get_faculty_publications(
     return service.get_faculty_publications(faculty_id)
 
 
+@router.get("/faculty/{faculty_id}/courses", summary="Get courses taught by faculty member")
+def get_faculty_courses(
+    faculty_id: str, service: AcademicService = Depends(get_service)
+) -> List[Dict[str, Any]]:
+    """Retrieve courses linked to a faculty member via CourseHub."""
+    fac = service.repo.get_faculty(faculty_id)
+    if not fac:
+        raise HTTPException(status_code=404, detail=f"Faculty member '{faculty_id}' not found.")
+    return service.get_faculty_courses(faculty_id)
+
+
 # -------------------------------------------------------------------------
 # Courses
 # -------------------------------------------------------------------------

@@ -180,6 +180,7 @@ def ask_assistant(
         resp = service.ask(
             question=payload.question,
             history=history_turns,
+            db=db if has_db else None,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

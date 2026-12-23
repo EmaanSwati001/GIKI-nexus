@@ -220,6 +220,8 @@ class InterestCreate(BaseModel):
     profile_id: str = Field(..., description="ID of student expressing interest")
     proposed_role: Optional[str] = Field(default=None, description="Proposed role on the project")
     message: Optional[str] = Field(default=None, description="Introductory note to the project owner")
+    contact_email: Optional[str] = Field(default=None, description="Optional email shared with project owner for review")
+    contact_phone: Optional[str] = Field(default=None, description="Optional WhatsApp / phone number shared for review")
 
 
 class InterestResponse(BaseModel):
@@ -233,12 +235,18 @@ class InterestResponse(BaseModel):
     requester_programme: Optional[str] = None
     proposed_role: Optional[str] = None
     message: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
     status: InterestStatus
     created_at: datetime
     updated_at: datetime
     shared_contact_email: Optional[str] = Field(
         default=None,
         description="Revealed ONLY upon owner approval for mutual contact. Never present in PENDING state.",
+    )
+    shared_contact_phone: Optional[str] = Field(
+        default=None,
+        description="Revealed ONLY upon owner approval for mutual contact (WhatsApp).",
     )
 
 
