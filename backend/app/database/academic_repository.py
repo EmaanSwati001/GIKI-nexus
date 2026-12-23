@@ -628,15 +628,26 @@ class AcademicRepository:
                 for inst in r.get("file_instructors") or []:
                     f_insts.append({**inst, "program_name": r.get("program_name"), "coursehub_url": r.get("coursehub_url")})
 
-        # Deduplicate merged summary list preserving course_instructor priority
+        # Deduplicate merged summary list by instructor identity, combining their programs
         merged: List[Dict[str, Any]] = []
-        seen = set()
+        by_key: Dict[str, Dict[str, Any]] = {}
         for item in c_insts + f_insts:
-            dedup_key = ((item.get("name") or "").strip().lower(), item.get("program_name") or "")
-            if dedup_key in seen:
+            fid = (item.get("faculty_id") or "").strip().lower()
+            name_clean = (item.get("faculty_name") or item.get("name") or "").strip().lower()
+            dedup_key = f"id:{fid}" if fid else f"name:{name_clean}"
+            prog = (item.get("program_name") or "").strip()
+            existing = by_key.get(dedup_key)
+            if existing:
+                progs = existing.setdefault("programs", [])
+                if prog and prog not in progs:
+                    progs.append(prog)
+                if not existing.get("designation") and item.get("designation"):
+                    existing["designation"] = item["designation"]
                 continue
-            seen.add(dedup_key)
-            merged.append(item)
+            rec = dict(item)
+            rec["programs"] = [prog] if prog else []
+            by_key[dedup_key] = rec
+            merged.append(rec)
 
         return {
             "course_instructors": c_insts,

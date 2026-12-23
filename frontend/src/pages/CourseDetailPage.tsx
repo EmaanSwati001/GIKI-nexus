@@ -131,58 +131,137 @@ export const CourseDetailPage: React.FC = () => {
       </Section>
 
       {instructors.length > 0 && (
-        <Section title="Instructors" action={<span className="text-slate-500">via CourseHub</span>}>
-          <ul className="list">
-            {instructors.map((inst, idx) => (
-              <li key={`${inst.name}-${inst.program_name || idx}`} className="list-row flex items-baseline justify-between gap-4">
-                <div>
-                  {inst.faculty_id ? (
-                    <Link to={`/faculty/${encodeURIComponent(inst.faculty_id)}`} className="link font-medium">
-                      {inst.faculty_name || inst.name}
-                    </Link>
-                  ) : (
-                    <span className="font-medium text-slate-900">{inst.name}</span>
-                  )}
-                  {inst.designation && (
-                    <span className="ml-2 text-sm text-slate-500">· {inst.designation}</span>
-                  )}
-                </div>
-                <span className="text-xs text-slate-500 shrink-0">
-                  {inst.program_name || inst.faculty || 'CourseHub'}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <Section title="Instructors" action={<span className="text-xs text-slate-500">via CourseHub</span>}>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {(() => {
+              // Ensure strict 1-card-per-instructor deduplication with combined programs
+              const grouped = new Map<string, any>();
+              for (const inst of instructors) {
+                const key = inst.faculty_id
+                  ? `id:${inst.faculty_id}`
+                  : `name:${(inst.faculty_name || inst.name || '').trim().toLowerCase()}`;
+                const progList: string[] = Array.isArray(inst.programs)
+                  ? inst.programs
+                  : inst.program_name
+                  ? [inst.program_name]
+                  : [];
+                const prev = grouped.get(key);
+                if (prev) {
+                  for (const p of progList) {
+                    if (p && !prev.programs.includes(p)) prev.programs.push(p);
+                  }
+                  if (!prev.designation && inst.designation) prev.designation = inst.designation;
+                } else {
+                  grouped.set(key, {
+                    ...inst,
+                    displayName: inst.faculty_name || inst.name,
+                    programs: [...progList],
+                  });
+                }
+              }
+              return Array.from(grouped.values()).map((inst) => {
+                const initials = (inst.displayName || '?')
+                  .replace(/^(Prof\.|Dr\.|Engr\.|Mr\.|Ms\.|Mrs\.)\s*/gi, '')
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .map((w: string) => w[0])
+                  .slice(0, 2)
+                  .join('')
+                  .toUpperCase();
+                return (
+                  <div
+                    key={inst.faculty_id || inst.displayName}
+                    className="card p-4 border-t-4 border-t-accent-600 flex items-start gap-3"
+                  >
+                    <span className="w-10 h-10 rounded-full bg-accent-50 text-accent-800 border border-accent-100 grid place-items-center text-xs font-bold shrink-0">
+                      {initials}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      {inst.faculty_id ? (
+                        <Link
+                          to={`/faculty/${encodeURIComponent(inst.faculty_id)}`}
+                          className="font-semibold text-navy-900 hover:text-accent-700 hover:underline block truncate"
+                        >
+                          {inst.displayName}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold text-navy-900 block truncate">
+                          {inst.displayName}
+                        </span>
+                      )}
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {inst.designation || 'Course Instructor'}
+                      </p>
+                      {inst.programs.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {inst.programs.slice(0, 3).map((p: string) => (
+                            <span
+                              key={p}
+                              className="badge bg-slate-100 text-slate-600 text-[11px] truncate max-w-[14rem]"
+                              title={p}
+                            >
+                              {p}
+                            </span>
+                          ))}
+                          {inst.programs.length > 3 && (
+                            <span className="badge bg-slate-100 text-slate-600 text-[11px]">
+                              +{inst.programs.length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              });
+            })()}
+          </div>
         </Section>
       )}
 
       {relatedFaculty.length > 0 && (
         <Section
           title={instructors.length > 0 ? 'Related Faculty' : 'Faculty & Subject Experts'}
-          action={<span className="text-slate-500">by research area</span>}
+          action={<span className="text-xs text-slate-500">by research area</span>}
         >
-          <ul className="list">
-            {relatedFaculty.map((f) => (
-              <li key={f.id} className="list-row flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <div className="min-w-0">
-                  <Link to={`/faculty/${encodeURIComponent(f.id)}`} className="link font-medium">
-                    {f.name}
-                  </Link>
-                  {f.designation && (
-                    <span className="ml-2 text-sm text-slate-500">· {f.designation}</span>
-                  )}
-                  {f.research_interests?.length > 0 && (
-                    <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      {f.research_interests.join(' · ')}
+          <div className="grid sm:grid-cols-2 gap-3">
+            {relatedFaculty.map((f) => {
+              const initials = (f.name || '?')
+                .replace(/^(Prof\.|Dr\.|Engr\.|Mr\.|Ms\.|Mrs\.)\s*/gi, '')
+                .split(/\s+/)
+                .filter(Boolean)
+                .map((w: string) => w[0])
+                .slice(0, 2)
+                .join('')
+                .toUpperCase();
+              return (
+                <Link
+                  key={f.id}
+                  to={`/faculty/${encodeURIComponent(f.id)}`}
+                  className="card-hover p-4 border-t-4 border-t-gold-400 flex items-start gap-3 group"
+                >
+                  <span className="w-10 h-10 rounded-full bg-gold-50 text-gold-800 border border-gold-200 grid place-items-center text-xs font-bold shrink-0">
+                    {initials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-semibold text-navy-900 group-hover:text-accent-700 block truncate">
+                      {f.name}
+                    </span>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {f.designation || 'Faculty Member'}
                     </p>
-                  )}
-                </div>
-                <span className="text-xs text-slate-500 shrink-0">
-                  {(f.units || []).map((u: string) => short(u)).join(', ')}
-                </span>
-              </li>
-            ))}
-          </ul>
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {(f.units || []).map((u: string) => (
+                        <span key={u} className="badge bg-accent-50 text-accent-800 border border-accent-100 text-[11px]">
+                          {short(u)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </Section>
       )}
 
