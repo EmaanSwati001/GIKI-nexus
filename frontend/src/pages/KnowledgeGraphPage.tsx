@@ -74,7 +74,9 @@ export const KnowledgeGraphPage: React.FC = () => {
   const [zoom, setZoom] = useState(1.0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const isDraggingRef = useRef(false);
+  const dragMovedRef = useRef(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
+  const dragDownPosRef = useRef({ x: 0, y: 0 });
 
   // Load Graph Stats
   useEffect(() => {
@@ -90,24 +92,57 @@ export const KnowledgeGraphPage: React.FC = () => {
     setError(null);
     try {
       const data = await getEntitySubgraph(type, id.trim(), d);
-      // Position nodes radially around the center
-      const nodes = (data.nodes || []).map((node, index) => {
-        if (index === 0) {
-          return { ...node, x: 0, y: 0 };
-        }
-        const angle = (2 * Math.PI * (index - 1)) / Math.max(1, data.nodes.length - 1);
-        const radius = 160 + (index % 3) * 50;
-        return {
-          ...node,
-          x: Math.cos(angle) * radius,
-          y: Math.sin(angle) * radius,
-        };
-      });
+      const rawNodes = data.nodes || [];
+      const rawEdges = data.edges || [];
+      const targetId = `${type}:${id.trim()}`.toLowerCase();
+      const centerNode =
+        rawNodes.find((n) => n.is_center) ||
+        rawNodes.find((n) => n.id.toLowerCase() === targetId) ||
+        rawNodes[0];
 
-      setGraphData({ nodes, edges: data.edges || [] });
-      setSelectedNode(nodes.find((n) => n.id.toLowerCase() === id.toLowerCase()) || nodes[0] || null);
+      let nodes: GraphNode[] = [];
+      let maxRadius = 200;
+
+      if (centerNode) {
+        const hop1Ids = new Set<string>();
+        rawEdges.forEach((e) => {
+          if (e.source === centerNode.id && e.target !== centerNode.id) hop1Ids.add(e.target);
+          if (e.target === centerNode.id && e.source !== centerNode.id) hop1Ids.add(e.source);
+        });
+
+        const hop1 = rawNodes.filter((n) => n.id !== centerNode.id && hop1Ids.has(n.id));
+        const hop2 = rawNodes.filter((n) => n.id !== centerNode.id && !hop1Ids.has(n.id));
+
+        const ring1Base = hop1.length <= 1 ? 180 : Math.max(195, Math.min(340, (hop1.length * 105) / (2 * Math.PI)));
+        const ring2Base =
+          hop2.length === 0
+            ? ring1Base
+            : ring1Base + Math.max(155, Math.min(260, (hop2.length * 95) / (2 * Math.PI)));
+
+        const placeRing = (ring: GraphNode[], baseRadius: number, stagger: number, phaseOffset: number) =>
+          ring.map((node, idx) => {
+            const angle = (2 * Math.PI * idx) / Math.max(1, ring.length) + phaseOffset;
+            const r = ring.length > 9 ? baseRadius + (idx % 2 === 0 ? stagger : -stagger) : baseRadius;
+            maxRadius = Math.max(maxRadius, r);
+            return {
+              ...node,
+              x: Math.cos(angle) * r,
+              y: Math.sin(angle) * r,
+            };
+          });
+
+        nodes = [
+          { ...centerNode, x: 0, y: 0 },
+          ...placeRing(hop1, ring1Base, 34, -Math.PI / 2),
+          ...placeRing(hop2, ring2Base, 28, -Math.PI / 2 + Math.PI / Math.max(2, hop2.length)),
+        ];
+      }
+
+      const fitZoom = Math.max(0.42, Math.min(1.0, 225 / Math.max(225, maxRadius + 55)));
+      setGraphData({ nodes, edges: rawEdges });
+      setSelectedNode(nodes[0] || null);
       setPan({ x: 0, y: 0 });
-      setZoom(1.0);
+      setZoom(fitZoom);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch subgraph for entity');
       setGraphData(null);
@@ -180,7 +215,10 @@ export const KnowledgeGraphPage: React.FC = () => {
     graphData.nodes.forEach((n) => nodeMap.set(n.id, n));
 
     // Draw Edges
-    (graphData.edges || []).forEach((edge) => {
+    const edgesList = graphData.edges || [];
+    const showAllEdgeLabels = edgesList.length <= 6;
+
+    edgesList.forEach((edge) => {
       const source = nodeMap.get(edge.source);
       const target = nodeMap.get(edge.target);
       if (!source || !target) return;
@@ -189,28 +227,35 @@ export const KnowledgeGraphPage: React.FC = () => {
       const sy = source.y || 0;
       const tx = target.x || 0;
       const ty = target.y || 0;
+      const isHighlighted =
+        !!selectedNode && (edge.source === selectedNode.id || edge.target === selectedNode.id);
 
       ctx.beginPath();
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isHighlighted ? '#94a3b8' : '#e2e8f0';
+      ctx.lineWidth = isHighlighted ? 1.8 : 1.2;
       ctx.moveTo(sx, sy);
       ctx.lineTo(tx, ty);
       ctx.stroke();
 
-      // Draw Edge Label at midpoint
+      // Draw edge label only for small graphs or edges touching the selected node (to avoid clutter)
+      if (!showAllEdgeLabels && !isHighlighted) return;
+
+      const rawRel = edge.relationship || edge.type || '';
+      const edgeLabel = rawRel ? rawRel.replace(/_/g, ' ').toLowerCase() : '';
+      if (!edgeLabel) return;
+
       const midX = (sx + tx) / 2;
       const midY = (sy + ty) / 2;
 
       ctx.save();
       ctx.font = '9px Inter, sans-serif';
-      ctx.fillStyle = '#64748b';
+      const textWidth = ctx.measureText(edgeLabel).width;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fillRect(midX - textWidth / 2 - 4, midY - 7, textWidth + 8, 14);
+      ctx.fillStyle = '#475569';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const rawRel = edge.relationship || edge.type || '';
-      const edgeLabel = rawRel ? rawRel.replace(/_/g, ' ').toLowerCase() : '';
-      if (edgeLabel) {
-        ctx.fillText(edgeLabel, midX, midY - 6);
-      }
+      ctx.fillText(edgeLabel, midX, midY);
       ctx.restore();
     });
 
@@ -251,12 +296,19 @@ export const KnowledgeGraphPage: React.FC = () => {
       const initial = node.label ? node.label.slice(0, 3) : rawType ? rawType[0].toUpperCase() : '?';
       ctx.fillText(initial, nx, ny);
 
-      // Node Label Below
+      // Node Label Below with subtle white pill for legibility
+      const fullLabel = node.label || node.id;
+      const displayLabel =
+        isSelected || fullLabel.length <= 24 ? fullLabel : `${fullLabel.slice(0, 22).trimEnd()}…`;
       ctx.font = isSelected ? 'bold 11px Inter, sans-serif' : '10px Inter, sans-serif';
+      const labelWidth = ctx.measureText(displayLabel).width;
+      const labelY = ny + radius + 5;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.fillRect(nx - labelWidth / 2 - 4, labelY - 1, labelWidth + 8, 14);
       ctx.fillStyle = isSelected ? '#0f172a' : '#334155';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(node.label || node.id, nx, ny + radius + 5);
+      ctx.fillText(displayLabel, nx, labelY);
     });
 
     ctx.restore();
@@ -269,22 +321,28 @@ export const KnowledgeGraphPage: React.FC = () => {
   // Handle Canvas Mouse Drag & Click
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     isDraggingRef.current = true;
+    dragMovedRef.current = false;
+    dragDownPosRef.current = { x: e.clientX, y: e.clientY };
     dragStartRef.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!isDraggingRef.current) return;
+    if (Math.hypot(e.clientX - dragDownPosRef.current.x, e.clientY - dragDownPosRef.current.y) > 5) {
+      dragMovedRef.current = true;
+    }
     setPan({
       x: e.clientX - dragStartRef.current.x,
       y: e.clientY - dragStartRef.current.y,
     });
   };
 
-  const handleMouseUp = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseUp = (_e: React.MouseEvent<HTMLCanvasElement>) => {
     isDraggingRef.current = false;
   };
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (dragMovedRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas || !graphData) return;
 
@@ -496,6 +554,14 @@ export const KnowledgeGraphPage: React.FC = () => {
               </div>
             )}
 
+            {!loading && !error && graphData && graphData.nodes.length === 0 && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center p-6 pointer-events-none">
+                <p className="text-sm text-slate-500 bg-white/90 px-4 py-2 rounded-lg border border-slate-200">
+                  No graph entity found for <span className="font-mono">{entityType}:{entityId}</span>.
+                </p>
+              </div>
+            )}
+
             <canvas
               ref={canvasRef}
               className="w-full h-full cursor-grab active:cursor-grabbing"
@@ -558,7 +624,7 @@ export const KnowledgeGraphPage: React.FC = () => {
 
                     {nodeKind === 'course' && (
                       <Link
-                        to={`/courses/${rawId}`}
+                        to={`/courses/${encodeURIComponent(rawId)}`}
                         className="btn-primary text-sm py-1 px-2.5 inline-flex items-center gap-1"
                       >
                         <span>Course Page</span>
@@ -568,7 +634,7 @@ export const KnowledgeGraphPage: React.FC = () => {
 
                     {nodeKind === 'faculty' && (
                       <Link
-                        to={`/faculty/${rawId}`}
+                        to={`/faculty/${encodeURIComponent(rawId)}`}
                         className="btn-primary text-sm py-1 px-2.5 inline-flex items-center gap-1"
                       >
                         <span>Faculty Page</span>
@@ -578,7 +644,7 @@ export const KnowledgeGraphPage: React.FC = () => {
 
                     {nodeKind === 'program' && (
                       <Link
-                        to={`/programs/${rawId}`}
+                        to={`/programs/${encodeURIComponent(rawId)}`}
                         className="btn-primary text-sm py-1 px-2.5 inline-flex items-center gap-1"
                       >
                         <span>Program Page</span>

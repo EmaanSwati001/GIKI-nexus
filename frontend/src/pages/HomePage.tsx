@@ -235,26 +235,26 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Primary CTAs */}
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/courses" className="btn-primary px-5 py-2.5">
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Link to="/courses" className="btn-primary px-4 py-2.5 text-sm">
                 <Compass className="w-4 h-4" />
                 Explore Courses
               </Link>
-              <Link to="/projects" className="btn-secondary px-5 py-2.5">
+              <Link to="/projects" className="btn-secondary px-4 py-2.5 text-sm">
                 <Users className="w-4 h-4" />
                 Teammate Finder
               </Link>
-              <Link to="/assistant" className="btn-secondary px-5 py-2.5">
+              <Link to="/assistant" className="btn-secondary px-4 py-2.5 text-sm">
                 <Sparkles className="w-4 h-4 text-accent-700" />
                 Ask AI Assistant
               </Link>
               {!user ? (
-                <Link to="/login" className="btn-secondary px-5 py-2.5 border-accent-300 text-accent-800 hover:bg-accent-50">
+                <Link to="/login" className="btn-secondary px-4 py-2.5 text-sm border-accent-300 text-accent-800 hover:bg-accent-50">
                   <LogIn className="w-4 h-4" />
                   Login
                 </Link>
               ) : (
-                <Link to="/my-space" className="btn-secondary px-5 py-2.5 border-teal-300 text-teal-800 hover:bg-teal-50">
+                <Link to="/my-space" className="btn-secondary px-4 py-2.5 text-sm border-teal-300 text-teal-800 hover:bg-teal-50">
                   <CheckCircle2 className="w-4 h-4" />
                   {user.name}
                 </Link>

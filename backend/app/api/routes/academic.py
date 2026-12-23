@@ -117,16 +117,7 @@ def list_courses(
     )
 
 
-@router.get("/courses/{course_code}", summary="Get course details")
-def get_course(course_code: str, service: AcademicService = Depends(get_service)) -> Dict[str, Any]:
-    """Retrieve details for a course code."""
-    course = service.get_course(course_code)
-    if not course:
-        raise HTTPException(status_code=404, detail=f"Course '{course_code}' not found.")
-    return course
-
-
-@router.get("/courses/{course_code}/prerequisites", summary="Get course prerequisites")
+@router.get("/courses/{course_code:path}/prerequisites", summary="Get course prerequisites")
 def get_course_prerequisites(
     course_code: str, service: AcademicService = Depends(get_service)
 ) -> Dict[str, Any]:
@@ -140,7 +131,7 @@ def get_course_prerequisites(
     return service.get_course_prerequisites(course_code)
 
 
-@router.get("/courses/{course_code}/related", summary="Get related academic entities")
+@router.get("/courses/{course_code:path}/related", summary="Get related academic entities")
 def get_course_related_entities(
     course_code: str, service: AcademicService = Depends(get_service)
 ) -> Dict[str, Any]:
@@ -149,6 +140,27 @@ def get_course_related_entities(
     if not course:
         raise HTTPException(status_code=404, detail=f"Course '{course_code}' not found.")
     return service.get_course_related_entities(course_code)
+
+
+@router.get("/courses/{course_code:path}/resources", summary="Get CourseHub resource links for a course")
+def get_course_resources(
+    course_code: str,
+    service: AcademicService = Depends(get_service),
+) -> List[Dict[str, Any]]:
+    """Retrieve direct CourseHub course URLs linked to a GIKI Nexus course."""
+    course = service.get_course(course_code)
+    if not course:
+        raise HTTPException(status_code=404, detail=f"Course '{course_code}' not found.")
+    return service.get_course_resources(course_code)
+
+
+@router.get("/courses/{course_code:path}", summary="Get course details")
+def get_course(course_code: str, service: AcademicService = Depends(get_service)) -> Dict[str, Any]:
+    """Retrieve details for a course code."""
+    course = service.get_course(course_code)
+    if not course:
+        raise HTTPException(status_code=404, detail=f"Course '{course_code}' not found.")
+    return course
 
 
 # -------------------------------------------------------------------------
@@ -274,7 +286,7 @@ def get_graph_stats(service: AcademicService = Depends(get_service)) -> Dict[str
     return service.get_graph_stats()
 
 
-@router.get("/graph/entity/{entity_type}/{entity_id}", summary="Get entity subgraph")
+@router.get("/graph/entity/{entity_type}/{entity_id:path}", summary="Get entity subgraph")
 def get_entity_subgraph(
     entity_type: str,
     entity_id: str,
@@ -304,15 +316,3 @@ def search_coursehub_resources(
     return service.search_coursehub_resources(
         query=q, faculty=faculty, program_id=program_id, skip=skip, limit=limit
     )
-
-
-@router.get("/courses/{course_code}/resources", summary="Get CourseHub resource links for a course")
-def get_course_resources(
-    course_code: str,
-    service: AcademicService = Depends(get_service),
-) -> List[Dict[str, Any]]:
-    """Retrieve direct CourseHub course URLs linked to a GIKI Nexus course."""
-    course = service.get_course(course_code)
-    if not course:
-        raise HTTPException(status_code=404, detail=f"Course '{course_code}' not found.")
-    return service.get_course_resources(course_code)

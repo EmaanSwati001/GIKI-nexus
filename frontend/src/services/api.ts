@@ -106,7 +106,7 @@ export async function getUnits(): Promise<Unit[]> {
 }
 
 export async function getUnitDetail(unitId: string): Promise<Unit & { faculty?: Faculty[]; programs?: Program[] }> {
-  return fetchJson(`${BASE_URL}/units/${unitId}`);
+  return fetchJson(`${BASE_URL}/units/${encodeURIComponent(unitId)}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -133,7 +133,7 @@ export async function getCourses(params?: {
 }
 
 export async function getCourseDetail(courseCode: string): Promise<Course> {
-  return fetchJson<Course>(`${BASE_URL}/courses/${courseCode}`);
+  return fetchJson<Course>(`${BASE_URL}/courses/${encodeURIComponent(courseCode)}`);
 }
 
 export interface PrerequisiteResponse {
@@ -145,7 +145,7 @@ export interface PrerequisiteResponse {
 }
 
 export async function getCoursePrerequisites(courseCode: string): Promise<PrerequisiteResponse> {
-  return fetchJson<PrerequisiteResponse>(`${BASE_URL}/courses/${courseCode}/prerequisites`);
+  return fetchJson<PrerequisiteResponse>(`${BASE_URL}/courses/${encodeURIComponent(courseCode)}/prerequisites`);
 }
 
 export async function getCourseRelated(courseCode: string): Promise<{
@@ -155,7 +155,7 @@ export async function getCourseRelated(courseCode: string): Promise<{
   prerequisites: string[];
   dependent_courses: string[];
 }> {
-  return fetchJson(`${BASE_URL}/courses/${courseCode}/related`);
+  return fetchJson(`${BASE_URL}/courses/${encodeURIComponent(courseCode)}/related`);
 }
 
 // ---------------------------------------------------------------------------
@@ -267,7 +267,9 @@ export async function getGraphStats(): Promise<GraphStats> {
 }
 
 export async function getEntitySubgraph(entityType: string, entityId: string, depth = 1): Promise<GraphData> {
-  return fetchJson<GraphData>(`${BASE_URL}/graph/entity/${entityType}/${entityId}?depth=${depth}`);
+  return fetchJson<GraphData>(
+    `${BASE_URL}/graph/entity/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}?depth=${depth}`
+  );
 }
 
 // ---------------------------------------------------------------------------

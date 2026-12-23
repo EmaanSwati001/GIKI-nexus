@@ -637,7 +637,11 @@ class AcademicGraphService:
         """
         center_node = self.make_node_id(entity_type, entity_id)
         if not self.graph.has_node(center_node):
-            return {"nodes": [], "edges": []}
+            target_lower = center_node.lower()
+            matched = next((n for n in self.graph.nodes if n.lower() == target_lower), None)
+            if not matched:
+                return {"nodes": [], "edges": []}
+            center_node = matched
 
         # Ego graph traversal
         visited_nodes: Set[str] = {center_node}

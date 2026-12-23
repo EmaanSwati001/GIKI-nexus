@@ -30,6 +30,7 @@ import logging
 import re
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote
 
 from backend.app.database.academic_repository import AcademicRepository
 from backend.app.graph.service import AcademicGraphService
@@ -689,28 +690,29 @@ class AcademicAssistantService:
                 "entity_type": "course",
                 "id": c["code"],
                 "label": f"{c['code']}: {c.get('name') or c.get('title')}",
-                "internal_path": f"/courses/{c['code']}",
+                "internal_path": f"/courses/{quote(c['code'], safe='')}",
             })
         for p in acad_data.get("programs", [])[:3]:
             citations.append({
                 "entity_type": "program",
                 "id": p["id"],
                 "label": p["name"],
-                "internal_path": f"/programs/{p['id']}",
+                "internal_path": f"/programs/{quote(p['id'], safe='')}",
             })
         for f in res_data.get("faculty", [])[:10]:
             citations.append({
                 "entity_type": "faculty",
                 "id": f["id"],
                 "label": f"{f['name']} ({'Verified' if f.get('verified') else 'Unverified'})",
-                "internal_path": f"/faculty/{f['id']}",
+                "internal_path": f"/faculty/{quote(f['id'], safe='')}",
             })
         for ra in res_data.get("research_areas", [])[:3]:
+            ra_label = ra.get("label") or ra["id"]
             citations.append({
                 "entity_type": "research_area",
                 "id": ra["id"],
-                "label": ra.get("label") or ra["id"],
-                "internal_path": f"/research?search={ra.get('label') or ra['id']}",
+                "label": ra_label,
+                "internal_path": f"/research?search={quote(ra_label, safe='')}",
             })
 
         # Deduplicate CourseHub links by URL and prefer links belonging to the
@@ -967,7 +969,7 @@ class AcademicAssistantService:
                 {
                     "code": c["code"],
                     "name": c.get("name"),
-                    "internal_path": f"/courses/{c['code']}",
+                    "internal_path": f"/courses/{quote(c['code'], safe='')}",
                     "unit": (c.get("unit") or "").upper() or None,
                     "credits": c.get("credits"),
                     "prerequisites": c.get("prerequisites", []) + c.get("unresolved_prerequisites", []),
@@ -1157,23 +1159,24 @@ class AcademicAssistantService:
                 if not c_info.get("found"):
                     continue
                 c_code = c_info["course_code"]
+                c_url = f"/courses/{quote(c_code, safe='')}"
                 course_obj = self.repo.get_course(c_code) or {}
                 c_name = course_obj.get("name") or ""
                 resolved = [
-                    f"**[{p['code']}](/courses/{p['code']})** ({p['name']})" if p.get("name") else f"**{p['code']}**"
+                    f"**[{p['code']}](/courses/{quote(p['code'], safe='')})** ({p['name']})" if p.get("name") else f"**{p['code']}**"
                     for p in c_info.get("direct_prerequisites", [])
                     if p.get("status") != "unresolved"
                 ]
                 unresolved = [f"**{u}**" for u in c_info.get("unresolved_prerequisites", [])]
                 all_p = resolved + unresolved
                 if all_p:
-                    line = f"- **[{c_code} — {c_name}](/courses/{c_code})**: requires {', '.join(all_p)}"
+                    line = f"- **[{c_code} — {c_name}]({c_url})**: requires {', '.join(all_p)}"
                     chain = c_info.get("prerequisite_chain", [])
                     if len(chain) > len(resolved):
                         line += f" *(Full chain: {' → '.join(chain)})*"
                     prereq_lines.append(line)
                 else:
-                    prereq_lines.append(f"- **[{c_code} — {c_name}](/courses/{c_code})**: No prerequisites listed.")
+                    prereq_lines.append(f"- **[{c_code} — {c_name}]({c_url})**: No prerequisites listed.")
             if len(prereq_lines) > 1:
                 sections.append("\n".join(prereq_lines))
 
@@ -1209,11 +1212,11 @@ class AcademicAssistantService:
                             label += f" ({', '.join(extra[:2])})"
                         formatted_names.append(label)
                     inst_lines.append(
-                        f"- **[{c_code} — {c_title}](/courses/{c_code})**: {', '.join(formatted_names)}"
+                        f"- **[{c_code} — {c_title}](/courses/{quote(c_code, safe='')})**: {', '.join(formatted_names)}"
                     )
                 else:
                     inst_lines.append(
-                        f"- **[{c_code} — {c_title}](/courses/{c_code})**: No instructors are currently listed on CourseHub."
+                        f"- **[{c_code} — {c_title}](/courses/{quote(c_code, safe='')})**: No instructors are currently listed on CourseHub."
                     )
             if len(inst_lines) > 1:
                 sections.append("\n".join(inst_lines))
@@ -1223,6 +1226,7 @@ class AcademicAssistantService:
             c_lines: List[str] = ["### GIKI Courses"]
             for c in courses:
                 code = c["code"]
+                c_url = f"/courses/{quote(code, safe='')}"
                 title = c.get("name") or c.get("title") or "Course"
                 meta: List[str] = []
                 if c.get("unit"):
@@ -1235,9 +1239,9 @@ class AcademicAssistantService:
                 meta_str = f" *({' · '.join(meta)})*" if meta else ""
                 desc = self._shorten_text(c.get("description"), 165)
                 if desc:
-                    c_lines.append(f"- **[{code} — {title}](/courses/{code})**{meta_str}\n  {desc}")
+                    c_lines.append(f"- **[{code} — {title}]({c_url})**{meta_str}\n  {desc}")
                 else:
-                    c_lines.append(f"- **[{code} — {title}](/courses/{code})**{meta_str}")
+                    c_lines.append(f"- **[{code} — {title}]({c_url})**{meta_str}")
             sections.append("\n".join(c_lines))
 
         # 4. CourseHub Study Materials

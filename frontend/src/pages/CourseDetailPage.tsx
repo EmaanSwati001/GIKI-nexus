@@ -38,7 +38,8 @@ function sourceLabel(url?: string) {
 }
 
 export const CourseDetailPage: React.FC = () => {
-  const { courseCode } = useParams<{ courseCode: string }>();
+  const { '*': rawCourseCode } = useParams();
+  const courseCode = rawCourseCode ? rawCourseCode.replace(/\/+$/, '') : undefined;
   const { addRecentlyViewed } = useSaved();
   const { short, name } = useUnits();
   const [course, setCourse] = useState<Course | null>(null);
@@ -47,14 +48,18 @@ export const CourseDetailPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!courseCode) return;
+    if (!courseCode) {
+      setLoading(false);
+      setError('Course not found.');
+      return;
+    }
     setLoading(true);
     setError(null);
     Promise.all([getCourseDetail(courseCode), getCourseRelated(courseCode).catch(() => null)])
       .then(([c, r]) => {
         setCourse(c);
         setRelated(r);
-        addRecentlyViewed({ id: c.code, type: 'course', title: c.code, subtitle: c.name || c.title, link: `/courses/${c.code}` });
+        addRecentlyViewed({ id: c.code, type: 'course', title: c.code, subtitle: c.name || c.title, link: `/courses/${encodeURIComponent(c.code)}` });
       })
       .catch((e) => setError(e.message || 'Course not found.'))
       .finally(() => setLoading(false));
@@ -91,7 +96,7 @@ export const CourseDetailPage: React.FC = () => {
         title={title}
         actions={
           <>
-            <SaveButton item={{ id: course.code, type: 'course', title: `${course.code}: ${title}`, subtitle: short(course.unit), link: `/courses/${course.code}` }} />
+            <SaveButton item={{ id: course.code, type: 'course', title: `${course.code}: ${title}`, subtitle: short(course.unit), link: `/courses/${encodeURIComponent(course.code)}` }} />
             <Link to={`/graph?entity=course&id=${encodeURIComponent(course.code)}`} className="btn-secondary">
               Graph
             </Link>
